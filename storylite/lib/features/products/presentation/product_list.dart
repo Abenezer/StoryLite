@@ -16,11 +16,30 @@ class _ProductListScreenState extends State<ProductListScreen> {
   List<ProductWithStock> _products = [];
   bool _loading = true;
   String _search = '';
+  DateTime? _lastRefresh;
 
   @override
   void initState() {
     super.initState();
     _loadProducts();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route != null && route.isCurrent) {
+      final now = DateTime.now();
+      if (_lastRefresh != null && now.difference(_lastRefresh!).inMilliseconds > 500) {
+        _refreshProducts();
+      }
+      _lastRefresh = now;
+    }
+  }
+
+  Future<void> _refreshProducts() async {
+    setState(() => _loading = true);
+    await _loadProducts();
   }
 
   Future<void> _loadProducts() async {
@@ -137,7 +156,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
                                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 )
                               : null,
-                          onTap: () => context.push('/products/${p.id}'),
+                          onTap: () async {
+                            await context.push('/products/${p.id}');
+                            if (mounted) _refreshProducts();
+                          },
                         );
                       },
                     ),

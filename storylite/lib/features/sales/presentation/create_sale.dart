@@ -35,15 +35,35 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
   }
 
   void _addLine() {
+    final line = _SaleLine();
+    line.quantityController.addListener(_onLineChanged);
+    line.overridePriceController.addListener(_onLineChanged);
     setState(() {
-      _lines.add(_SaleLine());
+      _lines.add(line);
     });
   }
 
   void _removeLine(int index) {
+    _lines[index].quantityController.removeListener(_onLineChanged);
+    _lines[index].overridePriceController.removeListener(_onLineChanged);
     setState(() {
       _lines.removeAt(index);
     });
+  }
+
+  void _onLineChanged() {
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    for (final line in _lines) {
+      line.quantityController.removeListener(_onLineChanged);
+      line.overridePriceController.removeListener(_onLineChanged);
+      line.quantityController.dispose();
+      line.overridePriceController.dispose();
+    }
+    super.dispose();
   }
 
   int _total() {

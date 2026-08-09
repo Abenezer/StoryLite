@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/services/outbox_service.dart';
+import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
 import '../../products/application/product_service.dart';
 import '../application/sale_service.dart';
@@ -59,7 +60,7 @@ class _SaleListScreenState extends State<SaleListScreen> {
       itemBuilder: (context, index) {
         final sale = _sales[index];
         final isVoided = sale.saleStatus == 'voided';
-        final time = '${sale.createdAt.hour.toString().padLeft(2, '0')}:${sale.createdAt.minute.toString().padLeft(2, '0')}';
+        final time = formatDateTime(sale.createdAt);
 
         return ListTile(
           leading: CircleAvatar(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
+import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/services/outbox_service.dart';
@@ -168,9 +169,7 @@ class _OwnerDashboardState extends State<OwnerDashboard> {
                   decoration: isVoided ? TextDecoration.lineThrough : null,
                 ),
               ),
-              subtitle: Text(
-                '${sale.createdAt.hour.toString().padLeft(2, '0')}:${sale.createdAt.minute.toString().padLeft(2, '0')}',
-              ),
+              subtitle: Text(formatDateTime(sale.createdAt)),
               onTap: () => context.push('/sales/${sale.id}'),
             );
           }),
