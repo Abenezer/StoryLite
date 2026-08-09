@@ -17,6 +17,7 @@ class ProductService {
     required int sellingPrice,
     bool allowPriceOverride = false,
     int? lowStockThreshold,
+    DateTime? expiryDate,
   }) async {
     final id = _uuid.v7();
     await _db.into(_db.product).insert(ProductCompanion.insert(
@@ -28,6 +29,7 @@ class ProductService {
       sellingPrice: sellingPrice,
       allowPriceOverride: Value(allowPriceOverride),
       lowStockThreshold: lowStockThreshold != null ? Value(lowStockThreshold) : const Value.absent(),
+      expiryDate: expiryDate != null ? Value(expiryDate) : const Value.absent(),
     ));
 
     await _db.into(_db.stock).insert(StockCompanion.insert(
@@ -47,6 +49,7 @@ class ProductService {
     required int sellingPrice,
     required bool allowPriceOverride,
     int? lowStockThreshold,
+    DateTime? expiryDate,
   }) async {
     await (_db.update(_db.product)..where((p) => p.id.equals(id))).write(
       ProductCompanion(
@@ -57,6 +60,7 @@ class ProductService {
         sellingPrice: Value(sellingPrice),
         allowPriceOverride: Value(allowPriceOverride),
         lowStockThreshold: Value(lowStockThreshold),
+        expiryDate: Value(expiryDate),
       ),
     );
   }
@@ -65,8 +69,10 @@ class ProductService {
     return (_db.select(_db.product)..where((p) => p.id.equals(id))).getSingleOrNull();
   }
 
-  Future<List<ProductData>> getProducts({String? search, String? categoryId}) async {
-    var query = _db.select(_db.product)..where((p) => p.isActive.equals(true));
+  Future<List<ProductData>> getProducts({String? search, String? categoryId, bool showOnlyInactive = false}) async {
+    var query = _db.select(_db.product);
+
+    query = query..where((p) => p.isActive.equals(!showOnlyInactive));
 
     if (search != null && search.isNotEmpty) {
       query = query..where((p) => p.name.lower().contains(search.toLowerCase()));
@@ -78,14 +84,35 @@ class ProductService {
     return query.get();
   }
 
+  Future<List<ProductData>> getInactiveProducts({String? search}) async {
+    return (_db.select(_db.product)
+      ..where((p) => p.isActive.equals(false)))
+        .get();
+  }
+
   Future<List<ProductData>> getZeroPriceProducts() async {
     return (_db.select(_db.product)
       ..where((p) => p.sellingPrice.equals(0) & p.isActive.equals(true)))
         .get();
   }
 
-  Future<List<ProductWithStock>> getProductsWithStock({String? search}) async {
-    final products = await getProducts(search: search);
+  Future<List<ProductData>> getExpiringProducts({int daysThreshold = 7}) async {
+    final threshold = DateTime.now().add(Duration(days: daysThreshold));
+    return (_db.select(_db.product)
+      ..where((p) => p.expiryDate.isSmallerOrEqualValue(threshold) & p.isActive.equals(true)))
+        .get();
+  }
+
+  Future<List<ProductWithStock>> getLowStockProducts() async {
+    final allProducts = await getProductsWithStock();
+    return allProducts.where((p) {
+      return p.product.lowStockThreshold != null &&
+          p.quantityOnHand <= p.product.lowStockThreshold!;
+    }).toList();
+  }
+
+  Future<List<ProductWithStock>> getProductsWithStock({String? search, bool showOnlyInactive = false}) async {
+    final products = await getProducts(search: search, showOnlyInactive: showOnlyInactive);
     final stocks = await _db.select(_db.stock).get();
     final units = await _db.select(_db.unit).get();
 

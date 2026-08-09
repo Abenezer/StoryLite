@@ -1,8 +1,41 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/database/database.dart';
+import '../../../core/utils/date_format.dart';
+import '../../products/application/product_service.dart';
 
-class OperatorDashboard extends StatelessWidget {
+class OperatorDashboard extends StatefulWidget {
   const OperatorDashboard({super.key});
+
+  @override
+  State<OperatorDashboard> createState() => _OperatorDashboardState();
+}
+
+class _OperatorDashboardState extends State<OperatorDashboard> {
+  List<ProductWithStock> _lowStock = [];
+  List<ProductData> _expiring = [];
+  bool _loadingAlerts = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAlerts();
+  }
+
+  Future<void> _loadAlerts() async {
+    final db = context.read<AppDatabase>();
+    final productService = ProductService(db);
+    final lowStock = await productService.getLowStockProducts();
+    final expiring = await productService.getExpiringProducts();
+    if (mounted) {
+      setState(() {
+        _lowStock = lowStock;
+        _expiring = expiring;
+        _loadingAlerts = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +65,74 @@ class OperatorDashboard extends StatelessWidget {
           color: Colors.orange,
           onTap: () => context.push('/stock'),
         ),
+        if (!_loadingAlerts) ...[
+          if (_lowStock.isNotEmpty || _expiring.isNotEmpty) ...[
+            const SizedBox(height: 24),
+            Text('Alerts', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+          ],
+          if (_lowStock.isNotEmpty) ...[
+            Card(
+              color: Colors.orange.shade50,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.warning_amber, color: Colors.orange.shade700, size: 20),
+                        const SizedBox(width: 8),
+                        const Text('Low Stock', style: TextStyle(fontWeight: FontWeight.w600)),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    ..._lowStock.take(3).map((p) => ListTile(
+                          dense: true,
+                          title: Text(p.product.name),
+                          trailing: Text(
+                            '${p.quantityOnHand} ${p.unitSymbol}',
+                            style: TextStyle(color: Colors.orange.shade700),
+                          ),
+                          onTap: () => context.push('/products/${p.product.id}'),
+                        )),
+                  ],
+                ),
+              ),
+            ),
+          ],
+          if (_expiring.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Card(
+              color: Colors.red.shade50,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.schedule, color: Colors.red.shade400, size: 20),
+                        const SizedBox(width: 8),
+                        const Text('Expiring Soon', style: TextStyle(fontWeight: FontWeight.w600)),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    ..._expiring.take(3).map((p) => ListTile(
+                          dense: true,
+                          title: Text(p.name),
+                          trailing: Text(
+                            p.expiryDate != null ? formatDate(p.expiryDate!) : '',
+                            style: TextStyle(color: Colors.red.shade400),
+                          ),
+                          onTap: () => context.push('/products/${p.id}'),
+                        )),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
         const SizedBox(height: 24),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,

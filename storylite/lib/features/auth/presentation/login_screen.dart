@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/auth_service.dart';
+import '../../../core/services/session_provider.dart';
 import '../../onboarding/application/onboarding_service.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -70,6 +71,8 @@ class _LoginScreenState extends State<LoginScreen> {
     if (user != null) {
       _pinController.clear();
       setState(() => _error = null);
+
+      context.read<SessionProvider>().login(user.id, user.role, user.name);
 
       if (user.role == 'owner') {
         context.go('/dashboard/owner');

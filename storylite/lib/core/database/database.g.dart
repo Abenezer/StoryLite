@@ -1479,6 +1479,17 @@ class $ProductTable extends Product with TableInfo<$ProductTable, ProductData> {
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _expiryDateMeta = const VerificationMeta(
+    'expiryDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> expiryDate = GeneratedColumn<DateTime>(
+    'expiry_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -1502,6 +1513,7 @@ class $ProductTable extends Product with TableInfo<$ProductTable, ProductData> {
     allowPriceOverride,
     lowStockThreshold,
     isActive,
+    expiryDate,
     createdAt,
   ];
   @override
@@ -1586,6 +1598,12 @@ class $ProductTable extends Product with TableInfo<$ProductTable, ProductData> {
         isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
       );
     }
+    if (data.containsKey('expiry_date')) {
+      context.handle(
+        _expiryDateMeta,
+        expiryDate.isAcceptableOrUnknown(data['expiry_date']!, _expiryDateMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -1637,6 +1655,10 @@ class $ProductTable extends Product with TableInfo<$ProductTable, ProductData> {
         DriftSqlType.bool,
         data['${effectivePrefix}is_active'],
       )!,
+      expiryDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}expiry_date'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -1660,6 +1682,7 @@ class ProductData extends DataClass implements Insertable<ProductData> {
   final bool allowPriceOverride;
   final int? lowStockThreshold;
   final bool isActive;
+  final DateTime? expiryDate;
   final DateTime createdAt;
   const ProductData({
     required this.id,
@@ -1671,6 +1694,7 @@ class ProductData extends DataClass implements Insertable<ProductData> {
     required this.allowPriceOverride,
     this.lowStockThreshold,
     required this.isActive,
+    this.expiryDate,
     required this.createdAt,
   });
   @override
@@ -1689,6 +1713,9 @@ class ProductData extends DataClass implements Insertable<ProductData> {
       map['low_stock_threshold'] = Variable<int>(lowStockThreshold);
     }
     map['is_active'] = Variable<bool>(isActive);
+    if (!nullToAbsent || expiryDate != null) {
+      map['expiry_date'] = Variable<DateTime>(expiryDate);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -1708,6 +1735,9 @@ class ProductData extends DataClass implements Insertable<ProductData> {
           ? const Value.absent()
           : Value(lowStockThreshold),
       isActive: Value(isActive),
+      expiryDate: expiryDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(expiryDate),
       createdAt: Value(createdAt),
     );
   }
@@ -1727,6 +1757,7 @@ class ProductData extends DataClass implements Insertable<ProductData> {
       allowPriceOverride: serializer.fromJson<bool>(json['allowPriceOverride']),
       lowStockThreshold: serializer.fromJson<int?>(json['lowStockThreshold']),
       isActive: serializer.fromJson<bool>(json['isActive']),
+      expiryDate: serializer.fromJson<DateTime?>(json['expiryDate']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -1743,6 +1774,7 @@ class ProductData extends DataClass implements Insertable<ProductData> {
       'allowPriceOverride': serializer.toJson<bool>(allowPriceOverride),
       'lowStockThreshold': serializer.toJson<int?>(lowStockThreshold),
       'isActive': serializer.toJson<bool>(isActive),
+      'expiryDate': serializer.toJson<DateTime?>(expiryDate),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -1757,6 +1789,7 @@ class ProductData extends DataClass implements Insertable<ProductData> {
     bool? allowPriceOverride,
     Value<int?> lowStockThreshold = const Value.absent(),
     bool? isActive,
+    Value<DateTime?> expiryDate = const Value.absent(),
     DateTime? createdAt,
   }) => ProductData(
     id: id ?? this.id,
@@ -1770,6 +1803,7 @@ class ProductData extends DataClass implements Insertable<ProductData> {
         ? lowStockThreshold.value
         : this.lowStockThreshold,
     isActive: isActive ?? this.isActive,
+    expiryDate: expiryDate.present ? expiryDate.value : this.expiryDate,
     createdAt: createdAt ?? this.createdAt,
   );
   ProductData copyWithCompanion(ProductCompanion data) {
@@ -1791,6 +1825,9 @@ class ProductData extends DataClass implements Insertable<ProductData> {
           ? data.lowStockThreshold.value
           : this.lowStockThreshold,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      expiryDate: data.expiryDate.present
+          ? data.expiryDate.value
+          : this.expiryDate,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -1807,6 +1844,7 @@ class ProductData extends DataClass implements Insertable<ProductData> {
           ..write('allowPriceOverride: $allowPriceOverride, ')
           ..write('lowStockThreshold: $lowStockThreshold, ')
           ..write('isActive: $isActive, ')
+          ..write('expiryDate: $expiryDate, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -1823,6 +1861,7 @@ class ProductData extends DataClass implements Insertable<ProductData> {
     allowPriceOverride,
     lowStockThreshold,
     isActive,
+    expiryDate,
     createdAt,
   );
   @override
@@ -1838,6 +1877,7 @@ class ProductData extends DataClass implements Insertable<ProductData> {
           other.allowPriceOverride == this.allowPriceOverride &&
           other.lowStockThreshold == this.lowStockThreshold &&
           other.isActive == this.isActive &&
+          other.expiryDate == this.expiryDate &&
           other.createdAt == this.createdAt);
 }
 
@@ -1851,6 +1891,7 @@ class ProductCompanion extends UpdateCompanion<ProductData> {
   final Value<bool> allowPriceOverride;
   final Value<int?> lowStockThreshold;
   final Value<bool> isActive;
+  final Value<DateTime?> expiryDate;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const ProductCompanion({
@@ -1863,6 +1904,7 @@ class ProductCompanion extends UpdateCompanion<ProductData> {
     this.allowPriceOverride = const Value.absent(),
     this.lowStockThreshold = const Value.absent(),
     this.isActive = const Value.absent(),
+    this.expiryDate = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -1876,6 +1918,7 @@ class ProductCompanion extends UpdateCompanion<ProductData> {
     this.allowPriceOverride = const Value.absent(),
     this.lowStockThreshold = const Value.absent(),
     this.isActive = const Value.absent(),
+    this.expiryDate = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -1893,6 +1936,7 @@ class ProductCompanion extends UpdateCompanion<ProductData> {
     Expression<bool>? allowPriceOverride,
     Expression<int>? lowStockThreshold,
     Expression<bool>? isActive,
+    Expression<DateTime>? expiryDate,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -1907,6 +1951,7 @@ class ProductCompanion extends UpdateCompanion<ProductData> {
         'allow_price_override': allowPriceOverride,
       if (lowStockThreshold != null) 'low_stock_threshold': lowStockThreshold,
       if (isActive != null) 'is_active': isActive,
+      if (expiryDate != null) 'expiry_date': expiryDate,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -1922,6 +1967,7 @@ class ProductCompanion extends UpdateCompanion<ProductData> {
     Value<bool>? allowPriceOverride,
     Value<int?>? lowStockThreshold,
     Value<bool>? isActive,
+    Value<DateTime?>? expiryDate,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -1935,6 +1981,7 @@ class ProductCompanion extends UpdateCompanion<ProductData> {
       allowPriceOverride: allowPriceOverride ?? this.allowPriceOverride,
       lowStockThreshold: lowStockThreshold ?? this.lowStockThreshold,
       isActive: isActive ?? this.isActive,
+      expiryDate: expiryDate ?? this.expiryDate,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -1970,6 +2017,9 @@ class ProductCompanion extends UpdateCompanion<ProductData> {
     if (isActive.present) {
       map['is_active'] = Variable<bool>(isActive.value);
     }
+    if (expiryDate.present) {
+      map['expiry_date'] = Variable<DateTime>(expiryDate.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -1991,6 +2041,7 @@ class ProductCompanion extends UpdateCompanion<ProductData> {
           ..write('allowPriceOverride: $allowPriceOverride, ')
           ..write('lowStockThreshold: $lowStockThreshold, ')
           ..write('isActive: $isActive, ')
+          ..write('expiryDate: $expiryDate, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -7105,6 +7156,7 @@ typedef $$ProductTableCreateCompanionBuilder =
       Value<bool> allowPriceOverride,
       Value<int?> lowStockThreshold,
       Value<bool> isActive,
+      Value<DateTime?> expiryDate,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -7119,6 +7171,7 @@ typedef $$ProductTableUpdateCompanionBuilder =
       Value<bool> allowPriceOverride,
       Value<int?> lowStockThreshold,
       Value<bool> isActive,
+      Value<DateTime?> expiryDate,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -7174,6 +7227,11 @@ class $$ProductTableFilterComposer
 
   ColumnFilters<bool> get isActive => $composableBuilder(
     column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get expiryDate => $composableBuilder(
+    column: $table.expiryDate,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7237,6 +7295,11 @@ class $$ProductTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get expiryDate => $composableBuilder(
+    column: $table.expiryDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -7287,6 +7350,11 @@ class $$ProductTableAnnotationComposer
   GeneratedColumn<bool> get isActive =>
       $composableBuilder(column: $table.isActive, builder: (column) => column);
 
+  GeneratedColumn<DateTime> get expiryDate => $composableBuilder(
+    column: $table.expiryDate,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
@@ -7331,6 +7399,7 @@ class $$ProductTableTableManager
                 Value<bool> allowPriceOverride = const Value.absent(),
                 Value<int?> lowStockThreshold = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
+                Value<DateTime?> expiryDate = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProductCompanion(
@@ -7343,6 +7412,7 @@ class $$ProductTableTableManager
                 allowPriceOverride: allowPriceOverride,
                 lowStockThreshold: lowStockThreshold,
                 isActive: isActive,
+                expiryDate: expiryDate,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -7357,6 +7427,7 @@ class $$ProductTableTableManager
                 Value<bool> allowPriceOverride = const Value.absent(),
                 Value<int?> lowStockThreshold = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
+                Value<DateTime?> expiryDate = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProductCompanion.insert(
@@ -7369,6 +7440,7 @@ class $$ProductTableTableManager
                 allowPriceOverride: allowPriceOverride,
                 lowStockThreshold: lowStockThreshold,
                 isActive: isActive,
+                expiryDate: expiryDate,
                 createdAt: createdAt,
                 rowid: rowid,
               ),

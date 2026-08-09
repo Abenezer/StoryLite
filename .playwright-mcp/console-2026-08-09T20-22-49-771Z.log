@@ -1,0 +1,1 @@
+[    1116ms] [LOG] Drift web: using WasmStorageImplementation.sharedIndexedDb - missing features: {MissingBrowserFeature.dedicatedWorkersInSharedWorkers, MissingBrowserFeature.sharedArrayBuffers} @ http://localhost:8080/main.dart.js:30396

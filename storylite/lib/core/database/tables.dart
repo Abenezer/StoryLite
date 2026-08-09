@@ -41,6 +41,7 @@ class Product extends Table {
   BoolColumn get allowPriceOverride => boolean().withDefault(const Constant(false))();
   IntColumn get lowStockThreshold => integer().nullable()();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get expiryDate => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 

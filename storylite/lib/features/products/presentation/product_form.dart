@@ -29,6 +29,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   bool _isSubmitting = false;
   bool _isLoading = true;
   ProductData? _existingProduct;
+  DateTime? _expiryDate;
 
   @override
   void initState() {
@@ -61,6 +62,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         _sellingPriceController.text = fromMinorUnits(product.sellingPrice).toString();
         _lowStockThresholdController.text = product.lowStockThreshold?.toString() ?? '';
         _allowPriceOverride = product.allowPriceOverride;
+        _expiryDate = product.expiryDate;
         _selectedCategory = categories.where((c) => c.id == product.categoryId).firstOrNull;
         _selectedUnit = units.where((u) => u.id == product.unitId).firstOrNull;
       }
@@ -101,6 +103,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           sellingPrice: sellingPrice,
           allowPriceOverride: _allowPriceOverride,
           lowStockThreshold: lowStockThreshold,
+          expiryDate: _expiryDate,
         );
       } else {
         await productService.createProduct(
@@ -111,6 +114,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           sellingPrice: sellingPrice,
           allowPriceOverride: _allowPriceOverride,
           lowStockThreshold: lowStockThreshold,
+          expiryDate: _expiryDate,
         );
       }
 
@@ -124,6 +128,30 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
+  }
+
+  Future<void> _toggleActive() async {
+    if (_existingProduct == null) return;
+    final db = context.read<AppDatabase>();
+    final productService = ProductService(db);
+    final newState = !_existingProduct!.isActive;
+    await productService.toggleActive(_existingProduct!.id, newState);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(newState ? 'Product activated' : 'Product deactivated')),
+      );
+      context.pop();
+    }
+  }
+
+  Future<void> _pickExpiryDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _expiryDate ?? DateTime.now().add(const Duration(days: 30)),
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
+    );
+    if (picked != null) setState(() => _expiryDate = picked);
   }
 
   @override
@@ -214,6 +242,27 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
             ),
             keyboardType: TextInputType.number,
           ),
+          const SizedBox(height: 16),
+          ListTile(
+            title: const Text('Expiry Date'),
+            subtitle: Text(_expiryDate != null
+                ? '${_expiryDate!.day}/${_expiryDate!.month}/${_expiryDate!.year}'
+                : 'Not set'),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (_expiryDate != null)
+                  IconButton(
+                    icon: const Icon(Icons.clear),
+                    onPressed: () => setState(() => _expiryDate = null),
+                  ),
+                IconButton(
+                  icon: const Icon(Icons.calendar_today),
+                  onPressed: _pickExpiryDate,
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 32),
           ElevatedButton(
             onPressed: _isSubmitting ? null : _submit,
@@ -224,6 +273,22 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                   )
                 : Text(isEditing ? 'Update Product' : 'Create Product'),
           ),
+          if (isEditing) ...[
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: _toggleActive,
+              icon: Icon(
+                _existingProduct?.isActive == true ? Icons.block : Icons.check_circle,
+                color: _existingProduct?.isActive == true ? Colors.red : Colors.green,
+              ),
+              label: Text(
+                _existingProduct?.isActive == true ? 'Deactivate Product' : 'Activate Product',
+              ),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: _existingProduct?.isActive == true ? Colors.red : Colors.green,
+              ),
+            ),
+          ],
         ],
       ),
     );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
+import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
 import '../application/product_service.dart';
 
@@ -16,6 +17,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
   List<ProductWithStock> _products = [];
   bool _loading = true;
   String _search = '';
+  bool _showInactive = false;
   DateTime? _lastRefresh;
 
   @override
@@ -45,7 +47,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
   Future<void> _loadProducts() async {
     final db = context.read<AppDatabase>();
     final productService = ProductService(db);
-    final products = await productService.getProductsWithStock(search: _search.isEmpty ? null : _search);
+    final products = await productService.getProductsWithStock(
+      search: _search.isEmpty ? null : _search,
+      showOnlyInactive: _showInactive,
+    );
     if (mounted) {
       setState(() {
         _products = products;
@@ -84,6 +89,24 @@ class _ProductListScreenState extends State<ProductListScreen> {
             },
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: [
+              FilterChip(
+                label: const Text('Inactive'),
+                selected: _showInactive,
+                onSelected: (v) {
+                  setState(() {
+                    _showInactive = v;
+                    _loading = true;
+                  });
+                  _loadProducts();
+                },
+              ),
+            ],
+          ),
+        ),
         Expanded(
           child: _loading
               ? const Center(child: CircularProgressIndicator())
@@ -114,26 +137,54 @@ class _ProductListScreenState extends State<ProductListScreen> {
                         final isLowStock = p.lowStockThreshold != null &&
                             item.quantityOnHand <= p.lowStockThreshold!;
                         final isZeroPrice = p.sellingPrice == 0;
+                        final isExpired = p.expiryDate != null && p.expiryDate!.isBefore(DateTime.now());
+                        final isExpiringSoon = p.expiryDate != null &&
+                            !isExpired &&
+                            p.expiryDate!.isBefore(DateTime.now().add(const Duration(days: 7)));
+                        final isInactive = !p.isActive;
 
                         return ListTile(
                           leading: CircleAvatar(
-                            backgroundColor: isZeroPrice
-                                ? Colors.red.shade100
-                                : isLowStock
-                                    ? Colors.orange.shade100
-                                    : Theme.of(context).colorScheme.primaryContainer,
+                            backgroundColor: isInactive
+                                ? Colors.grey.shade100
+                                : isExpired
+                                    ? Colors.red.shade100
+                                    : isExpiringSoon
+                                        ? Colors.amber.shade100
+                                        : isZeroPrice
+                                            ? Colors.red.shade100
+                                            : isLowStock
+                                                ? Colors.orange.shade100
+                                                : Theme.of(context).colorScheme.primaryContainer,
                             child: Icon(
-                              isZeroPrice
-                                  ? Icons.warning_amber_rounded
-                                  : Icons.inventory_2_outlined,
-                              color: isZeroPrice
-                                  ? Colors.red
-                                  : isLowStock
-                                      ? Colors.orange
-                                      : null,
+                              isInactive
+                                  ? Icons.block
+                                  : isExpired
+                                      ? Icons.error_outline
+                                      : isExpiringSoon
+                                          ? Icons.schedule
+                                          : isZeroPrice
+                                              ? Icons.warning_amber_rounded
+                                              : Icons.inventory_2_outlined,
+                              color: isInactive
+                                  ? Colors.grey
+                                  : isExpired
+                                      ? Colors.red
+                                      : isExpiringSoon
+                                          ? Colors.amber.shade700
+                                          : isZeroPrice
+                                              ? Colors.red
+                                              : isLowStock
+                                                  ? Colors.orange
+                                                  : null,
                             ),
                           ),
-                          title: Text(p.name),
+                          title: Text(
+                            p.name,
+                            style: TextStyle(
+                              decoration: isInactive ? TextDecoration.lineThrough : null,
+                            ),
+                          ),
                           subtitle: Row(
                             children: [
                               Text('${item.quantityOnHand} ${item.unitSymbol}'),
@@ -146,16 +197,45 @@ class _ProductListScreenState extends State<ProductListScreen> {
                                   ),
                                 ),
                               ],
+                              if (p.expiryDate != null) ...[
+                                const SizedBox(width: 12),
+                                Text(
+                                  isExpired
+                                      ? 'Expired'
+                                      : isExpiringSoon
+                                          ? 'Expires ${formatDate(p.expiryDate!)}'
+                                          : 'Exp: ${formatDate(p.expiryDate!)}',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: isExpired
+                                        ? Colors.red
+                                        : isExpiringSoon
+                                            ? Colors.amber.shade700
+                                            : Theme.of(context).colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
                             ],
                           ),
-                          trailing: isZeroPrice
-                              ? Chip(
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (isZeroPrice && !isInactive)
+                                Chip(
                                   label: const Text('No price', style: TextStyle(fontSize: 11)),
                                   backgroundColor: Colors.red.shade50,
                                   padding: EdgeInsets.zero,
                                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                )
-                              : null,
+                                ),
+                              if (isInactive)
+                                Chip(
+                                  label: const Text('Inactive', style: TextStyle(fontSize: 11)),
+                                  backgroundColor: Colors.grey.shade100,
+                                  padding: EdgeInsets.zero,
+                                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                ),
+                            ],
+                          ),
                           onTap: () async {
                             await context.push('/products/${p.id}');
                             if (mounted) _refreshProducts();
