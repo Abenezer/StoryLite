@@ -1,0 +1,169 @@
+import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
+import '../../../core/database/database.dart';
+
+const _uuid = Uuid();
+
+class ProductService {
+  final AppDatabase _db;
+
+  ProductService(this._db);
+
+  Future<ProductData> createProduct({
+    required String name,
+    String? categoryId,
+    required String unitId,
+    required int costPrice,
+    required int sellingPrice,
+    bool allowPriceOverride = false,
+    int? lowStockThreshold,
+  }) async {
+    final id = _uuid.v7();
+    await _db.into(_db.product).insert(ProductCompanion.insert(
+      id: id,
+      name: name,
+      categoryId: categoryId != null ? Value(categoryId) : const Value.absent(),
+      unitId: unitId,
+      costPrice: costPrice,
+      sellingPrice: sellingPrice,
+      allowPriceOverride: Value(allowPriceOverride),
+      lowStockThreshold: lowStockThreshold != null ? Value(lowStockThreshold) : const Value.absent(),
+    ));
+
+    await _db.into(_db.stock).insert(StockCompanion.insert(
+      productId: id,
+      quantityOnHand: 0,
+    ));
+
+    return (await _db.select(_db.product)..where((p) => p.id.equals(id))).getSingle();
+  }
+
+  Future<void> updateProduct({
+    required String id,
+    required String name,
+    String? categoryId,
+    required String unitId,
+    required int costPrice,
+    required int sellingPrice,
+    required bool allowPriceOverride,
+    int? lowStockThreshold,
+  }) async {
+    await (_db.update(_db.product)..where((p) => p.id.equals(id))).write(
+      ProductCompanion(
+        name: Value(name),
+        categoryId: Value(categoryId),
+        unitId: Value(unitId),
+        costPrice: Value(costPrice),
+        sellingPrice: Value(sellingPrice),
+        allowPriceOverride: Value(allowPriceOverride),
+        lowStockThreshold: Value(lowStockThreshold),
+      ),
+    );
+  }
+
+  Future<ProductData?> getProduct(String id) async {
+    return (_db.select(_db.product)..where((p) => p.id.equals(id))).getSingleOrNull();
+  }
+
+  Future<List<ProductData>> getProducts({String? search, String? categoryId}) async {
+    var query = _db.select(_db.product)..where((p) => p.isActive.equals(true));
+
+    if (search != null && search.isNotEmpty) {
+      query = query..where((p) => p.name.lower().contains(search.toLowerCase()));
+    }
+    if (categoryId != null) {
+      query = query..where((p) => p.categoryId.equals(categoryId));
+    }
+
+    return query.get();
+  }
+
+  Future<List<ProductData>> getZeroPriceProducts() async {
+    return (_db.select(_db.product)
+      ..where((p) => p.sellingPrice.equals(0) & p.isActive.equals(true)))
+        .get();
+  }
+
+  Future<List<ProductWithStock>> getProductsWithStock({String? search}) async {
+    final products = await getProducts(search: search);
+    final stocks = await _db.select(_db.stock).get();
+    final units = await _db.select(_db.unit).get();
+
+    final stockMap = {for (final s in stocks) s.productId: s};
+    final unitMap = {for (final u in units) u.id: u};
+
+    return products.map((p) {
+      final stock = stockMap[p.id];
+      final unit = unitMap[p.unitId];
+      return ProductWithStock(
+        product: p,
+        quantityOnHand: stock?.quantityOnHand ?? 0,
+        unitSymbol: unit?.symbol ?? '',
+        unitName: unit?.name ?? '',
+      );
+    }).toList();
+  }
+
+  Future<void> toggleActive(String productId, bool isActive) async {
+    await (_db.update(_db.product)..where((p) => p.id.equals(productId))).write(
+      ProductCompanion(isActive: Value(isActive)),
+    );
+  }
+
+  Future<List<UnitData>> getUnits() async {
+    return (_db.select(_db.unit)..orderBy([(u) => OrderingTerm(expression: u.name)])).get();
+  }
+
+  Future<UnitData?> getUnit(String id) async {
+    return (_db.select(_db.unit)..where((u) => u.id.equals(id))).getSingleOrNull();
+  }
+
+  Future<UnitData> createUnit({
+    required String name,
+    required String symbol,
+    required bool allowsDecimals,
+  }) async {
+    final id = _uuid.v7();
+    await _db.into(_db.unit).insert(UnitCompanion.insert(
+      id: id,
+      name: name,
+      symbol: symbol,
+      allowsDecimals: Value(allowsDecimals),
+      isPreset: const Value(false),
+    ));
+    return (await _db.select(_db.unit)..where((u) => u.id.equals(id))).getSingle();
+  }
+
+  Future<List<ProductCategoryData>> getCategories() async {
+    return (_db.select(_db.productCategory)..orderBy([(c) => OrderingTerm(expression: c.sortOrder)])).get();
+  }
+
+  Future<ProductCategoryData> createCategory(String name) async {
+    final maxOrder = await (_db.select(_db.productCategory)..orderBy([(c) => OrderingTerm(expression: c.sortOrder, mode: OrderingMode.desc)])..limit(1)).getSingleOrNull();
+    final id = _uuid.v7();
+    await _db.into(_db.productCategory).insert(ProductCategoryCompanion.insert(
+      id: id,
+      name: name,
+      sortOrder: Value((maxOrder?.sortOrder ?? 0) + 1),
+    ));
+    return (await _db.select(_db.productCategory)..where((c) => c.id.equals(id))).getSingle();
+  }
+
+  Future<void> deleteCategory(String id) async {
+    await (_db.delete(_db.productCategory)..where((c) => c.id.equals(id))).go();
+  }
+}
+
+class ProductWithStock {
+  final ProductData product;
+  final double quantityOnHand;
+  final String unitSymbol;
+  final String unitName;
+
+  ProductWithStock({
+    required this.product,
+    required this.quantityOnHand,
+    required this.unitSymbol,
+    required this.unitName,
+  });
+}

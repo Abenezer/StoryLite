@@ -1,0 +1,146 @@
+import 'package:drift/drift.dart';
+
+class Store extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+class User extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get pinHash => text()();
+  TextColumn get salt => text()();
+  TextColumn get role => text()(); // owner | operator
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+class ProductCategory extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+class Unit extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get symbol => text()();
+  BoolColumn get allowsDecimals => boolean().withDefault(const Constant(false))();
+  BoolColumn get isPreset => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+class Product extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get categoryId => text().nullable()();
+  TextColumn get unitId => text()();
+  IntColumn get costPrice => integer()();
+  IntColumn get sellingPrice => integer()();
+  BoolColumn get allowPriceOverride => boolean().withDefault(const Constant(false))();
+  IntColumn get lowStockThreshold => integer().nullable()();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+class Settings extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column> get primaryKey => {key};
+}
+
+class DeviceSequence extends Table {
+  IntColumn get deviceId => integer()();
+  TextColumn get entityType => text()();
+  IntColumn get lastSequence => integer()();
+
+  @override
+  Set<Column> get primaryKey => {deviceId, entityType};
+}
+
+class Sale extends Table {
+  TextColumn get id => text()();
+  TextColumn get refNo => text()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get operatorId => text()();
+  IntColumn get totalAmount => integer()();
+  TextColumn get saleStatus => text().withDefault(const Constant('active'))(); // active | voided
+  DateTimeColumn get voidedAt => dateTime().nullable()();
+}
+
+class SaleItem extends Table {
+  TextColumn get id => text()();
+  TextColumn get saleId => text()();
+  TextColumn get productId => text()();
+  TextColumn get productName => text()();
+  RealColumn get quantity => real()();
+  IntColumn get unitPrice => integer()();
+  IntColumn get costPrice => integer()();
+  IntColumn get subtotal => integer()();
+  TextColumn get unitId => text()();
+  TextColumn get unitName => text()();
+  TextColumn get unitSymbol => text()();
+}
+
+class Receiving extends Table {
+  TextColumn get id => text()();
+  TextColumn get refNo => text()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get operatorId => text()();
+  TextColumn get notes => text().nullable()();
+}
+
+class ReceivingItem extends Table {
+  TextColumn get id => text()();
+  TextColumn get receivingId => text()();
+  TextColumn get productId => text()();
+  TextColumn get productName => text()();
+  RealColumn get quantity => real()();
+  IntColumn get costPrice => integer()();
+  TextColumn get unitId => text()();
+  TextColumn get unitName => text()();
+  TextColumn get unitSymbol => text()();
+}
+
+class Stock extends Table {
+  TextColumn get productId => text()();
+  RealColumn get quantityOnHand => real()();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {productId};
+}
+
+class StockMovement extends Table {
+  TextColumn get id => text()();
+  TextColumn get productId => text()();
+  RealColumn get quantityChange => real()();
+  TextColumn get type => text()(); // receiving | sale | sale_void | adjustment
+  TextColumn get referenceType => text()(); // sale | receiving | adjustment
+  TextColumn get referenceId => text()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+class StockAdjustment extends Table {
+  TextColumn get id => text()();
+  TextColumn get refNo => text()();
+  TextColumn get productId => text()();
+  RealColumn get previousQuantity => real()();
+  RealColumn get newQuantity => real()();
+  RealColumn get quantityChange => real()();
+  TextColumn get reason => text()();
+  TextColumn get operatorId => text()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+class OutboxEvent extends Table {
+  TextColumn get id => text()();
+  TextColumn get eventType => text()();
+  TextColumn get aggregateType => text()();
+  TextColumn get aggregateId => text()();
+  TextColumn get payload => text()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
