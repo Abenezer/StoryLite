@@ -376,7 +376,9 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       leading: CircleAvatar(
         backgroundColor: outOfStock
-            ? Colors.grey.shade200
+            ? Theme.of(context).brightness == Brightness.dark
+                ? Colors.grey.shade800
+                : Colors.grey.shade200
             : Theme.of(context).colorScheme.primaryContainer,
         child: Icon(
           outOfStock ? Icons.block : Icons.inventory_2_outlined,
@@ -1136,7 +1138,7 @@ class _CheckoutSheet extends StatelessWidget {
                         child: Center(child: Text('Your cart is empty')),
                       )
                     else
-                      for (final id in ids) _buildCartLine(id),
+                      for (final id in ids) _buildCartLine(context, id),
                     const SizedBox(height: 16),
                     _SaleSummary(
                       productCount: ids.length,
@@ -1179,7 +1181,7 @@ class _CheckoutSheet extends StatelessWidget {
     );
   }
 
-  Widget _buildCartLine(String productId) {
+  Widget _buildCartLine(BuildContext context, String productId) {
     final item = productById(productId);
     if (item == null) return const SizedBox.shrink();
     final qty = cart.quantityOf(productId);
@@ -1206,7 +1208,9 @@ class _CheckoutSheet extends StatelessWidget {
       ),
       trailing: IconButton(
         icon: const Icon(Icons.delete_outline),
-        color: Colors.red.shade400,
+        color: Theme.of(context).brightness == Brightness.dark
+            ? Colors.red.shade300
+            : Colors.red.shade400,
         onPressed: () => cart.remove(productId),
       ),
     );

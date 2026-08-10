@@ -98,21 +98,24 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
     final quantityTotal = formatUnitQuantities(
       _items.map((item) => (item.unitSymbol, item.quantity)).toList(),
     );
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final voidBg = isDark
+        ? Colors.red.shade900.withValues(alpha: 0.35)
+        : Colors.red.shade50;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
           padding: const EdgeInsets.all(16),
-          color: isVoided
-              ? Colors.red.shade50
-              : Theme.of(context).colorScheme.primaryContainer,
+          color: isVoided ? voidBg : theme.colorScheme.primaryContainer.withAlpha(64),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 _sale!.refNo,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                style: theme.textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                       decoration: isVoided ? TextDecoration.lineThrough : null,
                     ),
@@ -120,33 +123,41 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
               const SizedBox(height: 4),
               Text(
                 formatDateTime(_sale!.createdAt),
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
               ),
               const SizedBox(height: 8),
               Text(
                 formatEtb(_sale!.totalAmount),
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: isVoided ? Colors.red : null,
+                style: theme.textTheme.titleLarge?.copyWith(
+                      color: isVoided && !isDark ? Colors.red : null,
                     ),
               ),
               const SizedBox(height: 12),
               Row(
                 children: [
                   if (quantityTotal.isNotEmpty) ...[
-                    _buildMetricChip(context, 'Items', quantityTotal, Colors.blue),
+                    _buildMetricChip(context, 'Items', quantityTotal, Colors.blue, isDark),
                     const SizedBox(width: 12),
                   ],
-                  _buildMetricChip(context, 'COGS', formatEtb(totalCogs), Colors.orange),
+                  _buildMetricChip(context, 'COGS', formatEtb(totalCogs), Colors.orange, isDark),
                   const SizedBox(width: 12),
                   _buildMetricChip(context, 'Profit', formatEtb(grossProfit),
-                      grossProfit >= 0 ? Colors.green : Colors.red),
+                      grossProfit >= 0 ? Colors.green : Colors.red, isDark),
                 ],
               ),
               if (isVoided) ...[
                 const SizedBox(height: 4),
-                const Chip(label: Text('Voided'), backgroundColor: Colors.white),
+                Chip(
+                  label: const Text('Voided'),
+                  backgroundColor: isDark
+                      ? Colors.red.shade200
+                      : Colors.white,
+                  labelStyle: TextStyle(
+                    color: isDark ? Colors.red.shade900 : Colors.red,
+                  ),
+                ),
               ],
             ],
           ),
@@ -172,11 +183,13 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
               onPressed: _isVoiding ? null : _voidSale,
               icon: _isVoiding
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.cancel, color: Colors.red),
+                  : Icon(Icons.cancel, color: isDark ? Colors.red.shade300 : Colors.red),
               label: const Text('Void Sale'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red.shade50,
-                foregroundColor: Colors.red,
+                backgroundColor: isDark
+                    ? Colors.red.shade900.withValues(alpha: 0.35)
+                    : Colors.red.shade50,
+                foregroundColor: isDark ? Colors.red.shade300 : Colors.red,
               ),
             ),
           ),
@@ -184,10 +197,14 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
     );
   }
 
-  Widget _buildMetricChip(BuildContext context, String label, String value, Color color) {
+  Widget _buildMetricChip(
+      BuildContext context, String label, String value, Color color, bool isDark) {
     final bg = color.withValues(alpha: 0.14);
     final border = color.withValues(alpha: 0.4);
-    final darker = Color.lerp(color, Colors.black, 0.35)!;
+    final textColor =
+        isDark ? Color.lerp(color, Colors.white, 0.45)! : Color.lerp(color, Colors.black, 0.35)!;
+    final valueColor =
+        isDark ? Color.lerp(color, Colors.white, 0.15)! : Color.lerp(color, Colors.black, 0.55)!;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
@@ -199,14 +216,14 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
         text: TextSpan(
           text: '$label ',
           style: TextStyle(
-            color: darker,
+            color: textColor,
             fontWeight: FontWeight.w600,
           ),
           children: [
             TextSpan(
               text: value,
               style: TextStyle(
-                color: Color.lerp(color, Colors.black, 0.55)!,
+                color: valueColor,
                 fontWeight: FontWeight.w800,
               ),
             ),

@@ -81,6 +81,22 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
     return null;
   }
 
+  String _unitBreakdown() {
+    final bySymbol = <String, double>{};
+    for (final id in _receiving.productIds) {
+      final item = _productById(id);
+      if (item == null) continue;
+      final qty = _receiving.quantityOf(id);
+      if (qty <= 0) continue;
+      final symbol = item.unitSymbol;
+      bySymbol[symbol] = (bySymbol[symbol] ?? 0) + qty;
+    }
+    final symbols = bySymbol.keys.toList()..sort();
+    return symbols
+        .map((s) => '${_formatQty(bySymbol[s]!)} $s')
+        .join(' · ');
+  }
+
   void _openQuantityEntry(ProductWithStock item) {
     final already = _receiving.quantityOf(item.product.id);
     final sessionCost = _receiving.costPriceOf(item.product.id);
@@ -209,7 +225,8 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
             if (hasItems)
               _StickyReceivingBar(
                 productCount: _receiving.productIds.length,
-                totalUnits: _receiving.totalUnits,
+                unitBreakdown: _unitBreakdown(),
+                totalAmount: _receiving.totalAmount,
                 onTap: _openReview,
               ),
           ],
@@ -293,7 +310,7 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
           ),
         ),
         SizedBox(
-          height: 96,
+          height: 120,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -670,12 +687,14 @@ class _QuantitySheetState extends State<_QuantitySheet> {
 /// Sticky bottom bar shown while the receiving session has items.
 class _StickyReceivingBar extends StatelessWidget {
   final int productCount;
-  final double totalUnits;
+  final String unitBreakdown;
+  final int totalAmount;
   final VoidCallback onTap;
 
   const _StickyReceivingBar({
     required this.productCount,
-    required this.totalUnits,
+    required this.unitBreakdown,
+    required this.totalAmount,
     required this.onTap,
   });
 
@@ -698,10 +717,18 @@ class _StickyReceivingBar extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '$productCount Product${productCount == 1 ? '' : 's'} | '
-                        '${_formatQty(totalUnits)} Units',
+                        '$productCount Product${productCount == 1 ? '' : 's'} · '
+                        '$unitBreakdown',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onPrimary.withValues(alpha: 0.9),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        formatEtb(totalAmount),
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: theme.colorScheme.onPrimary,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ],
@@ -869,7 +896,9 @@ class _ReviewSheetState extends State<_ReviewSheet> {
       ),
       trailing: IconButton(
         icon: const Icon(Icons.delete_outline),
-        color: Colors.red.shade400,
+        color: theme.brightness == Brightness.dark
+            ? Colors.red.shade300
+            : Colors.red.shade400,
         onPressed: () => widget.onRemove(item),
       ),
     );

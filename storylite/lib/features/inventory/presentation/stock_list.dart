@@ -72,8 +72,13 @@ class _StockListScreenState extends State<StockListScreen> {
                         final isLowStock = p.lowStockThreshold != null &&
                             item.quantityOnHand <= p.lowStockThreshold!;
 
-                        final stockColor = isLowStock ? Colors.orange.shade700 : Colors.green.shade700;
-                        final stockBg = isLowStock ? Colors.orange.shade100 : Colors.green.shade100;
+                        final isDark = Theme.of(context).brightness == Brightness.dark;
+                        final stockColor = isLowStock
+                            ? (isDark ? Colors.orange.shade300 : Colors.orange.shade700)
+                            : (isDark ? Colors.green.shade300 : Colors.green.shade700);
+                        final stockBg = isLowStock
+                            ? (isDark ? Colors.orange.shade900.withValues(alpha: 0.4) : Colors.orange.shade100)
+                            : (isDark ? Colors.green.shade900.withValues(alpha: 0.4) : Colors.green.shade100);
 
                         return ListTile(
                           leading: Container(

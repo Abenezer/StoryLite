@@ -8,7 +8,7 @@ class StoryLiteTheme {
   static ThemeData _base(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
     final scheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF1565C0),
+      seedColor: const Color.fromARGB(255, 69, 158, 10),
       brightness: brightness,
     );
     return ThemeData(

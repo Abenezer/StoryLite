@@ -35,12 +35,14 @@ class RecentActivityItem {
   final String type; // sale | receiving | adjustment
   final String title;
   final String subtitle;
+  final String? id;
 
   const RecentActivityItem({
     required this.timestamp,
     required this.type,
     required this.title,
     required this.subtitle,
+    this.id,
   });
 }
 
@@ -201,6 +203,7 @@ class ActivitySummaryService {
         type: 'sale',
         title: 'Sale · ${formatEtb(sale.totalAmount)}',
         subtitle: detail.isEmpty ? sale.refNo : detail,
+        id: sale.id,
       ));
     }
 
@@ -216,6 +219,7 @@ class ActivitySummaryService {
         type: 'receiving',
         title: 'Received · ${formatEtb(totalCost)}',
         subtitle: detail.isEmpty ? r.refNo : detail,
+        id: r.id,
       ));
     }
 

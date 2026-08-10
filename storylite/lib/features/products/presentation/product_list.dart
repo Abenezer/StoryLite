@@ -146,15 +146,25 @@ class _ProductListScreenState extends State<ProductListScreen> {
                         return ListTile(
                           leading: CircleAvatar(
                             backgroundColor: isInactive
-                                ? Colors.grey.shade100
+                                ? Theme.of(context).brightness == Brightness.dark
+                                    ? Colors.grey.shade800
+                                    : Colors.grey.shade100
                                 : isExpired
-                                    ? Colors.red.shade100
+                                    ? Theme.of(context).brightness == Brightness.dark
+                                        ? Colors.red.shade900
+                                        : Colors.red.shade100
                                     : isExpiringSoon
-                                        ? Colors.amber.shade100
+                                        ? Theme.of(context).brightness == Brightness.dark
+                                            ? Colors.amber.shade900
+                                            : Colors.amber.shade100
                                         : isZeroPrice
-                                            ? Colors.red.shade100
+                                            ? Theme.of(context).brightness == Brightness.dark
+                                                ? Colors.red.shade900
+                                                : Colors.red.shade100
                                             : isLowStock
-                                                ? Colors.orange.shade100
+                                                ? Theme.of(context).brightness == Brightness.dark
+                                                    ? Colors.orange.shade900
+                                                    : Colors.orange.shade100
                                                 : Theme.of(context).colorScheme.primaryContainer,
                             child: Icon(
                               isInactive
@@ -169,7 +179,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
                               color: isInactive
                                   ? Colors.grey
                                   : isExpired
-                                      ? Colors.red
+                                      ? Theme.of(context).brightness == Brightness.dark
+                                          ? Colors.red.shade200
+                                          : Colors.red
                                       : isExpiringSoon
                                           ? Colors.amber.shade700
                                           : isZeroPrice
@@ -223,14 +235,18 @@ class _ProductListScreenState extends State<ProductListScreen> {
                               if (isZeroPrice && !isInactive)
                                 Chip(
                                   label: const Text('No price', style: TextStyle(fontSize: 11)),
-                                  backgroundColor: Colors.red.shade50,
+                                  backgroundColor: Theme.of(context).brightness == Brightness.dark
+                                      ? Colors.red.shade900
+                                      : Colors.red.shade50,
                                   padding: EdgeInsets.zero,
                                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),
                               if (isInactive)
                                 Chip(
                                   label: const Text('Inactive', style: TextStyle(fontSize: 11)),
-                                  backgroundColor: Colors.grey.shade100,
+                                  backgroundColor: Theme.of(context).brightness == Brightness.dark
+                                      ? Colors.grey.shade800
+                                      : Colors.grey.shade100,
                                   padding: EdgeInsets.zero,
                                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 ),

@@ -132,15 +132,19 @@ class _SaleListScreenState extends State<SaleListScreen> {
     final isVoided = sale.saleStatus == 'voided';
     final time = formatTime(sale.createdAt);
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return ListTile(
       leading: CircleAvatar(
-        backgroundColor: isVoided ? Colors.red.shade100 : Colors.green.shade100,
+        backgroundColor: isVoided
+            ? (isDark ? Colors.red.shade900.withValues(alpha: 0.45) : Colors.red.shade100)
+            : (isDark ? Colors.green.shade900.withValues(alpha: 0.45) : Colors.green.shade100),
         child: Icon(
           isVoided ? Icons.cancel : Icons.receipt_long,
-          color: isVoided ? Colors.red : Colors.green,
+          color: isVoided
+              ? (isDark ? Colors.red.shade300 : Colors.red)
+              : (isDark ? Colors.green.shade300 : Colors.green),
         ),
-      ),
-      title: Row(
+      ),      title: Row(
         children: [
           Text(
             formatEtb(sale.totalAmount),
@@ -153,7 +157,15 @@ class _SaleListScreenState extends State<SaleListScreen> {
             const SizedBox(width: 8),
             Chip(
               label: const Text('Voided', style: TextStyle(fontSize: 10)),
-              backgroundColor: Colors.red.shade50,
+              backgroundColor: Theme.of(context).brightness == Brightness.dark
+                  ? Colors.red.shade200
+                  : Colors.red.shade50,
+              labelStyle: TextStyle(
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? Colors.red.shade900
+                    : null,
+                fontSize: 10,
+              ),
               padding: EdgeInsets.zero,
               materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),

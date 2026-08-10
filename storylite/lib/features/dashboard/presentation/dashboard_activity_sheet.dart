@@ -582,7 +582,23 @@ class _ActivityTile extends StatelessWidget {
       subtitle: item.subtitle.isEmpty
           ? Text(formatTime(item.timestamp))
           : Text('${formatTime(item.timestamp)}  ·  ${item.subtitle}'),
+      trailing: const Icon(Icons.chevron_right, size: 18),
+      onTap: () => _openDetail(context),
     );
+  }
+
+  void _openDetail(BuildContext context) {
+    final id = item.id;
+    switch (item.type) {
+      case 'sale':
+        if (id != null) GoRouter.of(context).push('/sales/$id');
+        break;
+      case 'receiving':
+        if (id != null) GoRouter.of(context).push('/receipts/$id');
+        break;
+      default:
+        GoRouter.of(context).push('/stock');
+    }
   }
 }
 

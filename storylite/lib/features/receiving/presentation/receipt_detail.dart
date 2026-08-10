@@ -60,6 +60,7 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
     );
     final totalCost = _items.fold<int>(
         0, (sum, item) => sum + (item.costPrice * item.quantity).round());
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,7 +68,7 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(16),
-          color: Theme.of(context).colorScheme.primaryContainer,
+          color: Theme.of(context).colorScheme.primaryContainer.withAlpha(64),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -88,10 +89,10 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
               Row(
                 children: [
                   if (quantityTotal.isNotEmpty) ...[
-                    _buildMetricChip(context, 'Items', quantityTotal, Colors.blue),
+                    _buildMetricChip(context, 'Items', quantityTotal, Colors.blue, isDark),
                     const SizedBox(width: 12),
                   ],
-                  _buildMetricChip(context, 'Cost', formatEtb(totalCost), Colors.teal),
+                  _buildMetricChip(context, 'Cost', formatEtb(totalCost), Colors.teal, isDark),
                 ],
               ),
               if (receipt.notes != null && receipt.notes!.trim().isNotEmpty) ...[
@@ -124,10 +125,14 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
     );
   }
 
-  Widget _buildMetricChip(BuildContext context, String label, String value, Color color) {
+  Widget _buildMetricChip(
+      BuildContext context, String label, String value, Color color, bool isDark) {
     final bg = color.withValues(alpha: 0.14);
     final border = color.withValues(alpha: 0.4);
-    final darker = Color.lerp(color, Colors.black, 0.35)!;
+    final textColor =
+        isDark ? Color.lerp(color, Colors.white, 0.45)! : Color.lerp(color, Colors.black, 0.35)!;
+    final valueColor =
+        isDark ? Color.lerp(color, Colors.white, 0.15)! : Color.lerp(color, Colors.black, 0.55)!;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
@@ -139,14 +144,14 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
         text: TextSpan(
           text: '$label ',
           style: TextStyle(
-            color: darker,
+            color: textColor,
             fontWeight: FontWeight.w600,
           ),
           children: [
             TextSpan(
               text: value,
               style: TextStyle(
-                color: Color.lerp(color, Colors.black, 0.55)!,
+                color: valueColor,
                 fontWeight: FontWeight.w800,
               ),
             ),
