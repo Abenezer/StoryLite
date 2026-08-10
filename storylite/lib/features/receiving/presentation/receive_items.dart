@@ -99,7 +99,7 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
       final outboxService = OutboxService(db);
       final receivingService = ReceivingService(db, outboxService, productService, AuthService(db));
 
-      final user = await db.select(db.user)..where((u) => u.role.equals('owner'));
+      final user = db.select(db.user)..where((u) => u.role.equals('owner'));
       final operatorId = (await user.getSingleOrNull())?.id ?? '';
 
       await receivingService.receiveItems(
@@ -314,7 +314,7 @@ class _ReceivingLineCardState extends State<_ReceivingLineCard> {
               const SizedBox(height: 8),
             ],
             DropdownButtonFormField<UnitData>(
-              value: widget.line.unitId != null
+              initialValue: widget.line.unitId != null
                   ? widget.units.where((u) => u.id == widget.line.unitId).firstOrNull
                   : null,
               decoration: const InputDecoration(labelText: 'Unit', isDense: true),

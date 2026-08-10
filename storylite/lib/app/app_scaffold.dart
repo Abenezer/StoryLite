@@ -41,8 +41,7 @@ class ScaffoldWithSidebar extends StatelessWidget {
             selected: currentRoute.startsWith('/dashboard'),
             onTap: () {
               Navigator.pop(context);
-              final role = session.userRole ?? 'owner';
-              context.go(role == 'owner' ? '/dashboard/owner' : '/dashboard/operator');
+              context.go('/dashboard');
             },
           ),
           const Divider(),

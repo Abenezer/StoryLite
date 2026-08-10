@@ -131,7 +131,7 @@ class ReceivingService {
         payload: {'refNo': refNo},
       ));
 
-      result = await ((await _db.select(_db.receiving)..where((r) => r.id.equals(receivingId)))).getSingle();
+      result = await ((_db.select(_db.receiving)..where((r) => r.id.equals(receivingId)))).getSingle();
     });
 
     return result!;

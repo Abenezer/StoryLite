@@ -37,7 +37,7 @@ class ProductService {
       quantityOnHand: 0,
     ));
 
-    return (await _db.select(_db.product)..where((p) => p.id.equals(id))).getSingle();
+    return (_db.select(_db.product)..where((p) => p.id.equals(id))).getSingle();
   }
 
   Future<void> updateProduct({
@@ -54,13 +54,13 @@ class ProductService {
     await (_db.update(_db.product)..where((p) => p.id.equals(id))).write(
       ProductCompanion(
         name: Value(name),
-        categoryId: Value(categoryId),
+        categoryId: categoryId != null ? Value(categoryId) : const Value.absent(),
         unitId: Value(unitId),
         costPrice: Value(costPrice),
         sellingPrice: Value(sellingPrice),
         allowPriceOverride: Value(allowPriceOverride),
-        lowStockThreshold: Value(lowStockThreshold),
-        expiryDate: Value(expiryDate),
+        lowStockThreshold: lowStockThreshold != null ? Value(lowStockThreshold) : const Value.absent(),
+        expiryDate: expiryDate != null ? Value(expiryDate) : const Value.absent(),
       ),
     );
   }
@@ -96,7 +96,7 @@ class ProductService {
         .get();
   }
 
-  Future<List<ProductData>> getExpiringProducts({int daysThreshold = 7}) async {
+  Future<List<ProductData>> getExpiringProducts({int daysThreshold = 30}) async {
     final threshold = DateTime.now().add(Duration(days: daysThreshold));
     return (_db.select(_db.product)
       ..where((p) => p.expiryDate.isSmallerOrEqualValue(threshold) & p.isActive.equals(true)))
@@ -158,7 +158,7 @@ class ProductService {
       allowsDecimals: Value(allowsDecimals),
       isPreset: const Value(false),
     ));
-    return (await _db.select(_db.unit)..where((u) => u.id.equals(id))).getSingle();
+    return (_db.select(_db.unit)..where((u) => u.id.equals(id))).getSingle();
   }
 
   Future<List<ProductCategoryData>> getCategories() async {
@@ -173,7 +173,7 @@ class ProductService {
       name: name,
       sortOrder: Value((maxOrder?.sortOrder ?? 0) + 1),
     ));
-    return (await _db.select(_db.productCategory)..where((c) => c.id.equals(id))).getSingle();
+    return (_db.select(_db.productCategory)..where((c) => c.id.equals(id))).getSingle();
   }
 
   Future<void> deleteCategory(String id) async {

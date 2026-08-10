@@ -130,7 +130,7 @@ class SaleService {
         payload: {'refNo': refNo},
       ));
 
-      final sale = await ((await _db.select(_db.sale)..where((s) => s.id.equals(saleId)))).getSingle();
+      final sale = await ((_db.select(_db.sale)..where((s) => s.id.equals(saleId)))).getSingle();
       final saleItems = await (_db.select(_db.saleItem)
         ..where((si) => si.saleId.equals(saleId)))
           .get();

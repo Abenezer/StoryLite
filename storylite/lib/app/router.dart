@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import 'app_scaffold.dart';
+import '../core/services/session_provider.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
-import '../features/dashboard/presentation/owner_dashboard.dart';
-import '../features/dashboard/presentation/operator_dashboard.dart';
+import '../features/dashboard/presentation/dashboard.dart';
 import '../features/products/presentation/product_list.dart';
 import '../features/products/presentation/product_form.dart';
 import '../features/products/presentation/category_list.dart';
@@ -34,28 +35,25 @@ GoRouter createRouter() {
         pageBuilder: (context, state) => const MaterialPage(child: OnboardingScreen()),
       ),
       GoRoute(
-        path: '/dashboard/owner',
-        pageBuilder: (context, state) => MaterialPage(
-          child: ScaffoldWithSidebar(
-            title: 'StoryLite',
-            actions: [
-              IconButton(
-                icon: const Icon(Icons.settings),
-                onPressed: () => context.push('/settings'),
-              ),
-            ],
-            body: const OwnerDashboard(),
-          ),
-        ),
-      ),
-      GoRoute(
-        path: '/dashboard/operator',
-        pageBuilder: (context, state) => MaterialPage(
-          child: ScaffoldWithSidebar(
-            title: 'StoryLite',
-            body: const OperatorDashboard(),
-          ),
-        ),
+        path: '/dashboard',
+        pageBuilder: (context, state) {
+          final session = Provider.of<SessionProvider>(context, listen: false);
+          final isOwner = session.userRole == 'owner';
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: 'StoryLite',
+              actions: isOwner
+                  ? [
+                      IconButton(
+                        icon: const Icon(Icons.settings),
+                        onPressed: () => context.push('/settings'),
+                      ),
+                    ]
+                  : null,
+              body: const Dashboard(),
+            ),
+          );
+        },
       ),
       GoRoute(
         path: '/products',

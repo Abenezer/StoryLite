@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
 import '../../products/application/product_service.dart';
-import '../application/stock_service.dart';
 
 class StockListScreen extends StatefulWidget {
   const StockListScreen({super.key});

@@ -74,11 +74,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
       context.read<SessionProvider>().login(user.id, user.role, user.name);
 
-      if (user.role == 'owner') {
-        context.go('/dashboard/owner');
-      } else {
-        context.go('/dashboard/operator');
-      }
+      context.go('/dashboard');
     } else {
       setState(() => _error = 'Incorrect PIN');
       _pinController.clear();
