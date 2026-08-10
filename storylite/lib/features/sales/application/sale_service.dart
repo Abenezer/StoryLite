@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/outbox_service.dart';
+import '../../../core/services/cost_layer_service.dart';
 import '../../../core/utils/ref_no.dart';
 import '../../products/application/product_service.dart';
 import '../../../core/services/auth_service.dart';
@@ -44,6 +45,7 @@ class SaleService {
     CreateSaleResult? result;
 
     await _db.transaction(() async {
+      final costLayerService = CostLayerService(_db);
       final onboardingService = OnboardingService(_db, _authService);
       final deviceId = await onboardingService.getDeviceId();
       final refNo = await generateRefNo(_db, deviceId, 'sale');
@@ -78,6 +80,13 @@ class SaleService {
         final subtotal = (unitPrice * input.quantity).round();
         totalAmount += subtotal;
 
+        final layerConsumptions = await costLayerService.consumeLayers(
+          productId: input.productId,
+          quantity: input.quantity,
+        );
+
+        final cogs = layerConsumptions.fold<int>(0, (sum, lc) => sum + lc.consumedCost);
+
         saleItemCompanions.add(SaleItemCompanion.insert(
           id: _uuid.v7(),
           saleId: saleId,
@@ -87,6 +96,7 @@ class SaleService {
           unitPrice: unitPrice,
           costPrice: product.costPrice,
           subtotal: subtotal,
+          cogs: Value(cogs),
           unitId: unit.id,
           unitName: unit.name,
           unitSymbol: unit.symbol,
@@ -143,6 +153,8 @@ class SaleService {
 
   Future<void> voidSale(String saleId) async {
     await _db.transaction(() async {
+      final costLayerService = CostLayerService(_db);
+
       final sale = await (_db.select(_db.sale)
         ..where((s) => s.id.equals(saleId)))
           .getSingle();
@@ -179,6 +191,11 @@ class SaleService {
           referenceType: 'sale',
           referenceId: saleId,
         ));
+
+        await costLayerService.restoreLayers(
+          productId: item.productId,
+          quantity: item.quantity,
+        );
       }
 
       await _db.into(_db.outboxEvent).insert(_outboxService.createEvent(

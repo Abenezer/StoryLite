@@ -81,6 +81,7 @@ class SaleItem extends Table {
   IntColumn get unitPrice => integer()();
   IntColumn get costPrice => integer()();
   IntColumn get subtotal => integer()();
+  IntColumn get cogs => integer().withDefault(const Constant(0))();
   TextColumn get unitId => text()();
   TextColumn get unitName => text()();
   TextColumn get unitSymbol => text()();
@@ -90,6 +91,7 @@ class Receiving extends Table {
   TextColumn get id => text()();
   TextColumn get refNo => text()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get receiptDate => dateTime().nullable()();
   TextColumn get operatorId => text()();
   TextColumn get notes => text().nullable()();
 }
@@ -144,4 +146,14 @@ class OutboxEvent extends Table {
   TextColumn get aggregateId => text()();
   TextColumn get payload => text()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+class InventoryCostLayer extends Table {
+  TextColumn get id => text()();
+  TextColumn get productId => text()();
+  RealColumn get originalQuantity => real()();
+  RealColumn get remainingQuantity => real()();
+  IntColumn get unitCost => integer()();
+  DateTimeColumn get receivedAt => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get sourceTransactionId => text()();
 }

@@ -72,16 +72,26 @@ class _StockListScreenState extends State<StockListScreen> {
                         final isLowStock = p.lowStockThreshold != null &&
                             item.quantityOnHand <= p.lowStockThreshold!;
 
+                        final stockColor = isLowStock ? Colors.orange.shade700 : Colors.green.shade700;
+                        final stockBg = isLowStock ? Colors.orange.shade100 : Colors.green.shade100;
+
                         return ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: isLowStock
-                                ? Colors.orange.shade100
-                                : Colors.green.shade100,
+                          leading: Container(
+                            constraints: const BoxConstraints(minWidth: 48),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: stockBg,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                             child: Text(
                               item.quantityOnHand.toString(),
+                              textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
-                                color: isLowStock ? Colors.orange.shade700 : Colors.green.shade700,
+                                color: stockColor,
                               ),
                             ),
                           ),

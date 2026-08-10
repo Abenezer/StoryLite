@@ -3088,6 +3088,16 @@ class $SaleItemTable extends SaleItem
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _cogsMeta = const VerificationMeta('cogs');
+  @override
+  late final GeneratedColumn<int> cogs = GeneratedColumn<int>(
+    'cogs',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _unitIdMeta = const VerificationMeta('unitId');
   @override
   late final GeneratedColumn<String> unitId = GeneratedColumn<String>(
@@ -3129,6 +3139,7 @@ class $SaleItemTable extends SaleItem
     unitPrice,
     costPrice,
     subtotal,
+    cogs,
     unitId,
     unitName,
     unitSymbol,
@@ -3209,6 +3220,12 @@ class $SaleItemTable extends SaleItem
     } else if (isInserting) {
       context.missing(_subtotalMeta);
     }
+    if (data.containsKey('cogs')) {
+      context.handle(
+        _cogsMeta,
+        cogs.isAcceptableOrUnknown(data['cogs']!, _cogsMeta),
+      );
+    }
     if (data.containsKey('unit_id')) {
       context.handle(
         _unitIdMeta,
@@ -3274,6 +3291,10 @@ class $SaleItemTable extends SaleItem
         DriftSqlType.int,
         data['${effectivePrefix}subtotal'],
       )!,
+      cogs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cogs'],
+      )!,
       unitId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}unit_id'],
@@ -3304,6 +3325,7 @@ class SaleItemData extends DataClass implements Insertable<SaleItemData> {
   final int unitPrice;
   final int costPrice;
   final int subtotal;
+  final int cogs;
   final String unitId;
   final String unitName;
   final String unitSymbol;
@@ -3316,6 +3338,7 @@ class SaleItemData extends DataClass implements Insertable<SaleItemData> {
     required this.unitPrice,
     required this.costPrice,
     required this.subtotal,
+    required this.cogs,
     required this.unitId,
     required this.unitName,
     required this.unitSymbol,
@@ -3331,6 +3354,7 @@ class SaleItemData extends DataClass implements Insertable<SaleItemData> {
     map['unit_price'] = Variable<int>(unitPrice);
     map['cost_price'] = Variable<int>(costPrice);
     map['subtotal'] = Variable<int>(subtotal);
+    map['cogs'] = Variable<int>(cogs);
     map['unit_id'] = Variable<String>(unitId);
     map['unit_name'] = Variable<String>(unitName);
     map['unit_symbol'] = Variable<String>(unitSymbol);
@@ -3347,6 +3371,7 @@ class SaleItemData extends DataClass implements Insertable<SaleItemData> {
       unitPrice: Value(unitPrice),
       costPrice: Value(costPrice),
       subtotal: Value(subtotal),
+      cogs: Value(cogs),
       unitId: Value(unitId),
       unitName: Value(unitName),
       unitSymbol: Value(unitSymbol),
@@ -3367,6 +3392,7 @@ class SaleItemData extends DataClass implements Insertable<SaleItemData> {
       unitPrice: serializer.fromJson<int>(json['unitPrice']),
       costPrice: serializer.fromJson<int>(json['costPrice']),
       subtotal: serializer.fromJson<int>(json['subtotal']),
+      cogs: serializer.fromJson<int>(json['cogs']),
       unitId: serializer.fromJson<String>(json['unitId']),
       unitName: serializer.fromJson<String>(json['unitName']),
       unitSymbol: serializer.fromJson<String>(json['unitSymbol']),
@@ -3384,6 +3410,7 @@ class SaleItemData extends DataClass implements Insertable<SaleItemData> {
       'unitPrice': serializer.toJson<int>(unitPrice),
       'costPrice': serializer.toJson<int>(costPrice),
       'subtotal': serializer.toJson<int>(subtotal),
+      'cogs': serializer.toJson<int>(cogs),
       'unitId': serializer.toJson<String>(unitId),
       'unitName': serializer.toJson<String>(unitName),
       'unitSymbol': serializer.toJson<String>(unitSymbol),
@@ -3399,6 +3426,7 @@ class SaleItemData extends DataClass implements Insertable<SaleItemData> {
     int? unitPrice,
     int? costPrice,
     int? subtotal,
+    int? cogs,
     String? unitId,
     String? unitName,
     String? unitSymbol,
@@ -3411,6 +3439,7 @@ class SaleItemData extends DataClass implements Insertable<SaleItemData> {
     unitPrice: unitPrice ?? this.unitPrice,
     costPrice: costPrice ?? this.costPrice,
     subtotal: subtotal ?? this.subtotal,
+    cogs: cogs ?? this.cogs,
     unitId: unitId ?? this.unitId,
     unitName: unitName ?? this.unitName,
     unitSymbol: unitSymbol ?? this.unitSymbol,
@@ -3427,6 +3456,7 @@ class SaleItemData extends DataClass implements Insertable<SaleItemData> {
       unitPrice: data.unitPrice.present ? data.unitPrice.value : this.unitPrice,
       costPrice: data.costPrice.present ? data.costPrice.value : this.costPrice,
       subtotal: data.subtotal.present ? data.subtotal.value : this.subtotal,
+      cogs: data.cogs.present ? data.cogs.value : this.cogs,
       unitId: data.unitId.present ? data.unitId.value : this.unitId,
       unitName: data.unitName.present ? data.unitName.value : this.unitName,
       unitSymbol: data.unitSymbol.present
@@ -3446,6 +3476,7 @@ class SaleItemData extends DataClass implements Insertable<SaleItemData> {
           ..write('unitPrice: $unitPrice, ')
           ..write('costPrice: $costPrice, ')
           ..write('subtotal: $subtotal, ')
+          ..write('cogs: $cogs, ')
           ..write('unitId: $unitId, ')
           ..write('unitName: $unitName, ')
           ..write('unitSymbol: $unitSymbol')
@@ -3463,6 +3494,7 @@ class SaleItemData extends DataClass implements Insertable<SaleItemData> {
     unitPrice,
     costPrice,
     subtotal,
+    cogs,
     unitId,
     unitName,
     unitSymbol,
@@ -3479,6 +3511,7 @@ class SaleItemData extends DataClass implements Insertable<SaleItemData> {
           other.unitPrice == this.unitPrice &&
           other.costPrice == this.costPrice &&
           other.subtotal == this.subtotal &&
+          other.cogs == this.cogs &&
           other.unitId == this.unitId &&
           other.unitName == this.unitName &&
           other.unitSymbol == this.unitSymbol);
@@ -3493,6 +3526,7 @@ class SaleItemCompanion extends UpdateCompanion<SaleItemData> {
   final Value<int> unitPrice;
   final Value<int> costPrice;
   final Value<int> subtotal;
+  final Value<int> cogs;
   final Value<String> unitId;
   final Value<String> unitName;
   final Value<String> unitSymbol;
@@ -3506,6 +3540,7 @@ class SaleItemCompanion extends UpdateCompanion<SaleItemData> {
     this.unitPrice = const Value.absent(),
     this.costPrice = const Value.absent(),
     this.subtotal = const Value.absent(),
+    this.cogs = const Value.absent(),
     this.unitId = const Value.absent(),
     this.unitName = const Value.absent(),
     this.unitSymbol = const Value.absent(),
@@ -3520,6 +3555,7 @@ class SaleItemCompanion extends UpdateCompanion<SaleItemData> {
     required int unitPrice,
     required int costPrice,
     required int subtotal,
+    this.cogs = const Value.absent(),
     required String unitId,
     required String unitName,
     required String unitSymbol,
@@ -3544,6 +3580,7 @@ class SaleItemCompanion extends UpdateCompanion<SaleItemData> {
     Expression<int>? unitPrice,
     Expression<int>? costPrice,
     Expression<int>? subtotal,
+    Expression<int>? cogs,
     Expression<String>? unitId,
     Expression<String>? unitName,
     Expression<String>? unitSymbol,
@@ -3558,6 +3595,7 @@ class SaleItemCompanion extends UpdateCompanion<SaleItemData> {
       if (unitPrice != null) 'unit_price': unitPrice,
       if (costPrice != null) 'cost_price': costPrice,
       if (subtotal != null) 'subtotal': subtotal,
+      if (cogs != null) 'cogs': cogs,
       if (unitId != null) 'unit_id': unitId,
       if (unitName != null) 'unit_name': unitName,
       if (unitSymbol != null) 'unit_symbol': unitSymbol,
@@ -3574,6 +3612,7 @@ class SaleItemCompanion extends UpdateCompanion<SaleItemData> {
     Value<int>? unitPrice,
     Value<int>? costPrice,
     Value<int>? subtotal,
+    Value<int>? cogs,
     Value<String>? unitId,
     Value<String>? unitName,
     Value<String>? unitSymbol,
@@ -3588,6 +3627,7 @@ class SaleItemCompanion extends UpdateCompanion<SaleItemData> {
       unitPrice: unitPrice ?? this.unitPrice,
       costPrice: costPrice ?? this.costPrice,
       subtotal: subtotal ?? this.subtotal,
+      cogs: cogs ?? this.cogs,
       unitId: unitId ?? this.unitId,
       unitName: unitName ?? this.unitName,
       unitSymbol: unitSymbol ?? this.unitSymbol,
@@ -3622,6 +3662,9 @@ class SaleItemCompanion extends UpdateCompanion<SaleItemData> {
     if (subtotal.present) {
       map['subtotal'] = Variable<int>(subtotal.value);
     }
+    if (cogs.present) {
+      map['cogs'] = Variable<int>(cogs.value);
+    }
     if (unitId.present) {
       map['unit_id'] = Variable<String>(unitId.value);
     }
@@ -3648,6 +3691,7 @@ class SaleItemCompanion extends UpdateCompanion<SaleItemData> {
           ..write('unitPrice: $unitPrice, ')
           ..write('costPrice: $costPrice, ')
           ..write('subtotal: $subtotal, ')
+          ..write('cogs: $cogs, ')
           ..write('unitId: $unitId, ')
           ..write('unitName: $unitName, ')
           ..write('unitSymbol: $unitSymbol, ')
@@ -3693,6 +3737,17 @@ class $ReceivingTable extends Receiving
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _receiptDateMeta = const VerificationMeta(
+    'receiptDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> receiptDate = GeneratedColumn<DateTime>(
+    'receipt_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _operatorIdMeta = const VerificationMeta(
     'operatorId',
   );
@@ -3718,6 +3773,7 @@ class $ReceivingTable extends Receiving
     id,
     refNo,
     createdAt,
+    receiptDate,
     operatorId,
     notes,
   ];
@@ -3750,6 +3806,15 @@ class $ReceivingTable extends Receiving
       context.handle(
         _createdAtMeta,
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('receipt_date')) {
+      context.handle(
+        _receiptDateMeta,
+        receiptDate.isAcceptableOrUnknown(
+          data['receipt_date']!,
+          _receiptDateMeta,
+        ),
       );
     }
     if (data.containsKey('operator_id')) {
@@ -3787,6 +3852,10 @@ class $ReceivingTable extends Receiving
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      receiptDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}receipt_date'],
+      ),
       operatorId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}operator_id'],
@@ -3808,12 +3877,14 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
   final String id;
   final String refNo;
   final DateTime createdAt;
+  final DateTime? receiptDate;
   final String operatorId;
   final String? notes;
   const ReceivingData({
     required this.id,
     required this.refNo,
     required this.createdAt,
+    this.receiptDate,
     required this.operatorId,
     this.notes,
   });
@@ -3823,6 +3894,9 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
     map['id'] = Variable<String>(id);
     map['ref_no'] = Variable<String>(refNo);
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || receiptDate != null) {
+      map['receipt_date'] = Variable<DateTime>(receiptDate);
+    }
     map['operator_id'] = Variable<String>(operatorId);
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
@@ -3835,6 +3909,9 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
       id: Value(id),
       refNo: Value(refNo),
       createdAt: Value(createdAt),
+      receiptDate: receiptDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(receiptDate),
       operatorId: Value(operatorId),
       notes: notes == null && nullToAbsent
           ? const Value.absent()
@@ -3851,6 +3928,7 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
       id: serializer.fromJson<String>(json['id']),
       refNo: serializer.fromJson<String>(json['refNo']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      receiptDate: serializer.fromJson<DateTime?>(json['receiptDate']),
       operatorId: serializer.fromJson<String>(json['operatorId']),
       notes: serializer.fromJson<String?>(json['notes']),
     );
@@ -3862,6 +3940,7 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
       'id': serializer.toJson<String>(id),
       'refNo': serializer.toJson<String>(refNo),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'receiptDate': serializer.toJson<DateTime?>(receiptDate),
       'operatorId': serializer.toJson<String>(operatorId),
       'notes': serializer.toJson<String?>(notes),
     };
@@ -3871,12 +3950,14 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
     String? id,
     String? refNo,
     DateTime? createdAt,
+    Value<DateTime?> receiptDate = const Value.absent(),
     String? operatorId,
     Value<String?> notes = const Value.absent(),
   }) => ReceivingData(
     id: id ?? this.id,
     refNo: refNo ?? this.refNo,
     createdAt: createdAt ?? this.createdAt,
+    receiptDate: receiptDate.present ? receiptDate.value : this.receiptDate,
     operatorId: operatorId ?? this.operatorId,
     notes: notes.present ? notes.value : this.notes,
   );
@@ -3885,6 +3966,9 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
       id: data.id.present ? data.id.value : this.id,
       refNo: data.refNo.present ? data.refNo.value : this.refNo,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      receiptDate: data.receiptDate.present
+          ? data.receiptDate.value
+          : this.receiptDate,
       operatorId: data.operatorId.present
           ? data.operatorId.value
           : this.operatorId,
@@ -3898,6 +3982,7 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
           ..write('id: $id, ')
           ..write('refNo: $refNo, ')
           ..write('createdAt: $createdAt, ')
+          ..write('receiptDate: $receiptDate, ')
           ..write('operatorId: $operatorId, ')
           ..write('notes: $notes')
           ..write(')'))
@@ -3905,7 +3990,8 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
   }
 
   @override
-  int get hashCode => Object.hash(id, refNo, createdAt, operatorId, notes);
+  int get hashCode =>
+      Object.hash(id, refNo, createdAt, receiptDate, operatorId, notes);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3913,6 +3999,7 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
           other.id == this.id &&
           other.refNo == this.refNo &&
           other.createdAt == this.createdAt &&
+          other.receiptDate == this.receiptDate &&
           other.operatorId == this.operatorId &&
           other.notes == this.notes);
 }
@@ -3921,6 +4008,7 @@ class ReceivingCompanion extends UpdateCompanion<ReceivingData> {
   final Value<String> id;
   final Value<String> refNo;
   final Value<DateTime> createdAt;
+  final Value<DateTime?> receiptDate;
   final Value<String> operatorId;
   final Value<String?> notes;
   final Value<int> rowid;
@@ -3928,6 +4016,7 @@ class ReceivingCompanion extends UpdateCompanion<ReceivingData> {
     this.id = const Value.absent(),
     this.refNo = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.receiptDate = const Value.absent(),
     this.operatorId = const Value.absent(),
     this.notes = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -3936,6 +4025,7 @@ class ReceivingCompanion extends UpdateCompanion<ReceivingData> {
     required String id,
     required String refNo,
     this.createdAt = const Value.absent(),
+    this.receiptDate = const Value.absent(),
     required String operatorId,
     this.notes = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -3946,6 +4036,7 @@ class ReceivingCompanion extends UpdateCompanion<ReceivingData> {
     Expression<String>? id,
     Expression<String>? refNo,
     Expression<DateTime>? createdAt,
+    Expression<DateTime>? receiptDate,
     Expression<String>? operatorId,
     Expression<String>? notes,
     Expression<int>? rowid,
@@ -3954,6 +4045,7 @@ class ReceivingCompanion extends UpdateCompanion<ReceivingData> {
       if (id != null) 'id': id,
       if (refNo != null) 'ref_no': refNo,
       if (createdAt != null) 'created_at': createdAt,
+      if (receiptDate != null) 'receipt_date': receiptDate,
       if (operatorId != null) 'operator_id': operatorId,
       if (notes != null) 'notes': notes,
       if (rowid != null) 'rowid': rowid,
@@ -3964,6 +4056,7 @@ class ReceivingCompanion extends UpdateCompanion<ReceivingData> {
     Value<String>? id,
     Value<String>? refNo,
     Value<DateTime>? createdAt,
+    Value<DateTime?>? receiptDate,
     Value<String>? operatorId,
     Value<String?>? notes,
     Value<int>? rowid,
@@ -3972,6 +4065,7 @@ class ReceivingCompanion extends UpdateCompanion<ReceivingData> {
       id: id ?? this.id,
       refNo: refNo ?? this.refNo,
       createdAt: createdAt ?? this.createdAt,
+      receiptDate: receiptDate ?? this.receiptDate,
       operatorId: operatorId ?? this.operatorId,
       notes: notes ?? this.notes,
       rowid: rowid ?? this.rowid,
@@ -3989,6 +4083,9 @@ class ReceivingCompanion extends UpdateCompanion<ReceivingData> {
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (receiptDate.present) {
+      map['receipt_date'] = Variable<DateTime>(receiptDate.value);
     }
     if (operatorId.present) {
       map['operator_id'] = Variable<String>(operatorId.value);
@@ -4008,6 +4105,7 @@ class ReceivingCompanion extends UpdateCompanion<ReceivingData> {
           ..write('id: $id, ')
           ..write('refNo: $refNo, ')
           ..write('createdAt: $createdAt, ')
+          ..write('receiptDate: $receiptDate, ')
           ..write('operatorId: $operatorId, ')
           ..write('notes: $notes, ')
           ..write('rowid: $rowid')
@@ -6330,6 +6428,493 @@ class OutboxEventCompanion extends UpdateCompanion<OutboxEventData> {
   }
 }
 
+class $InventoryCostLayerTable extends InventoryCostLayer
+    with TableInfo<$InventoryCostLayerTable, InventoryCostLayerData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $InventoryCostLayerTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _originalQuantityMeta = const VerificationMeta(
+    'originalQuantity',
+  );
+  @override
+  late final GeneratedColumn<double> originalQuantity = GeneratedColumn<double>(
+    'original_quantity',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _remainingQuantityMeta = const VerificationMeta(
+    'remainingQuantity',
+  );
+  @override
+  late final GeneratedColumn<double> remainingQuantity =
+      GeneratedColumn<double>(
+        'remaining_quantity',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _unitCostMeta = const VerificationMeta(
+    'unitCost',
+  );
+  @override
+  late final GeneratedColumn<int> unitCost = GeneratedColumn<int>(
+    'unit_cost',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _receivedAtMeta = const VerificationMeta(
+    'receivedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> receivedAt = GeneratedColumn<DateTime>(
+    'received_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _sourceTransactionIdMeta =
+      const VerificationMeta('sourceTransactionId');
+  @override
+  late final GeneratedColumn<String> sourceTransactionId =
+      GeneratedColumn<String>(
+        'source_transaction_id',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    productId,
+    originalQuantity,
+    remainingQuantity,
+    unitCost,
+    receivedAt,
+    sourceTransactionId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'inventory_cost_layer';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<InventoryCostLayerData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('original_quantity')) {
+      context.handle(
+        _originalQuantityMeta,
+        originalQuantity.isAcceptableOrUnknown(
+          data['original_quantity']!,
+          _originalQuantityMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_originalQuantityMeta);
+    }
+    if (data.containsKey('remaining_quantity')) {
+      context.handle(
+        _remainingQuantityMeta,
+        remainingQuantity.isAcceptableOrUnknown(
+          data['remaining_quantity']!,
+          _remainingQuantityMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_remainingQuantityMeta);
+    }
+    if (data.containsKey('unit_cost')) {
+      context.handle(
+        _unitCostMeta,
+        unitCost.isAcceptableOrUnknown(data['unit_cost']!, _unitCostMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_unitCostMeta);
+    }
+    if (data.containsKey('received_at')) {
+      context.handle(
+        _receivedAtMeta,
+        receivedAt.isAcceptableOrUnknown(data['received_at']!, _receivedAtMeta),
+      );
+    }
+    if (data.containsKey('source_transaction_id')) {
+      context.handle(
+        _sourceTransactionIdMeta,
+        sourceTransactionId.isAcceptableOrUnknown(
+          data['source_transaction_id']!,
+          _sourceTransactionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceTransactionIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => const {};
+  @override
+  InventoryCostLayerData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return InventoryCostLayerData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_id'],
+      )!,
+      originalQuantity: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}original_quantity'],
+      )!,
+      remainingQuantity: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}remaining_quantity'],
+      )!,
+      unitCost: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unit_cost'],
+      )!,
+      receivedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}received_at'],
+      )!,
+      sourceTransactionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_transaction_id'],
+      )!,
+    );
+  }
+
+  @override
+  $InventoryCostLayerTable createAlias(String alias) {
+    return $InventoryCostLayerTable(attachedDatabase, alias);
+  }
+}
+
+class InventoryCostLayerData extends DataClass
+    implements Insertable<InventoryCostLayerData> {
+  final String id;
+  final String productId;
+  final double originalQuantity;
+  final double remainingQuantity;
+  final int unitCost;
+  final DateTime receivedAt;
+  final String sourceTransactionId;
+  const InventoryCostLayerData({
+    required this.id,
+    required this.productId,
+    required this.originalQuantity,
+    required this.remainingQuantity,
+    required this.unitCost,
+    required this.receivedAt,
+    required this.sourceTransactionId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['product_id'] = Variable<String>(productId);
+    map['original_quantity'] = Variable<double>(originalQuantity);
+    map['remaining_quantity'] = Variable<double>(remainingQuantity);
+    map['unit_cost'] = Variable<int>(unitCost);
+    map['received_at'] = Variable<DateTime>(receivedAt);
+    map['source_transaction_id'] = Variable<String>(sourceTransactionId);
+    return map;
+  }
+
+  InventoryCostLayerCompanion toCompanion(bool nullToAbsent) {
+    return InventoryCostLayerCompanion(
+      id: Value(id),
+      productId: Value(productId),
+      originalQuantity: Value(originalQuantity),
+      remainingQuantity: Value(remainingQuantity),
+      unitCost: Value(unitCost),
+      receivedAt: Value(receivedAt),
+      sourceTransactionId: Value(sourceTransactionId),
+    );
+  }
+
+  factory InventoryCostLayerData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return InventoryCostLayerData(
+      id: serializer.fromJson<String>(json['id']),
+      productId: serializer.fromJson<String>(json['productId']),
+      originalQuantity: serializer.fromJson<double>(json['originalQuantity']),
+      remainingQuantity: serializer.fromJson<double>(json['remainingQuantity']),
+      unitCost: serializer.fromJson<int>(json['unitCost']),
+      receivedAt: serializer.fromJson<DateTime>(json['receivedAt']),
+      sourceTransactionId: serializer.fromJson<String>(
+        json['sourceTransactionId'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'productId': serializer.toJson<String>(productId),
+      'originalQuantity': serializer.toJson<double>(originalQuantity),
+      'remainingQuantity': serializer.toJson<double>(remainingQuantity),
+      'unitCost': serializer.toJson<int>(unitCost),
+      'receivedAt': serializer.toJson<DateTime>(receivedAt),
+      'sourceTransactionId': serializer.toJson<String>(sourceTransactionId),
+    };
+  }
+
+  InventoryCostLayerData copyWith({
+    String? id,
+    String? productId,
+    double? originalQuantity,
+    double? remainingQuantity,
+    int? unitCost,
+    DateTime? receivedAt,
+    String? sourceTransactionId,
+  }) => InventoryCostLayerData(
+    id: id ?? this.id,
+    productId: productId ?? this.productId,
+    originalQuantity: originalQuantity ?? this.originalQuantity,
+    remainingQuantity: remainingQuantity ?? this.remainingQuantity,
+    unitCost: unitCost ?? this.unitCost,
+    receivedAt: receivedAt ?? this.receivedAt,
+    sourceTransactionId: sourceTransactionId ?? this.sourceTransactionId,
+  );
+  InventoryCostLayerData copyWithCompanion(InventoryCostLayerCompanion data) {
+    return InventoryCostLayerData(
+      id: data.id.present ? data.id.value : this.id,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      originalQuantity: data.originalQuantity.present
+          ? data.originalQuantity.value
+          : this.originalQuantity,
+      remainingQuantity: data.remainingQuantity.present
+          ? data.remainingQuantity.value
+          : this.remainingQuantity,
+      unitCost: data.unitCost.present ? data.unitCost.value : this.unitCost,
+      receivedAt: data.receivedAt.present
+          ? data.receivedAt.value
+          : this.receivedAt,
+      sourceTransactionId: data.sourceTransactionId.present
+          ? data.sourceTransactionId.value
+          : this.sourceTransactionId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InventoryCostLayerData(')
+          ..write('id: $id, ')
+          ..write('productId: $productId, ')
+          ..write('originalQuantity: $originalQuantity, ')
+          ..write('remainingQuantity: $remainingQuantity, ')
+          ..write('unitCost: $unitCost, ')
+          ..write('receivedAt: $receivedAt, ')
+          ..write('sourceTransactionId: $sourceTransactionId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    productId,
+    originalQuantity,
+    remainingQuantity,
+    unitCost,
+    receivedAt,
+    sourceTransactionId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InventoryCostLayerData &&
+          other.id == this.id &&
+          other.productId == this.productId &&
+          other.originalQuantity == this.originalQuantity &&
+          other.remainingQuantity == this.remainingQuantity &&
+          other.unitCost == this.unitCost &&
+          other.receivedAt == this.receivedAt &&
+          other.sourceTransactionId == this.sourceTransactionId);
+}
+
+class InventoryCostLayerCompanion
+    extends UpdateCompanion<InventoryCostLayerData> {
+  final Value<String> id;
+  final Value<String> productId;
+  final Value<double> originalQuantity;
+  final Value<double> remainingQuantity;
+  final Value<int> unitCost;
+  final Value<DateTime> receivedAt;
+  final Value<String> sourceTransactionId;
+  final Value<int> rowid;
+  const InventoryCostLayerCompanion({
+    this.id = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.originalQuantity = const Value.absent(),
+    this.remainingQuantity = const Value.absent(),
+    this.unitCost = const Value.absent(),
+    this.receivedAt = const Value.absent(),
+    this.sourceTransactionId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  InventoryCostLayerCompanion.insert({
+    required String id,
+    required String productId,
+    required double originalQuantity,
+    required double remainingQuantity,
+    required int unitCost,
+    this.receivedAt = const Value.absent(),
+    required String sourceTransactionId,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       productId = Value(productId),
+       originalQuantity = Value(originalQuantity),
+       remainingQuantity = Value(remainingQuantity),
+       unitCost = Value(unitCost),
+       sourceTransactionId = Value(sourceTransactionId);
+  static Insertable<InventoryCostLayerData> custom({
+    Expression<String>? id,
+    Expression<String>? productId,
+    Expression<double>? originalQuantity,
+    Expression<double>? remainingQuantity,
+    Expression<int>? unitCost,
+    Expression<DateTime>? receivedAt,
+    Expression<String>? sourceTransactionId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (productId != null) 'product_id': productId,
+      if (originalQuantity != null) 'original_quantity': originalQuantity,
+      if (remainingQuantity != null) 'remaining_quantity': remainingQuantity,
+      if (unitCost != null) 'unit_cost': unitCost,
+      if (receivedAt != null) 'received_at': receivedAt,
+      if (sourceTransactionId != null)
+        'source_transaction_id': sourceTransactionId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  InventoryCostLayerCompanion copyWith({
+    Value<String>? id,
+    Value<String>? productId,
+    Value<double>? originalQuantity,
+    Value<double>? remainingQuantity,
+    Value<int>? unitCost,
+    Value<DateTime>? receivedAt,
+    Value<String>? sourceTransactionId,
+    Value<int>? rowid,
+  }) {
+    return InventoryCostLayerCompanion(
+      id: id ?? this.id,
+      productId: productId ?? this.productId,
+      originalQuantity: originalQuantity ?? this.originalQuantity,
+      remainingQuantity: remainingQuantity ?? this.remainingQuantity,
+      unitCost: unitCost ?? this.unitCost,
+      receivedAt: receivedAt ?? this.receivedAt,
+      sourceTransactionId: sourceTransactionId ?? this.sourceTransactionId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (originalQuantity.present) {
+      map['original_quantity'] = Variable<double>(originalQuantity.value);
+    }
+    if (remainingQuantity.present) {
+      map['remaining_quantity'] = Variable<double>(remainingQuantity.value);
+    }
+    if (unitCost.present) {
+      map['unit_cost'] = Variable<int>(unitCost.value);
+    }
+    if (receivedAt.present) {
+      map['received_at'] = Variable<DateTime>(receivedAt.value);
+    }
+    if (sourceTransactionId.present) {
+      map['source_transaction_id'] = Variable<String>(
+        sourceTransactionId.value,
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InventoryCostLayerCompanion(')
+          ..write('id: $id, ')
+          ..write('productId: $productId, ')
+          ..write('originalQuantity: $originalQuantity, ')
+          ..write('remainingQuantity: $remainingQuantity, ')
+          ..write('unitCost: $unitCost, ')
+          ..write('receivedAt: $receivedAt, ')
+          ..write('sourceTransactionId: $sourceTransactionId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6352,6 +6937,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $OutboxEventTable outboxEvent = $OutboxEventTable(this);
+  late final $InventoryCostLayerTable inventoryCostLayer =
+      $InventoryCostLayerTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6372,6 +6959,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     stockMovement,
     stockAdjustment,
     outboxEvent,
+    inventoryCostLayer,
   ];
 }
 
@@ -8017,6 +8605,7 @@ typedef $$SaleItemTableCreateCompanionBuilder =
       required int unitPrice,
       required int costPrice,
       required int subtotal,
+      Value<int> cogs,
       required String unitId,
       required String unitName,
       required String unitSymbol,
@@ -8032,6 +8621,7 @@ typedef $$SaleItemTableUpdateCompanionBuilder =
       Value<int> unitPrice,
       Value<int> costPrice,
       Value<int> subtotal,
+      Value<int> cogs,
       Value<String> unitId,
       Value<String> unitName,
       Value<String> unitSymbol,
@@ -8084,6 +8674,11 @@ class $$SaleItemTableFilterComposer
 
   ColumnFilters<int> get subtotal => $composableBuilder(
     column: $table.subtotal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get cogs => $composableBuilder(
+    column: $table.cogs,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8152,6 +8747,11 @@ class $$SaleItemTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get cogs => $composableBuilder(
+    column: $table.cogs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get unitId => $composableBuilder(
     column: $table.unitId,
     builder: (column) => ColumnOrderings(column),
@@ -8202,6 +8802,9 @@ class $$SaleItemTableAnnotationComposer
 
   GeneratedColumn<int> get subtotal =>
       $composableBuilder(column: $table.subtotal, builder: (column) => column);
+
+  GeneratedColumn<int> get cogs =>
+      $composableBuilder(column: $table.cogs, builder: (column) => column);
 
   GeneratedColumn<String> get unitId =>
       $composableBuilder(column: $table.unitId, builder: (column) => column);
@@ -8254,6 +8857,7 @@ class $$SaleItemTableTableManager
                 Value<int> unitPrice = const Value.absent(),
                 Value<int> costPrice = const Value.absent(),
                 Value<int> subtotal = const Value.absent(),
+                Value<int> cogs = const Value.absent(),
                 Value<String> unitId = const Value.absent(),
                 Value<String> unitName = const Value.absent(),
                 Value<String> unitSymbol = const Value.absent(),
@@ -8267,6 +8871,7 @@ class $$SaleItemTableTableManager
                 unitPrice: unitPrice,
                 costPrice: costPrice,
                 subtotal: subtotal,
+                cogs: cogs,
                 unitId: unitId,
                 unitName: unitName,
                 unitSymbol: unitSymbol,
@@ -8282,6 +8887,7 @@ class $$SaleItemTableTableManager
                 required int unitPrice,
                 required int costPrice,
                 required int subtotal,
+                Value<int> cogs = const Value.absent(),
                 required String unitId,
                 required String unitName,
                 required String unitSymbol,
@@ -8295,6 +8901,7 @@ class $$SaleItemTableTableManager
                 unitPrice: unitPrice,
                 costPrice: costPrice,
                 subtotal: subtotal,
+                cogs: cogs,
                 unitId: unitId,
                 unitName: unitName,
                 unitSymbol: unitSymbol,
@@ -8330,6 +8937,7 @@ typedef $$ReceivingTableCreateCompanionBuilder =
       required String id,
       required String refNo,
       Value<DateTime> createdAt,
+      Value<DateTime?> receiptDate,
       required String operatorId,
       Value<String?> notes,
       Value<int> rowid,
@@ -8339,6 +8947,7 @@ typedef $$ReceivingTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> refNo,
       Value<DateTime> createdAt,
+      Value<DateTime?> receiptDate,
       Value<String> operatorId,
       Value<String?> notes,
       Value<int> rowid,
@@ -8365,6 +8974,11 @@ class $$ReceivingTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get receiptDate => $composableBuilder(
+    column: $table.receiptDate,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8403,6 +9017,11 @@ class $$ReceivingTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get receiptDate => $composableBuilder(
+    column: $table.receiptDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get operatorId => $composableBuilder(
     column: $table.operatorId,
     builder: (column) => ColumnOrderings(column),
@@ -8431,6 +9050,11 @@ class $$ReceivingTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get receiptDate => $composableBuilder(
+    column: $table.receiptDate,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get operatorId => $composableBuilder(
     column: $table.operatorId,
@@ -8475,6 +9099,7 @@ class $$ReceivingTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> refNo = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> receiptDate = const Value.absent(),
                 Value<String> operatorId = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -8482,6 +9107,7 @@ class $$ReceivingTableTableManager
                 id: id,
                 refNo: refNo,
                 createdAt: createdAt,
+                receiptDate: receiptDate,
                 operatorId: operatorId,
                 notes: notes,
                 rowid: rowid,
@@ -8491,6 +9117,7 @@ class $$ReceivingTableTableManager
                 required String id,
                 required String refNo,
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> receiptDate = const Value.absent(),
                 required String operatorId,
                 Value<String?> notes = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -8498,6 +9125,7 @@ class $$ReceivingTableTableManager
                 id: id,
                 refNo: refNo,
                 createdAt: createdAt,
+                receiptDate: receiptDate,
                 operatorId: operatorId,
                 notes: notes,
                 rowid: rowid,
@@ -9735,6 +10363,265 @@ typedef $$OutboxEventTableProcessedTableManager =
       OutboxEventData,
       PrefetchHooks Function()
     >;
+typedef $$InventoryCostLayerTableCreateCompanionBuilder =
+    InventoryCostLayerCompanion Function({
+      required String id,
+      required String productId,
+      required double originalQuantity,
+      required double remainingQuantity,
+      required int unitCost,
+      Value<DateTime> receivedAt,
+      required String sourceTransactionId,
+      Value<int> rowid,
+    });
+typedef $$InventoryCostLayerTableUpdateCompanionBuilder =
+    InventoryCostLayerCompanion Function({
+      Value<String> id,
+      Value<String> productId,
+      Value<double> originalQuantity,
+      Value<double> remainingQuantity,
+      Value<int> unitCost,
+      Value<DateTime> receivedAt,
+      Value<String> sourceTransactionId,
+      Value<int> rowid,
+    });
+
+class $$InventoryCostLayerTableFilterComposer
+    extends Composer<_$AppDatabase, $InventoryCostLayerTable> {
+  $$InventoryCostLayerTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get originalQuantity => $composableBuilder(
+    column: $table.originalQuantity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get remainingQuantity => $composableBuilder(
+    column: $table.remainingQuantity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get unitCost => $composableBuilder(
+    column: $table.unitCost,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get receivedAt => $composableBuilder(
+    column: $table.receivedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceTransactionId => $composableBuilder(
+    column: $table.sourceTransactionId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$InventoryCostLayerTableOrderingComposer
+    extends Composer<_$AppDatabase, $InventoryCostLayerTable> {
+  $$InventoryCostLayerTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get originalQuantity => $composableBuilder(
+    column: $table.originalQuantity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get remainingQuantity => $composableBuilder(
+    column: $table.remainingQuantity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get unitCost => $composableBuilder(
+    column: $table.unitCost,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get receivedAt => $composableBuilder(
+    column: $table.receivedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceTransactionId => $composableBuilder(
+    column: $table.sourceTransactionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$InventoryCostLayerTableAnnotationComposer
+    extends Composer<_$AppDatabase, $InventoryCostLayerTable> {
+  $$InventoryCostLayerTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => column);
+
+  GeneratedColumn<double> get originalQuantity => $composableBuilder(
+    column: $table.originalQuantity,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get remainingQuantity => $composableBuilder(
+    column: $table.remainingQuantity,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get unitCost =>
+      $composableBuilder(column: $table.unitCost, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get receivedAt => $composableBuilder(
+    column: $table.receivedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceTransactionId => $composableBuilder(
+    column: $table.sourceTransactionId,
+    builder: (column) => column,
+  );
+}
+
+class $$InventoryCostLayerTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $InventoryCostLayerTable,
+          InventoryCostLayerData,
+          $$InventoryCostLayerTableFilterComposer,
+          $$InventoryCostLayerTableOrderingComposer,
+          $$InventoryCostLayerTableAnnotationComposer,
+          $$InventoryCostLayerTableCreateCompanionBuilder,
+          $$InventoryCostLayerTableUpdateCompanionBuilder,
+          (
+            InventoryCostLayerData,
+            BaseReferences<
+              _$AppDatabase,
+              $InventoryCostLayerTable,
+              InventoryCostLayerData
+            >,
+          ),
+          InventoryCostLayerData,
+          PrefetchHooks Function()
+        > {
+  $$InventoryCostLayerTableTableManager(
+    _$AppDatabase db,
+    $InventoryCostLayerTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$InventoryCostLayerTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$InventoryCostLayerTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$InventoryCostLayerTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> productId = const Value.absent(),
+                Value<double> originalQuantity = const Value.absent(),
+                Value<double> remainingQuantity = const Value.absent(),
+                Value<int> unitCost = const Value.absent(),
+                Value<DateTime> receivedAt = const Value.absent(),
+                Value<String> sourceTransactionId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => InventoryCostLayerCompanion(
+                id: id,
+                productId: productId,
+                originalQuantity: originalQuantity,
+                remainingQuantity: remainingQuantity,
+                unitCost: unitCost,
+                receivedAt: receivedAt,
+                sourceTransactionId: sourceTransactionId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String productId,
+                required double originalQuantity,
+                required double remainingQuantity,
+                required int unitCost,
+                Value<DateTime> receivedAt = const Value.absent(),
+                required String sourceTransactionId,
+                Value<int> rowid = const Value.absent(),
+              }) => InventoryCostLayerCompanion.insert(
+                id: id,
+                productId: productId,
+                originalQuantity: originalQuantity,
+                remainingQuantity: remainingQuantity,
+                unitCost: unitCost,
+                receivedAt: receivedAt,
+                sourceTransactionId: sourceTransactionId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$InventoryCostLayerTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $InventoryCostLayerTable,
+      InventoryCostLayerData,
+      $$InventoryCostLayerTableFilterComposer,
+      $$InventoryCostLayerTableOrderingComposer,
+      $$InventoryCostLayerTableAnnotationComposer,
+      $$InventoryCostLayerTableCreateCompanionBuilder,
+      $$InventoryCostLayerTableUpdateCompanionBuilder,
+      (
+        InventoryCostLayerData,
+        BaseReferences<
+          _$AppDatabase,
+          $InventoryCostLayerTable,
+          InventoryCostLayerData
+        >,
+      ),
+      InventoryCostLayerData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -9766,4 +10653,6 @@ class $AppDatabaseManager {
       $$StockAdjustmentTableTableManager(_db, _db.stockAdjustment);
   $$OutboxEventTableTableManager get outboxEvent =>
       $$OutboxEventTableTableManager(_db, _db.outboxEvent);
+  $$InventoryCostLayerTableTableManager get inventoryCostLayer =>
+      $$InventoryCostLayerTableTableManager(_db, _db.inventoryCostLayer);
 }

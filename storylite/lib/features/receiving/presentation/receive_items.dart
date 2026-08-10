@@ -1,13 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/services/outbox_service.dart';
+import '../../../core/services/session_provider.dart';
+import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
 import '../../products/application/product_service.dart';
 import '../application/receiving_service.dart';
 
+/// Point-of-receiving style workflow for StoryLite.
+///
+/// Products are selected from a searchable list, quantities entered via a
+/// focused numeric field, and the whole receipt is posted from a draggable
+/// review sheet - mirroring the new Sales POS experience.
 class ReceiveItemsScreen extends StatefulWidget {
   const ReceiveItemsScreen({super.key});
 
@@ -16,345 +24,934 @@ class ReceiveItemsScreen extends StatefulWidget {
 }
 
 class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
-  final List<_ReceivingLine> _lines = [];
-  List<ProductData> _products = [];
-  List<UnitData> _units = [];
-  bool _isSubmitting = false;
+  final _receiving = _ReceivingController();
+  final ValueNotifier<bool> _submitting = ValueNotifier(false);
+
+  List<ProductWithStock> _allProducts = [];
+  List<ProductWithStock> _frequent = [];
+  bool _loading = true;
+  String _search = '';
+  DateTime _receiptDate = DateTime.now();
+  final TextEditingController _supplierController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    _loadData();
-    _addLine();
+    _load();
   }
 
-  Future<void> _loadData() async {
+  @override
+  void dispose() {
+    _receiving.dispose();
+    _submitting.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    _receiving.clear();
+    setState(() => _loading = true);
     final db = context.read<AppDatabase>();
     final productService = ProductService(db);
-    final products = await productService.getProducts();
-    final units = await productService.getUnits();
-    if (mounted) setState(() { _products = products; _units = units; });
-  }
 
-  void _addLine() {
+    final results = await Future.wait([
+      productService.getProductsWithStock(),
+      productService.getFrequentlyReceivedProducts(),
+    ]);
+
+    if (!mounted) return;
     setState(() {
-      _lines.add(_ReceivingLine());
+      _allProducts = results[0];
+      _frequent = results[1];
+      _loading = false;
     });
   }
 
-  void _removeLine(int index) {
-    setState(() {
-      _lines.removeAt(index);
-    });
+  List<ProductWithStock> get _visibleProducts {
+    final q = _search.trim().toLowerCase();
+    if (q.isEmpty) return _allProducts;
+    return _allProducts.where((p) {
+      return p.product.name.toLowerCase().contains(q);
+    }).toList();
   }
 
-  Future<void> _submit() async {
+  ProductWithStock? _productById(String productId) {
+    for (final p in _allProducts) {
+      if (p.product.id == productId) return p;
+    }
+    return null;
+  }
+
+  void _openQuantityEntry(ProductWithStock item) {
+    final already = _receiving.quantityOf(item.product.id);
+    final sessionCost = _receiving.costPriceOf(item.product.id);
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      enableDrag: true,
+      useSafeArea: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        return _QuantitySheet(
+          item: item,
+          initialQuantity: already,
+          initialCostPrice:
+              sessionCost > 0 ? sessionCost : item.product.costPrice,
+          onConfirm: (qty, costPrice) {
+            _receiving.setEntry(item.product.id, qty, costPrice);
+            Navigator.of(sheetContext).pop();
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> _postReceipt() async {
     final items = <ReceivingInput>[];
-    for (final line in _lines) {
-      if (line.productIdOrNewName == null || line.unitId == null || line.quantityController.text.isEmpty || line.costPriceController.text.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Complete all fields')),
-        );
-        return;
-      }
-
-      final quantity = double.tryParse(line.quantityController.text);
-      final costPrice = double.tryParse(line.costPriceController.text);
-
-      if (quantity == null || quantity <= 0) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Enter valid quantities')),
-        );
-        return;
-      }
-
-      if (costPrice == null || costPrice < 0) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Enter valid cost price')),
-        );
-        return;
-      }
-
-      final existingProduct = line.productIdOrNewName != null
-          ? _products.where((p) => p.id == line.productIdOrNewName).firstOrNull
-          : null;
-
+    for (final id in _receiving.productIds) {
+      final item = _productById(id);
+      if (item == null) continue;
+      final qty = _receiving.quantityOf(id);
+      if (qty <= 0) continue;
       items.add(ReceivingInput(
-        productId: existingProduct?.id,
-        productName: existingProduct != null ? null : line.productIdOrNewName,
-        categoryId: line.categoryId,
-        unitId: line.unitId!,
-        quantity: quantity,
-        costPrice: toMinorUnits(costPrice),
+        productId: item.product.id,
+        unitId: item.product.unitId,
+        quantity: qty,
+        costPrice: _receiving.costPriceOf(id),
       ));
     }
 
     if (items.isEmpty) return;
 
-    setState(() => _isSubmitting = true);
-
+    _submitting.value = true;
+    final session = context.read<SessionProvider>();
     try {
       final db = context.read<AppDatabase>();
       final productService = ProductService(db);
       final outboxService = OutboxService(db);
-      final receivingService = ReceivingService(db, outboxService, productService, AuthService(db));
+      final receivingService =
+          ReceivingService(db, outboxService, productService, AuthService(db));
 
-      final user = db.select(db.user)..where((u) => u.role.equals('owner'));
-      final operatorId = (await user.getSingleOrNull())?.id ?? '';
+      final sessionOperator = session.userId;
+      String operatorId = (sessionOperator != null && sessionOperator.isNotEmpty)
+          ? sessionOperator
+          : '';
+      if (operatorId.isEmpty) {
+        final owner = db.select(db.user)..where((u) => u.role.equals('owner'));
+        operatorId = (await owner.getSingleOrNull())?.id ?? '';
+      }
 
       await receivingService.receiveItems(
         operatorId: operatorId,
         items: items,
+        supplier: _supplierController.text,
+        receiptDate: _receiptDate,
       );
 
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Items received successfully')),
-        );
-        context.pop();
-      }
+      _receiving.clear();
+      if (!mounted) return;
+      Navigator.of(context).pop(); // close review sheet
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Items received successfully')),
+      );
+      context.pop();
     } catch (e) {
       if (mounted) {
+        _submitting.value = false;
+        Navigator.of(context).pop(); // close review sheet
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error: $e')),
         );
       }
-    } finally {
-      if (mounted) setState(() => _isSubmitting = false);
     }
+  }
+
+  void _openReview() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      enableDrag: true,
+      useSafeArea: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        return _ReviewSheet(
+          receiving: _receiving,
+          productById: _productById,
+          submitting: _submitting,
+          onEditQuantity: _openQuantityEntry,
+          onRemove: (item) async {
+            _receiving.remove(item.product.id);
+          },
+          onPost: _postReceipt,
+          supplierController: _supplierController,
+          receiptDate: _receiptDate,
+          onReceiptDateChanged: (date) {
+            setState(() => _receiptDate = date);
+          },
+        );
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Expanded(
-          child: ListView.builder(
-            padding: const EdgeInsets.all(16),
-            itemCount: _lines.length,
-            itemBuilder: (context, index) {
-              final line = _lines[index];
-              return _ReceivingLineCard(
-                index: index,
-                line: line,
-                products: _products,
-                units: _units,
-                onProductChanged: (productId) {
-                  setState(() {
-                    line.productIdOrNewName = productId;
-                    if (productId != null) {
-                      final product = _products.where((p) => p.id == productId).firstOrNull;
-                      if (product != null) {
-                        line.setUnitId(product.unitId);
-                        line.costPriceController.text = fromMinorUnits(product.costPrice).toString();
-                      }
-                    }
-                  });
-                },
-                onNewProductName: (name) {
-                  setState(() => line.productIdOrNewName = name);
-                },
-                onUnitChanged: (unitId) {
-                  setState(() => line.unitId = unitId);
-                },
-                onCategoryChanged: (categoryId) {
-                  setState(() => line.categoryId = categoryId);
-                },
-                onRemove: _lines.length > 1 ? () => _removeLine(index) : null,
-              );
-            },
+    return ListenableBuilder(
+      listenable: _receiving,
+      builder: (context, _) {
+        final hasItems = _receiving.isNotEmpty;
+        return Column(
+          children: [
+            _buildSearchBar(),
+            Expanded(child: _buildBody()),
+            if (hasItems)
+              _StickyReceivingBar(
+                productCount: _receiving.productIds.length,
+                totalUnits: _receiving.totalUnits,
+                onTap: _openReview,
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildSearchBar() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      child: TextField(
+        onChanged: (v) => setState(() => _search = v),
+        decoration: InputDecoration(
+          hintText: 'Search product name or code (SKU)',
+          prefixIcon: const Icon(Icons.search),
+          suffixIcon: _search.isNotEmpty
+              ? IconButton(
+                  icon: const Icon(Icons.clear),
+                  onPressed: () => setState(() => _search = ''),
+                )
+              : null,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBody() {
+    if (_loading) return const Center(child: CircularProgressIndicator());
+
+    final visible = _visibleProducts;
+    final searching = _search.trim().isNotEmpty;
+
+    return CustomScrollView(
+      slivers: [
+        if (!searching && _frequent.isNotEmpty)
+          SliverToBoxAdapter(child: _buildFrequentSection()),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+            child: Text(
+              searching ? 'Search results (${visible.length})' : 'All Products',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
           ),
         ),
+        if (visible.isEmpty)
+          const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(child: Text('No products found')),
+            ),
+          )
+        else
+          SliverPadding(
+            padding: const EdgeInsets.only(bottom: 16),
+            sliver: SliverList.builder(
+              itemCount: visible.length,
+              itemBuilder: (context, index) =>
+                  RepaintBoundary(child: _buildProductRow(visible[index])),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildFrequentSection() {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
         Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _addLine,
-                  icon: const Icon(Icons.add),
-                  label: const Text('Add Line'),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: Text(
+            'Frequently Received',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        SizedBox(
+          height: 96,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: _frequent.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
+            itemBuilder: (context, index) {
+              final item = _frequent[index];
+              final addedQty = _receiving.quantityOf(item.product.id);
+              final addedCost = _receiving.costPriceOf(item.product.id);
+              return RepaintBoundary(
+                child: _ReceiveCard(
+                  item: item,
+                  addedQty: addedQty,
+                  addedCost: addedCost,
+                  onReceive: () => _openQuantityEntry(item),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: ElevatedButton.icon(
-                  onPressed: _isSubmitting ? null : _submit,
-                  icon: _isSubmitting
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.download_done),
-                  label: const Text('Receive'),
-                ),
-              ),
-            ],
+              );
+            },
           ),
         ),
       ],
     );
   }
+
+  Widget _buildProductRow(ProductWithStock item) {
+    final p = item.product;
+    final addedQty = _receiving.quantityOf(p.id);
+    final addedCost = _receiving.costPriceOf(p.id);
+    final outOfStock = item.quantityOnHand <= 0;
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: Row(
+        children: [
+          CircleAvatar(
+            backgroundColor: outOfStock
+                ? theme.colorScheme.primaryContainer
+                : theme.colorScheme.surfaceContainerHighest,
+            child: const Icon(Icons.inventory_2_outlined),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                const SizedBox(height: 2),
+                if (addedQty > 0)
+                  Text(
+                    'Stock: ${_formatQty(item.quantityOnHand)} ${item.unitSymbol}   '
+                    'Added: +${_formatQty(addedQty)} @ ${formatEtb(addedCost)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  )
+                else
+                  Text(
+                    'Stock: ${_formatQty(item.quantityOnHand)} ${item.unitSymbol}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          addedQty > 0
+              ? FilledButton.tonal(
+                  onPressed: () => _openQuantityEntry(item),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: theme.colorScheme.primaryContainer,
+                    minimumSize: const Size(0, 40),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                  ),
+                  child: const Text('Edit'),
+                )
+              : FilledButton.tonalIcon(
+                  onPressed: () => _openQuantityEntry(item),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 40),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                  ),
+                  icon: const Icon(Icons.download, size: 20),
+                  label: const Text('Receive'),
+                ),
+        ],
+      ),
+    );
+  }
 }
 
-class _ReceivingLine {
-  String? productIdOrNewName;
-  String? unitId;
-  String? categoryId;
-  final TextEditingController quantityController = TextEditingController();
-  final TextEditingController costPriceController = TextEditingController();
+/// A product line in the receiving session.
+class _ReceivingEntry {
+  double quantity;
+  int costPrice; // ETB minor units (santim)
 
-  void setUnitId(String id) => unitId = id;
+  _ReceivingEntry({required this.quantity, required this.costPrice});
 }
 
-class _ReceivingLineCard extends StatefulWidget {
-  final int index;
-  final _ReceivingLine line;
-  final List<ProductData> products;
-  final List<UnitData> units;
-  final ValueChanged<String?> onProductChanged;
-  final ValueChanged<String> onNewProductName;
-  final ValueChanged<String> onUnitChanged;
-  final ValueChanged<String?> onCategoryChanged;
-  final VoidCallback? onRemove;
+/// Holds the receiving session quantities and costs and notifies listeners.
+class _ReceivingController extends ChangeNotifier {
+  final Map<String, _ReceivingEntry> _entries = {};
 
-  const _ReceivingLineCard({
-    required this.index,
-    required this.line,
-    required this.products,
-    required this.units,
-    required this.onProductChanged,
-    required this.onNewProductName,
-    required this.onUnitChanged,
-    required this.onCategoryChanged,
-    required this.onRemove,
+  bool get isNotEmpty => _entries.isNotEmpty;
+  double get totalUnits =>
+      _entries.values.fold(0, (sum, e) => sum + e.quantity);
+  int get totalAmount =>
+      _entries.values.fold(0, (sum, e) => sum + (e.costPrice * e.quantity).round());
+  List<String> get productIds => _entries.keys.toList(growable: false);
+
+  double quantityOf(String productId) =>
+      _entries[productId]?.quantity ?? 0;
+
+  int costPriceOf(String productId) => _entries[productId]?.costPrice ?? 0;
+
+  void setQuantity(String productId, double qty) {
+    final existing = _entries[productId];
+    if (qty <= 0) {
+      _entries.remove(productId);
+    } else if (existing != null) {
+      existing.quantity = qty;
+    } else {
+      _entries[productId] = _ReceivingEntry(
+        quantity: qty,
+        costPrice: 0,
+      );
+    }
+    notifyListeners();
+  }
+
+  void setCostPrice(String productId, int costPrice) {
+    final existing = _entries[productId];
+    if (existing == null) return;
+    existing.costPrice = costPrice;
+    notifyListeners();
+  }
+
+  void setEntry(String productId, double qty, int costPrice) {
+    if (qty <= 0) {
+      _entries.remove(productId);
+    } else {
+      _entries[productId] = _ReceivingEntry(
+        quantity: qty,
+        costPrice: costPrice,
+      );
+    }
+    notifyListeners();
+  }
+
+  void remove(String productId) {
+    if (_entries.remove(productId) != null) notifyListeners();
+  }
+
+  void clear() {
+    _entries.clear();
+    notifyListeners();
+  }
+}
+
+/// Formats a quantity for display, dropping trailing '.0' for whole numbers.
+String _formatQty(double value) {
+  if (value == value.roundToDouble()) return value.toInt().toString();
+  return value.toStringAsFixed(2);
+}
+
+/// Small card in the "Frequently Received" strip.
+class _ReceiveCard extends StatelessWidget {
+  final ProductWithStock item;
+  final double addedQty;
+  final int addedCost;
+  final VoidCallback onReceive;
+
+  const _ReceiveCard({
+    required this.item,
+    required this.addedQty,
+    required this.addedCost,
+    required this.onReceive,
   });
 
   @override
-  State<_ReceivingLineCard> createState() => _ReceivingLineCardState();
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: 220,
+      decoration: BoxDecoration(
+        color: addedQty > 0
+            ? theme.colorScheme.primaryContainer.withAlpha(60)
+            : theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            item.product.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleSmall,
+          ),
+          Text(
+            'Stock: ${_formatQty(item.quantityOnHand)} ${item.unitSymbol}',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          if (addedQty > 0)
+            Text(
+              'Added: +${_formatQty(addedQty)} @ ${formatEtb(addedCost)}',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.primary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: FilledButton.tonalIcon(
+              onPressed: onReceive,
+              icon: addedQty > 0 ? const Icon(Icons.edit) : const Icon(Icons.download),
+              label: Text(addedQty > 0 ? 'Edit' : 'Receive'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(0, 36),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-class _ReceivingLineCardState extends State<_ReceivingLineCard> {
-  bool _isNewProduct = false;
+/// Bottom sheet for direct numeric quantity + cost entry.
+class _QuantitySheet extends StatefulWidget {
+  final ProductWithStock item;
+  final double initialQuantity;
+  final int initialCostPrice;
+  final void Function(double quantity, int costPrice) onConfirm;
+
+  const _QuantitySheet({
+    required this.item,
+    required this.initialQuantity,
+    required this.initialCostPrice,
+    required this.onConfirm,
+  });
+
+  @override
+  State<_QuantitySheet> createState() => _QuantitySheetState();
+}
+
+class _QuantitySheetState extends State<_QuantitySheet> {
+  late final TextEditingController _qtyController;
+  late final TextEditingController _costController;
+
+  @override
+  void initState() {
+    super.initState();
+    _qtyController = TextEditingController(
+      text: widget.initialQuantity > 0 ? _formatQty(widget.initialQuantity) : '',
+    );
+    _costController = TextEditingController(
+      text: fromMinorUnits(widget.initialCostPrice)
+          .toStringAsFixed(2)
+          .replaceFirst(RegExp(r'\.?0+$'), ''),
+    );
+  }
+
+  @override
+  void dispose() {
+    _qtyController.dispose();
+    _costController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final qty = double.tryParse(_qtyController.text.trim());
+    if (qty == null || qty <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter a valid quantity')),
+      );
+      return;
+    }
+    final cost = double.tryParse(_costController.text.trim());
+    if (cost == null || cost < 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter a valid cost price')),
+      );
+      return;
+    }
+    widget.onConfirm(qty, toMinorUnits(cost));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: EdgeInsets.only(
+        left: 20,
+        right: 20,
+        bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Text(
+              widget.item.product.name,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Center(
+            child: Text(
+              'Current Stock: ${_formatQty(widget.item.quantityOnHand)} ${widget.item.unitSymbol}',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          TextField(
+            controller: _qtyController,
+            autofocus: true,
+            textAlign: TextAlign.center,
+            keyboardType:
+                const TextInputType.numberWithOptions(decimal: true),
+            style: theme.textTheme.headlineMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+            decoration: InputDecoration(
+              labelText: 'Received Quantity (${widget.item.unitSymbol})',
+            ),
+            onSubmitted: (_) => _submit(),
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _costController,
+            textAlign: TextAlign.center,
+            keyboardType:
+                const TextInputType.numberWithOptions(decimal: true),
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+            decoration: const InputDecoration(
+              labelText: 'Unit Cost (ETB)',
+              prefixIcon: Icon(Icons.attach_money),
+            ),
+            onSubmitted: (_) => _submit(),
+          ),
+          const SizedBox(height: 20),
+          ElevatedButton.icon(
+            onPressed: _submit,
+            icon: const Icon(Icons.add),
+            label: const Text('Add'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Sticky bottom bar shown while the receiving session has items.
+class _StickyReceivingBar extends StatelessWidget {
+  final int productCount;
+  final double totalUnits;
+  final VoidCallback onTap;
+
+  const _StickyReceivingBar({
+    required this.productCount,
+    required this.totalUnits,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SafeArea(
+      top: false,
+      child: Material(
+        elevation: 8,
+        color: theme.colorScheme.primary,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            child: Row(
+              children: [
+                const Icon(Icons.inventory_2, color: Colors.white),
+                const SizedBox(width: 12),
+                Text(
+                  '$productCount Product${productCount == 1 ? '' : 's'} | '
+                  '${_formatQty(totalUnits)} Units',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const Spacer(),
+                const Icon(Icons.keyboard_arrow_up, color: Colors.white),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Draggable review sheet for the incoming receipt.
+class _ReviewSheet extends StatefulWidget {
+  final _ReceivingController receiving;
+  final ProductWithStock? Function(String) productById;
+  final ValueListenable<bool> submitting;
+  final ValueChanged<ProductWithStock> onEditQuantity;
+  final ValueChanged<ProductWithStock> onRemove;
+  final VoidCallback onPost;
+  final TextEditingController supplierController;
+  final DateTime receiptDate;
+  final ValueChanged<DateTime> onReceiptDateChanged;
+
+  const _ReviewSheet({
+    required this.receiving,
+    required this.productById,
+    required this.submitting,
+    required this.onEditQuantity,
+    required this.onRemove,
+    required this.onPost,
+    required this.supplierController,
+    required this.receiptDate,
+    required this.onReceiptDateChanged,
+  });
+
+  @override
+  State<_ReviewSheet> createState() => _ReviewSheetState();
+}
+
+class _ReviewSheetState extends State<_ReviewSheet> {
+  @override
+  void dispose() {
+    widget.supplierController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return FractionallySizedBox(
+      heightFactor: 0.9,
+      child: ListenableBuilder(
+        listenable: widget.receiving,
+        builder: (context, _) {
+          final ids = widget.receiving.productIds;
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                child: Text(
+                  'Receiving Summary',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: ListView(
+                  children: [
+                    if (ids.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Center(child: Text('No items received yet')),
+                      )
+                    else
+                      for (final id in ids) _buildItemLine(id),
+                    const SizedBox(height: 12),
+                    _ReceiptSummary(
+                      productCount: ids.length,
+                      totalUnits: widget.receiving.totalUnits,
+                    ),
+                    _buildDetailsSection(theme),
+                  ],
+                ),
+              ),
+              ValueListenableBuilder<bool>(
+                valueListenable: widget.submitting,
+                builder: (context, isSubmitting, _) {
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                    child: ElevatedButton.icon(
+                      onPressed: isSubmitting || ids.isEmpty ? null : widget.onPost,
+                      icon: isSubmitting
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.download_done),
+                      label: Text(
+                        isSubmitting
+                            ? 'Posting...'
+                            : 'Post Receipt'
+                                ' (${formatEtb(widget.receiving.totalAmount)})',
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildItemLine(String productId) {
+    final item = widget.productById(productId);
+    if (item == null) return const SizedBox.shrink();
+    final qty = widget.receiving.quantityOf(productId);
+    final unitCost = widget.receiving.costPriceOf(productId);
+    final lineCost = (unitCost * qty).round();
+    final theme = Theme.of(context);
+
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+      title: Text(item.product.name),
+      subtitle: Text(
+        '${formatEtb(unitCost)} / ${item.unitSymbol}  •  Line ${formatEtb(lineCost)}',
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+      leading: ActionChip(
+        label: Text('+${_formatQty(qty)}'),
+        onPressed: () => widget.onEditQuantity(item),
+        avatar: const Icon(Icons.edit, size: 16),
+      ),
+      trailing: IconButton(
+        icon: const Icon(Icons.delete_outline),
+        color: Colors.red.shade400,
+        onPressed: () => widget.onRemove(item),
+      ),
+    );
+  }
+
+  Future<void> _pickReceiptDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: widget.receiptDate,
+      firstDate: DateTime(now.year - 3),
+      lastDate: DateTime(now.year + 1, 12, 31),
+    );
+    if (picked != null) widget.onReceiptDateChanged(picked);
+  }
+
+  Widget _buildDetailsSection(ThemeData theme) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+      child: ExpansionTile(
+        tilePadding: EdgeInsets.zero,
+        childrenPadding: const EdgeInsets.only(bottom: 8),
+        shape: const Border(),
+        collapsedShape: const Border(),
+        title: Text(
+          'Additional Details',
+          style: theme.textTheme.titleSmall,
+        ),
+        children: [
+          TextField(
+            controller: widget.supplierController,
+            decoration: const InputDecoration(
+              labelText: 'Supplier (optional)',
+              prefixIcon: Icon(Icons.local_shipping_outlined),
+            ),
+          ),
+          const SizedBox(height: 16),
+          InkWell(
+            onTap: _pickReceiptDate,
+            child: InputDecorator(
+              decoration: const InputDecoration(
+                labelText: 'Receipt Date',
+                prefixIcon: Icon(Icons.event),
+                suffixIcon: Icon(Icons.edit_calendar_outlined),
+              ),
+              child: Text(
+                formatDate(widget.receiptDate),
+                style: theme.textTheme.bodyLarge,
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Reference number and other receipt fields are not required in this version.',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReceiptSummary extends StatelessWidget {
+  final int productCount;
+  final double totalUnits;
+
+  const _ReceiptSummary({
+    required this.productCount,
+    required this.totalUnits,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.symmetric(horizontal: 20),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Text('Item ${widget.index + 1}',
-                    style: Theme.of(context).textTheme.titleSmall),
-                const Spacer(),
-                if (widget.onRemove != null)
-                  IconButton(
-                    icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
-                    onPressed: widget.onRemove,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  ),
-              ],
-            ),
+            _SummaryRow(label: 'Products', value: '$productCount'),
             const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: SwitchListTile(
-                    title: const Text('New', style: TextStyle(fontSize: 13)),
-                    value: _isNewProduct,
-                    onChanged: (v) {
-                      setState(() => _isNewProduct = v);
-                      if (!v) widget.onProductChanged(null);
-                    },
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
-                  ),
-                ),
-              ],
-            ),
-            if (_isNewProduct) ...[
-              TextFormField(
-                decoration: const InputDecoration(
-                  labelText: 'Product Name',
-                  isDense: true,
-                ),
-                onChanged: widget.onNewProductName,
-              ),
-              const SizedBox(height: 8),
-            ] else ...[
-              Autocomplete<String>(
-                optionsBuilder: (textEditingValue) {
-                  if (textEditingValue.text.isEmpty) {
-                    return widget.products.map((p) => p.name);
-                  }
-                  return widget.products
-                      .where((p) => p.name.toLowerCase().contains(textEditingValue.text.toLowerCase()))
-                      .map((p) => p.name);
-                },
-                onSelected: (name) {
-                  final product = widget.products.where((p) => p.name == name).firstOrNull;
-                  if (product != null) {
-                    widget.onProductChanged(product.id);
-                  }
-                },
-                fieldViewBuilder: (context, controller, focusNode, onSubmitted) {
-                  return TextFormField(
-                    controller: controller,
-                    focusNode: focusNode,
-                    decoration: const InputDecoration(
-                      labelText: 'Search Product',
-                      isDense: true,
-                    ),
-                    onFieldSubmitted: (v) => onSubmitted(),
-                  );
-                },
-              ),
-              const SizedBox(height: 8),
-            ],
-            DropdownButtonFormField<UnitData>(
-              initialValue: widget.line.unitId != null
-                  ? widget.units.where((u) => u.id == widget.line.unitId).firstOrNull
-                  : null,
-              decoration: const InputDecoration(labelText: 'Unit', isDense: true),
-              items: widget.units.map((u) => DropdownMenuItem(
-                    value: u,
-                    child: Text('${u.name} (${u.symbol})'),
-                  )).toList(),
-              onChanged: (u) {
-                if (u != null) widget.onUnitChanged(u.id);
-              },
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: TextFormField(
-                    controller: widget.line.quantityController,
-                    decoration: const InputDecoration(
-                      labelText: 'Quantity',
-                      isDense: true,
-                    ),
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: TextFormField(
-                    controller: widget.line.costPriceController,
-                    decoration: const InputDecoration(
-                      labelText: 'Cost Price (ETB)',
-                      isDense: true,
-                    ),
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  ),
-                ),
-              ],
-            ),
+            _SummaryRow(label: 'Units', value: _formatQty(totalUnits)),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _SummaryRow({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label),
+        Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
+      ],
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/outbox_service.dart';
+import '../../../core/services/cost_layer_service.dart';
 import '../../../core/utils/ref_no.dart';
 import '../../products/application/product_service.dart';
 import '../../../core/services/auth_service.dart';
@@ -39,6 +40,8 @@ class ReceivingService {
     required String operatorId,
     required List<ReceivingInput> items,
     String? notes,
+    String? supplier,
+    DateTime? receiptDate,
   }) async {
     final receivingId = _uuid.v7();
     ReceivingData? result;
@@ -48,11 +51,22 @@ class ReceivingService {
       final deviceId = await onboardingService.getDeviceId();
       final refNo = await generateRefNo(_db, deviceId, 'receiving');
 
+      String? storedNotes = notes;
+      if (supplier != null && supplier.trim().isNotEmpty) {
+        storedNotes = [
+          if (notes != null && notes.isNotEmpty) notes,
+          'Supplier: ${supplier.trim()}',
+        ].join('\n');
+      }
+
       await _db.into(_db.receiving).insert(ReceivingCompanion.insert(
         id: receivingId,
         refNo: refNo,
         operatorId: operatorId,
-        notes: const Value.absent(),
+        receiptDate: receiptDate != null ? Value(receiptDate) : const Value.absent(),
+        notes: storedNotes != null && storedNotes.isNotEmpty
+            ? Value(storedNotes)
+            : const Value.absent(),
       ));
 
       for (final item in items) {
@@ -67,6 +81,11 @@ class ReceivingService {
           productId = item.productId!;
           final existingProduct = await _productService.getProduct(item.productId!);
           productName = existingProduct?.name ?? item.productName ?? '';
+
+          // Update the product master cost to the latest received cost so
+          // future receipts default to the most recent unit cost.
+          await (_db.update(_db.product)..where((p) => p.id.equals(productId)))
+              .write(ProductCompanion(costPrice: Value(item.costPrice)));
         } else {
           productId = _uuid.v7();
           productName = item.productName ?? '';
@@ -122,6 +141,14 @@ class ReceivingService {
           referenceType: 'receiving',
           referenceId: receivingId,
         ));
+
+        final costLayerService = CostLayerService(_db);
+        await costLayerService.createLayer(
+          productId: productId,
+          quantity: item.quantity,
+          unitCost: item.costPrice,
+          sourceTransactionId: receivingId,
+        );
       }
 
       await _db.into(_db.outboxEvent).insert(_outboxService.createEvent(

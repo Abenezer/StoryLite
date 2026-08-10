@@ -131,6 +131,49 @@ class ProductService {
     }).toList();
   }
 
+  /// Products that have been sold before, most-frequently-sold first.
+  /// Used by the point-of-sale quick-select section.
+  Future<List<ProductWithStock>> getFrequentlySoldProducts({
+    int limit = 8,
+  }) async {
+    final allByFreq = await _productsBySellFrequency();
+    return allByFreq.take(limit).toList();
+  }
+
+  Future<List<ProductWithStock>> _productsBySellFrequency() async {
+    final active = await getProductsWithStock(search: null, showOnlyInactive: false);
+    final saleItems = await _db.select(_db.saleItem).get();
+
+    final counts = <String, int>{};
+    for (final si in saleItems) {
+      counts[si.productId] = (counts[si.productId] ?? 0) + 1;
+    }
+
+    final result = active.where((p) => counts.containsKey(p.product.id)).toList()
+      ..sort((a, b) => (counts[b.product.id] ?? 0).compareTo(counts[a.product.id] ?? 0));
+
+    return result;
+  }
+
+  /// Products that have been received before, most-frequently-received first.
+  /// Used by the receiving screen quick-select section.
+  Future<List<ProductWithStock>> getFrequentlyReceivedProducts({
+    int limit = 8,
+  }) async {
+    final active = await getProductsWithStock(search: null, showOnlyInactive: false);
+    final receivingItems = await _db.select(_db.receivingItem).get();
+
+    final counts = <String, int>{};
+    for (final ri in receivingItems) {
+      counts[ri.productId] = (counts[ri.productId] ?? 0) + 1;
+    }
+
+    final result = active.where((p) => counts.containsKey(p.product.id)).toList()
+      ..sort((a, b) => (counts[b.product.id] ?? 0).compareTo(counts[a.product.id] ?? 0));
+
+    return result.take(limit).toList();
+  }
+
   Future<void> toggleActive(String productId, bool isActive) async {
     await (_db.update(_db.product)..where((p) => p.id.equals(productId))).write(
       ProductCompanion(isActive: Value(isActive)),

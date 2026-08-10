@@ -91,6 +91,8 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
     if (_sale == null) return const Center(child: Text('Sale not found'));
 
     final isVoided = _sale!.saleStatus == 'voided';
+    final totalCogs = _items.fold<int>(0, (sum, item) => sum + item.cogs);
+    final grossProfit = _sale!.totalAmount - totalCogs;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -117,6 +119,15 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
                       color: isVoided ? Colors.red : null,
                     ),
               ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  _buildMetricChip(context, 'COGS', formatEtb(totalCogs), Colors.orange),
+                  const SizedBox(width: 12),
+                  _buildMetricChip(context, 'Profit', formatEtb(grossProfit),
+                      grossProfit >= 0 ? Colors.green : Colors.red),
+                ],
+              ),
               if (isVoided) ...[
                 const SizedBox(height: 4),
                 const Chip(label: Text('Voided'), backgroundColor: Colors.white),
@@ -132,7 +143,7 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
               return ListTile(
                 title: Text(item.productName),
                 subtitle: Text(
-                  '${item.quantity} ${item.unitSymbol} x ${formatEtb(item.unitPrice)} = ${formatEtb(item.subtotal)}',
+                  '${item.quantity} ${item.unitSymbol} x ${formatEtb(item.unitPrice)} = ${formatEtb(item.subtotal)}  |  Cost: ${formatEtb(item.cogs)}',
                 ),
               );
             },
@@ -154,6 +165,25 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
             ),
           ),
       ],
+    );
+  }
+
+  Widget _buildMetricChip(BuildContext context, String label, String value, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withAlpha(30),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: RichText(
+        text: TextSpan(
+          style: Theme.of(context).textTheme.bodySmall,
+          children: [
+            TextSpan(text: '$label ', style: TextStyle(color: color.withAlpha(200))),
+            TextSpan(text: value, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+          ],
+        ),
+      ),
     );
   }
 }

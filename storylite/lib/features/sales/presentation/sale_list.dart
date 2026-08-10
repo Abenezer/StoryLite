@@ -37,10 +37,11 @@ class _SaleListScreenState extends State<SaleListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const Center(child: CircularProgressIndicator());
-
-    if (_sales.isEmpty) {
-      return Center(
+    final Widget content;
+    if (_loading) {
+      content = const Center(child: CircularProgressIndicator());
+    } else if (_sales.isEmpty) {
+      content = Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -53,49 +54,65 @@ class _SaleListScreenState extends State<SaleListScreen> {
           ],
         ),
       );
+    } else {
+      content = ListView.builder(
+        itemCount: _sales.length,
+        itemBuilder: (context, index) {
+          final sale = _sales[index];
+          final isVoided = sale.saleStatus == 'voided';
+          final time = formatDateTime(sale.createdAt);
+
+          return ListTile(
+            leading: CircleAvatar(
+              backgroundColor: isVoided
+                  ? Colors.red.shade100
+                  : Colors.green.shade100,
+              child: Icon(
+                isVoided ? Icons.cancel : Icons.receipt_long,
+                color: isVoided ? Colors.red : Colors.green,
+              ),
+            ),
+            title: Row(
+              children: [
+                Text(
+                  formatEtb(sale.totalAmount),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    decoration: isVoided ? TextDecoration.lineThrough : null,
+                  ),
+                ),
+                if (isVoided) ...[
+                  const SizedBox(width: 8),
+                  Chip(
+                    label: const Text('Voided', style: TextStyle(fontSize: 10)),
+                    backgroundColor: Colors.red.shade50,
+                    padding: EdgeInsets.zero,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                ],
+              ],
+            ),
+            subtitle: Text(time),
+            onTap: () => context.push('/sales/${sale.id}'),
+          );
+        },
+      );
     }
 
-    return ListView.builder(
-      itemCount: _sales.length,
-      itemBuilder: (context, index) {
-        final sale = _sales[index];
-        final isVoided = sale.saleStatus == 'voided';
-        final time = formatDateTime(sale.createdAt);
-
-        return ListTile(
-          leading: CircleAvatar(
-            backgroundColor: isVoided
-                ? Colors.red.shade100
-                : Colors.green.shade100,
-            child: Icon(
-              isVoided ? Icons.cancel : Icons.receipt_long,
-              color: isVoided ? Colors.red : Colors.green,
-            ),
+    return Stack(
+      children: [
+        content,
+        Positioned(
+          right: 16,
+          bottom: 16,
+          child: FloatingActionButton.extended(
+            heroTag: 'new-sale-fab',
+            onPressed: () => context.push('/sales/new'),
+            icon: const Icon(Icons.add),
+            label: const Text('New Sale'),
           ),
-          title: Row(
-            children: [
-              Text(
-                formatEtb(sale.totalAmount),
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  decoration: isVoided ? TextDecoration.lineThrough : null,
-                ),
-              ),
-              if (isVoided) ...[
-                const SizedBox(width: 8),
-                Chip(
-                  label: const Text('Voided', style: TextStyle(fontSize: 10)),
-                  backgroundColor: Colors.red.shade50,
-                  padding: EdgeInsets.zero,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-              ],
-            ],
-          ),
-          subtitle: Text(time),
-          onTap: () => context.push('/sales/${sale.id}'),
-        );
-      },
+        ),
+      ],
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/outbox_service.dart';
+import '../../../core/services/cost_layer_service.dart';
 import '../../../core/utils/ref_no.dart';
 import '../../onboarding/application/onboarding_service.dart';
 import '../../../core/services/auth_service.dart';
@@ -20,6 +21,7 @@ class StockService {
     required String productId,
     required double quantityChange,
     required String reason,
+    int? unitCost,
   }) async {
     StockAdjustmentData? result;
 
@@ -63,6 +65,27 @@ class StockService {
         referenceType: 'adjustment',
         referenceId: adjustmentId,
       ));
+
+      final costLayerService = CostLayerService(_db);
+
+      if (quantityChange > 0) {
+        final product = await (_db.select(_db.product)
+          ..where((p) => p.id.equals(productId)))
+            .getSingleOrNull();
+
+        final layerCost = unitCost ?? product?.costPrice ?? 0;
+        await costLayerService.createLayer(
+          productId: productId,
+          quantity: quantityChange,
+          unitCost: layerCost,
+          sourceTransactionId: adjustmentId,
+        );
+      } else if (quantityChange < 0) {
+        await costLayerService.consumeLayers(
+          productId: productId,
+          quantity: -quantityChange,
+        );
+      }
 
       await _db.into(_db.outboxEvent).insert(_outboxService.createEvent(
         eventType: 'stock_adjusted',
