@@ -1,0 +1,158 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../../core/database/database.dart';
+import '../../../core/services/auth_service.dart';
+import '../../../core/services/outbox_service.dart';
+import '../../../core/utils/date_format.dart';
+import '../../../core/utils/money.dart';
+import '../../../core/utils/quantity.dart';
+import '../../products/application/product_service.dart';
+import '../application/receiving_service.dart';
+
+class ReceiptDetailScreen extends StatefulWidget {
+  final String receiptId;
+
+  const ReceiptDetailScreen({super.key, required this.receiptId});
+
+  @override
+  State<ReceiptDetailScreen> createState() => _ReceiptDetailScreenState();
+}
+
+class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
+  ReceivingData? _receipt;
+  List<ReceivingItemData> _items = [];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadReceipt();
+  }
+
+  Future<void> _loadReceipt() async {
+    final db = context.read<AppDatabase>();
+    final productService = ProductService(db);
+    final outboxService = OutboxService(db);
+    final receivingService =
+        ReceivingService(db, outboxService, productService, AuthService(db));
+
+    final items = await receivingService.getReceivingItems(widget.receiptId);
+    final header = await receivingService.getReceiving(widget.receiptId);
+
+    if (mounted) {
+      setState(() {
+        _receipt = header;
+        _items = items;
+        _loading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_receipt == null) return const Center(child: Text('Receipt not found'));
+
+    final receipt = _receipt!;
+    final date = receipt.receiptDate ?? receipt.createdAt;
+    final quantityTotal = formatUnitQuantities(
+      _items.map((item) => (item.unitSymbol, item.quantity)).toList(),
+    );
+    final totalCost = _items.fold<int>(
+        0, (sum, item) => sum + (item.costPrice * item.quantity).round());
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          color: Theme.of(context).colorScheme.primaryContainer,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                receipt.refNo,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                formatDateTime(date),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  if (quantityTotal.isNotEmpty) ...[
+                    _buildMetricChip(context, 'Items', quantityTotal, Colors.blue),
+                    const SizedBox(width: 12),
+                  ],
+                  _buildMetricChip(context, 'Cost', formatEtb(totalCost), Colors.teal),
+                ],
+              ),
+              if (receipt.notes != null && receipt.notes!.trim().isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(
+                  receipt.notes!,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onPrimaryContainer,
+                      ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        Expanded(
+          child: ListView.builder(
+            itemCount: _items.length,
+            itemBuilder: (context, index) {
+              final item = _items[index];
+              return ListTile(
+                title: Text(item.productName),
+                subtitle: Text(
+                  '${item.quantity} ${item.unitSymbol} x ${formatEtb(item.costPrice)} = ${formatEtb((item.costPrice * item.quantity).round())}',
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMetricChip(BuildContext context, String label, String value, Color color) {
+    final bg = color.withValues(alpha: 0.14);
+    final border = color.withValues(alpha: 0.4);
+    final darker = Color.lerp(color, Colors.black, 0.35)!;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: border),
+      ),
+      child: RichText(
+        text: TextSpan(
+          text: '$label ',
+          style: TextStyle(
+            color: darker,
+            fontWeight: FontWeight.w600,
+          ),
+          children: [
+            TextSpan(
+              text: value,
+              style: TextStyle(
+                color: Color.lerp(color, Colors.black, 0.55)!,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

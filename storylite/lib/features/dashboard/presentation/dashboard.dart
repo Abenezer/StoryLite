@@ -30,6 +30,7 @@ class _DashboardState extends State<Dashboard> with RouteAware {
   List<ProductWithStock> _lowStockProducts = [];
   List<ProductData> _expiringProducts = [];
   int _zeroPriceProducts = 0;
+  int _loadGeneration = 0;
 
   @override
   void initState() {
@@ -58,11 +59,17 @@ class _DashboardState extends State<Dashboard> with RouteAware {
   }
 
   Future<void> _loadDashboard() async {
+    final generation = ++_loadGeneration;
     final db = context.read<AppDatabase>();
     final productService = ProductService(db);
     final summaryService = ActivitySummaryService(db);
 
-    final range = resolveDateRange(_period, custom: _customRange);
+    // Snapshot the period/range used for this load so a stale response from an
+    // earlier request cannot overwrite a newer one (e.g. a "today" load racing
+    // a custom range load).
+    final period = _period;
+    final customRange = _customRange;
+    final range = resolveDateRange(period, custom: customRange);
 
     final summary = await summaryService.getSummary(
       startDate: range.startDate,
@@ -72,7 +79,7 @@ class _DashboardState extends State<Dashboard> with RouteAware {
     final zeroPrice = await productService.getZeroPriceProducts();
     final expiring = await productService.getExpiringProducts();
 
-    if (!mounted) return;
+    if (!mounted || generation != _loadGeneration) return;
     setState(() {
       _summary = summary;
       _lowStockProducts = lowStock;

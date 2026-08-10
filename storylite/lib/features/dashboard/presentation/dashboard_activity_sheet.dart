@@ -112,6 +112,7 @@ class DashboardActivitySheet extends StatelessWidget {
         cogs: summary.cogs,
         profit: summary.profit,
         quantitySold: summary.quantitySold,
+        onTap: () => GoRouter.of(context).push('/sales/new'),
       ),
       const SizedBox(height: 12),
       Row(
@@ -123,6 +124,8 @@ class DashboardActivitySheet extends StatelessWidget {
             primary: '${summary.receivingCount} receipts',
             secondary: formatEtb(summary.receivedValue),
             tertiary: summary.quantityReceived.isEmpty ? null : summary.quantityReceived.compact,
+            actionLabel: 'Receive Items',
+            onTap: () => GoRouter.of(context).push('/receiving/new'),
           ),
           const SizedBox(width: 12),
           _OwnerSubCard(
@@ -132,6 +135,8 @@ class DashboardActivitySheet extends StatelessWidget {
             primary: '${summary.adjustmentCount}',
             secondary: null,
             tertiary: null,
+            actionLabel: 'Adjust Stock',
+            onTap: () => GoRouter.of(context).push('/stock'),
           ),
         ],
       ),
@@ -270,6 +275,7 @@ class _OwnerSalesCard extends StatelessWidget {
   final int cogs;
   final int profit;
   final UnitQuantities quantitySold;
+  final VoidCallback onTap;
 
   const _OwnerSalesCard({
     required this.saleCount,
@@ -277,49 +283,74 @@ class _OwnerSalesCard extends StatelessWidget {
     required this.cogs,
     required this.profit,
     required this.quantitySold,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return Card(
       clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.point_of_sale, size: 20, color: Colors.green.shade700),
-                const SizedBox(width: 6),
-                Text('Sales',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        )),
+                Row(
+                  children: [
+                    Icon(Icons.point_of_sale, size: 20, color: Colors.green.shade700),
+                    const SizedBox(width: 6),
+                    Text('Sales',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            )),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text('$saleCount transactions',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    _AmountBadge(label: 'Revenue', value: revenue, color: Colors.green),
+                    const SizedBox(width: 16),
+                    _AmountBadge(label: 'COGS', value: cogs, color: Colors.red),
+                    const SizedBox(width: 16),
+                    _AmountBadge(label: 'Profit', value: profit, color: Colors.blue),
+                  ],
+                ),
+                if (!quantitySold.isEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(quantitySold.compact,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          )),
+                ],
               ],
             ),
-            const SizedBox(height: 8),
-            Text('$saleCount transactions',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                _AmountBadge(label: 'Revenue', value: revenue, color: Colors.green),
-                const SizedBox(width: 16),
-                _AmountBadge(label: 'COGS', value: cogs, color: Colors.red),
-                const SizedBox(width: 16),
-                _AmountBadge(label: 'Profit', value: profit, color: Colors.blue),
-              ],
+          ),
+          InkWell(
+            onTap: onTap,
+            child: Container(
+              width: double.infinity,
+              color: Colors.green.withAlpha(30),
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.point_of_sale, size: 18, color: Colors.green.shade700),
+                  const SizedBox(width: 6),
+                  Text('New Sale',
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                            color: Colors.green.shade700,
+                            fontWeight: FontWeight.w700,
+                          )),
+                ],
+              ),
             ),
-            if (!quantitySold.isEmpty) ...[
-              const SizedBox(height: 8),
-              Text(quantitySold.compact,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      )),
-            ],
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -358,6 +389,8 @@ class _OwnerSubCard extends StatelessWidget {
   final String primary;
   final String? secondary;
   final String? tertiary;
+  final String? actionLabel;
+  final VoidCallback? onTap;
 
   const _OwnerSubCard({
     required this.title,
@@ -366,48 +399,79 @@ class _OwnerSubCard extends StatelessWidget {
     required this.primary,
     this.secondary,
     this.tertiary,
+    this.actionLabel,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
       child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(icon, size: 18, color: iconColor),
-                  const SizedBox(width: 6),
-                  Text(title,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  Row(
+                    children: [
+                      Icon(icon, size: 18, color: iconColor),
+                      const SizedBox(width: 6),
+                      Text(title,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                              )),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(primary,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
                           )),
+                  if (secondary != null) ...[
+                    const SizedBox(height: 4),
+                    Text(secondary!,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            )),
+                  ],
+                  if (tertiary != null) ...[
+                    const SizedBox(height: 4),
+                    Text(tertiary!,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            )),
+                  ],
                 ],
               ),
-              const SizedBox(height: 6),
-              Text(primary,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      )),
-              if (secondary != null) ...[
-                const SizedBox(height: 4),
-                Text(secondary!,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        )),
-              ],
-              if (tertiary != null) ...[
-                const SizedBox(height: 4),
-                Text(tertiary!,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        )),
-              ],
+            ),
+            if (actionLabel != null) ...[
+              const Divider(height: 1),
+              InkWell(
+                onTap: onTap,
+                child: Container(
+                  width: double.infinity,
+                  color: iconColor.withAlpha(20),
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(icon, size: 16, color: iconColor),
+                      const SizedBox(width: 6),
+                      Text(actionLabel!,
+                          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                                color: iconColor,
+                                fontWeight: FontWeight.w700,
+                              )),
+                    ],
+                  ),
+                ),
+              ),
             ],
-          ),
+          ],
         ),
       ),
     );

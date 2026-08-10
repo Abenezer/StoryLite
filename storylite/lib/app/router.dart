@@ -15,6 +15,8 @@ import '../features/sales/presentation/create_sale.dart';
 import '../features/sales/presentation/sale_list.dart';
 import '../features/sales/presentation/sale_detail.dart';
 import '../features/receiving/presentation/receive_items.dart';
+import '../features/receiving/presentation/receipt_list.dart';
+import '../features/receiving/presentation/receipt_detail.dart';
 import '../features/inventory/presentation/stock_list.dart';
 import '../features/inventory/presentation/stock_adjustment.dart';
 import '../features/settings/presentation/settings_screen.dart';
@@ -168,6 +170,27 @@ GoRouter createRouter() {
         ),
       ),
       GoRoute(
+        path: '/receipts',
+        pageBuilder: (context, state) => MaterialPage(
+          child: ScaffoldWithSidebar(
+            title: 'Receipts',
+            body: const ReceiptListScreen(),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/receipts/:id',
+        pageBuilder: (context, state) {
+          final id = state.pathParameters['id']!;
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: 'Receipt Details',
+              body: ReceiptDetailScreen(receiptId: id),
+            ),
+          );
+        },
+      ),
+      GoRoute(
         path: '/stock',
         pageBuilder: (context, state) => MaterialPage(
           child: ScaffoldWithSidebar(
@@ -190,21 +213,33 @@ GoRouter createRouter() {
       ),
       GoRoute(
         path: '/settings',
-        pageBuilder: (context, state) => MaterialPage(
-          child: ScaffoldWithSidebar(
-            title: 'Settings',
-            body: const SettingsScreen(),
-          ),
-        ),
+        pageBuilder: (context, state) {
+          final session = Provider.of<SessionProvider>(context, listen: false);
+          if (session.userRole != 'owner') {
+            return MaterialPage(child: const Dashboard());
+          }
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: 'Settings',
+              body: const SettingsScreen(),
+            ),
+          );
+        },
       ),
       GoRoute(
         path: '/settings/users',
-        pageBuilder: (context, state) => MaterialPage(
-          child: ScaffoldWithSidebar(
-            title: 'Manage Users',
-            body: const UserManagementScreen(),
-          ),
-        ),
+        pageBuilder: (context, state) {
+          final session = Provider.of<SessionProvider>(context, listen: false);
+          if (session.userRole != 'owner') {
+            return MaterialPage(child: const Dashboard());
+          }
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: 'Manage Users',
+              body: const UserManagementScreen(),
+            ),
+          );
+        },
       ),
     ],
   );

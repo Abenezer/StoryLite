@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/services/outbox_service.dart';
+import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
+import '../../../core/utils/quantity.dart';
 import '../../products/application/product_service.dart';
 import '../application/sale_service.dart';
 
@@ -93,6 +95,9 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
     final isVoided = _sale!.saleStatus == 'voided';
     final totalCogs = _items.fold<int>(0, (sum, item) => sum + item.cogs);
     final grossProfit = _sale!.totalAmount - totalCogs;
+    final quantityTotal = formatUnitQuantities(
+      _items.map((item) => (item.unitSymbol, item.quantity)).toList(),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,14 +119,25 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
               ),
               const SizedBox(height: 4),
               Text(
+                formatDateTime(_sale!.createdAt),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
+              const SizedBox(height: 8),
+              Text(
                 formatEtb(_sale!.totalAmount),
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: isVoided ? Colors.red : null,
                     ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               Row(
                 children: [
+                  if (quantityTotal.isNotEmpty) ...[
+                    _buildMetricChip(context, 'Items', quantityTotal, Colors.blue),
+                    const SizedBox(width: 12),
+                  ],
                   _buildMetricChip(context, 'COGS', formatEtb(totalCogs), Colors.orange),
                   const SizedBox(width: 12),
                   _buildMetricChip(context, 'Profit', formatEtb(grossProfit),
@@ -169,18 +185,31 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
   }
 
   Widget _buildMetricChip(BuildContext context, String label, String value, Color color) {
+    final bg = color.withValues(alpha: 0.14);
+    final border = color.withValues(alpha: 0.4);
+    final darker = Color.lerp(color, Colors.black, 0.35)!;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withAlpha(30),
-        borderRadius: BorderRadius.circular(6),
+        color: bg,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: border),
       ),
       child: RichText(
         text: TextSpan(
-          style: Theme.of(context).textTheme.bodySmall,
+          text: '$label ',
+          style: TextStyle(
+            color: darker,
+            fontWeight: FontWeight.w600,
+          ),
           children: [
-            TextSpan(text: '$label ', style: TextStyle(color: color.withAlpha(200))),
-            TextSpan(text: value, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+            TextSpan(
+              text: value,
+              style: TextStyle(
+                color: Color.lerp(color, Colors.black, 0.55)!,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           ],
         ),
       ),

@@ -54,6 +54,15 @@ class ScaffoldWithSidebar extends StatelessWidget {
               context.push('/sales');
             },
           ),
+                   _DrawerItem(
+            icon: Icons.receipt,
+            title: 'Receipts',
+            selected: currentRoute.startsWith('/receipts'),
+            onTap: () {
+              Navigator.pop(context);
+              context.push('/receipts');
+            },
+          ),
           _DrawerItem(
             icon: Icons.inventory_2,
             title: 'Stock',
@@ -72,25 +81,19 @@ class ScaffoldWithSidebar extends StatelessWidget {
               context.push('/products');
             },
           ),
-          _DrawerItem(
-            icon: Icons.download_done,
-            title: 'Receive Items',
-            selected: currentRoute.startsWith('/receiving'),
-            onTap: () {
-              Navigator.pop(context);
-              context.push('/receiving/new');
-            },
-          ),
-          const Divider(),
-          _DrawerItem(
-            icon: Icons.settings,
-            title: 'Settings',
-            selected: currentRoute.startsWith('/settings'),
-            onTap: () {
-              Navigator.pop(context);
-              context.push('/settings');
-            },
-          ),
+  
+          if (session.userRole == 'owner') ...[
+            const Divider(),
+            _DrawerItem(
+              icon: Icons.settings,
+              title: 'Settings',
+              selected: currentRoute.startsWith('/settings'),
+              onTap: () {
+                Navigator.pop(context);
+                context.push('/settings');
+              },
+            ),
+          ],
         ],
       ),
     );

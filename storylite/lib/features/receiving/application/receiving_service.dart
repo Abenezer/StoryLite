@@ -168,6 +168,10 @@ class ReceivingService {
     return (_db.select(_db.receiving)..orderBy([(r) => OrderingTerm(expression: r.createdAt, mode: OrderingMode.desc)])).get();
   }
 
+  Future<ReceivingData?> getReceiving(String id) async {
+    return (_db.select(_db.receiving)..where((r) => r.id.equals(id))).getSingleOrNull();
+  }
+
   Future<List<ReceivingItemData>> getReceivingItems(String receivingId) async {
     return (_db.select(_db.receivingItem)..where((ri) => ri.receivingId.equals(receivingId))).get();
   }
