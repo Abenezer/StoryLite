@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'app_scaffold.dart';
+import 'route_observer.dart';
 import '../core/services/session_provider.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
@@ -25,6 +26,7 @@ GoRouter createRouter() {
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: '/login',
+    observers: [routeObserver],
     routes: [
       GoRoute(
         path: '/login',

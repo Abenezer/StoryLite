@@ -1,0 +1,215 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../../../core/database/database.dart';
+import '../../../core/utils/date_format.dart';
+import '../../products/application/product_service.dart';
+
+class AttentionSection extends StatefulWidget {
+  final List<ProductWithStock> lowStockProducts;
+  final List<ProductData> expiringProducts;
+  final int zeroPriceProducts;
+
+  const AttentionSection({
+    super.key,
+    required this.lowStockProducts,
+    required this.expiringProducts,
+    required this.zeroPriceProducts,
+  });
+
+  @override
+  State<AttentionSection> createState() => _AttentionSectionState();
+}
+
+class _AttentionSectionState extends State<AttentionSection> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final alertCount = widget.lowStockProducts.length +
+        widget.expiringProducts.length +
+        widget.zeroPriceProducts;
+
+    if (alertCount == 0) return const SizedBox.shrink();
+
+    final hasExpanded = widget.lowStockProducts.isNotEmpty ||
+        widget.expiringProducts.isNotEmpty ||
+        widget.zeroPriceProducts > 0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Card(
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => setState(() => _expanded = hasExpanded && !_expanded),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+              child: Row(
+                children: [
+                  Icon(Icons.notifications_active_outlined,
+                      color: Theme.of(context).colorScheme.primary),
+                  const SizedBox(width: 8),
+                  Text('Attention',
+                      style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: Colors.red.shade100,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text('$alertCount',
+                        style: TextStyle(
+                          color: Colors.red.shade700,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12,
+                        )),
+                  ),
+                  const Spacer(),
+                  AnimatedRotation(
+                    turns: _expanded ? 0.5 : 0,
+                    duration: const Duration(milliseconds: 200),
+                    child: Icon(Icons.keyboard_arrow_down,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        AnimatedCrossFade(
+          firstChild: const SizedBox(width: double.infinity, height: 0),
+          secondChild: _buildExpandedContent(context),
+          crossFadeState:
+              _expanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+          duration: const Duration(milliseconds: 250),
+          sizeCurve: Curves.easeInOut,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildExpandedContent(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (widget.zeroPriceProducts > 0)
+            Card(
+              color: Colors.red.shade50,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    const Icon(Icons.warning_amber, color: Colors.red),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        '${widget.zeroPriceProducts} products without selling price',
+                        style: const TextStyle(color: Colors.red),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          if (widget.lowStockProducts.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Card(
+              color: Colors.orange.shade50,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.warning_amber,
+                            color: Colors.orange.shade700, size: 20),
+                        const SizedBox(width: 8),
+                        const Text('Low Stock',
+                            style: TextStyle(fontWeight: FontWeight.w600)),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    ...widget.lowStockProducts.take(3).map(
+                          (p) => ListTile(
+                            dense: true,
+                            title: Text(p.product.name),
+                            trailing: Text(
+                              '${_fmtQty(p.quantityOnHand)} ${p.unitSymbol}',
+                              style: TextStyle(color: Colors.orange.shade700),
+                            ),
+                            onTap: () => context.push('/products/${p.product.id}'),
+                          ),
+                        ),
+                    if (widget.lowStockProducts.length > 3) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        '${widget.lowStockProducts.length} products need attention',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
+          if (widget.expiringProducts.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Card(
+              color: Colors.red.shade50,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.schedule,
+                            color: Colors.red.shade400, size: 20),
+                        const SizedBox(width: 8),
+                        const Text('Expiring',
+                            style: TextStyle(fontWeight: FontWeight.w600)),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    ...widget.expiringProducts.take(5).map((p) {
+                      final isExpired = p.expiryDate != null &&
+                          p.expiryDate!.isBefore(DateTime.now());
+                      return ListTile(
+                        dense: true,
+                        title: Text(p.name),
+                        trailing: Text(
+                          p.expiryDate != null
+                              ? (isExpired
+                                  ? 'EXPIRED ${formatDate(p.expiryDate!)}'
+                                  : formatDate(p.expiryDate!))
+                              : '',
+                          style: TextStyle(
+                            color: isExpired
+                                ? Colors.red.shade700
+                                : Colors.red.shade400,
+                            fontWeight:
+                                isExpired ? FontWeight.w600 : FontWeight.normal,
+                          ),
+                        ),
+                        onTap: () => context.push('/products/${p.id}'),
+                      );
+                    }),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  static String _fmtQty(double q) =>
+      q % 1 == 0 ? q.toStringAsFixed(0) : q.toString();
+}
