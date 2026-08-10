@@ -31,6 +31,11 @@ class _AttentionSectionState extends State<AttentionSection> {
 
     if (alertCount == 0) return const SizedBox.shrink();
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final redContainer = isDark ? Colors.red.shade900.withValues(alpha: 0.4) : Colors.red.shade50;
+    final redStrong = isDark ? Colors.red.shade300 : Colors.red.shade700;
+
     final hasExpanded = widget.lowStockProducts.isNotEmpty ||
         widget.expiringProducts.isNotEmpty ||
         widget.zeroPriceProducts > 0;
@@ -55,12 +60,12 @@ class _AttentionSectionState extends State<AttentionSection> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
-                      color: Colors.red.shade100,
+                      color: redContainer,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text('$alertCount',
                         style: TextStyle(
-                          color: Colors.red.shade700,
+                          color: redStrong,
                           fontWeight: FontWeight.w600,
                           fontSize: 12,
                         )),
@@ -90,6 +95,16 @@ class _AttentionSectionState extends State<AttentionSection> {
   }
 
   Widget _buildExpandedContent(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final redContainer =
+        isDark ? Colors.red.shade900.withValues(alpha: 0.4) : Colors.red.shade50;
+    final redStrong = isDark ? Colors.red.shade300 : Colors.red.shade700;
+    final redMid = isDark ? Colors.red.shade200 : Colors.red.shade400;
+    final redAccent = isDark ? Colors.red.shade200 : Colors.red;
+    final orangeContainer =
+        isDark ? Colors.orange.shade900.withValues(alpha: 0.4) : Colors.orange.shade50;
+    final orangeStrong = isDark ? Colors.orange.shade300 : Colors.orange.shade700;
+
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Column(
@@ -97,17 +112,17 @@ class _AttentionSectionState extends State<AttentionSection> {
         children: [
           if (widget.zeroPriceProducts > 0)
             Card(
-              color: Colors.red.shade50,
+              color: redContainer,
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Row(
                   children: [
-                    const Icon(Icons.warning_amber, color: Colors.red),
+                    Icon(Icons.warning_amber, color: redAccent),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         '${widget.zeroPriceProducts} products without selling price',
-                        style: const TextStyle(color: Colors.red),
+                        style: TextStyle(color: redAccent),
                       ),
                     ),
                   ],
@@ -117,7 +132,7 @@ class _AttentionSectionState extends State<AttentionSection> {
           if (widget.lowStockProducts.isNotEmpty) ...[
             const SizedBox(height: 12),
             Card(
-              color: Colors.orange.shade50,
+              color: orangeContainer,
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: Column(
@@ -126,7 +141,7 @@ class _AttentionSectionState extends State<AttentionSection> {
                     Row(
                       children: [
                         Icon(Icons.warning_amber,
-                            color: Colors.orange.shade700, size: 20),
+                            color: orangeStrong, size: 20),
                         const SizedBox(width: 8),
                         const Text('Low Stock',
                             style: TextStyle(fontWeight: FontWeight.w600)),
@@ -139,7 +154,7 @@ class _AttentionSectionState extends State<AttentionSection> {
                             title: Text(p.product.name),
                             trailing: Text(
                               '${_fmtQty(p.quantityOnHand)} ${p.unitSymbol}',
-                              style: TextStyle(color: Colors.orange.shade700),
+                              style: TextStyle(color: orangeStrong),
                             ),
                             onTap: () => context.push('/products/${p.product.id}'),
                           ),
@@ -161,7 +176,7 @@ class _AttentionSectionState extends State<AttentionSection> {
           if (widget.expiringProducts.isNotEmpty) ...[
             const SizedBox(height: 12),
             Card(
-              color: Colors.red.shade50,
+              color: redContainer,
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: Column(
@@ -170,7 +185,7 @@ class _AttentionSectionState extends State<AttentionSection> {
                     Row(
                       children: [
                         Icon(Icons.schedule,
-                            color: Colors.red.shade400, size: 20),
+                            color: redMid, size: 20),
                         const SizedBox(width: 8),
                         const Text('Expiring',
                             style: TextStyle(fontWeight: FontWeight.w600)),
@@ -190,9 +205,7 @@ class _AttentionSectionState extends State<AttentionSection> {
                                   : formatDate(p.expiryDate!))
                               : '',
                           style: TextStyle(
-                            color: isExpired
-                                ? Colors.red.shade700
-                                : Colors.red.shade400,
+                            color: isExpired ? redStrong : redMid,
                             fontWeight:
                                 isExpired ? FontWeight.w600 : FontWeight.normal,
                           ),

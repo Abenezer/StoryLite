@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
+import '../../../core/services/locale_provider.dart';
+import '../../../core/services/theme_provider.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../onboarding/application/onboarding_service.dart';
 import '../../../core/services/auth_service.dart';
 
@@ -42,6 +45,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     if (_loading) return const Center(child: CircularProgressIndicator());
 
     return ListView(
@@ -53,9 +58,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Store', style: Theme.of(context).textTheme.titleMedium),
+                Text(l10n.store, style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 4),
-                Text(_store?.name ?? 'Unknown',
+                Text(_store?.name ?? l10n.unknown,
                     style: Theme.of(context).textTheme.bodyLarge),
               ],
             ),
@@ -68,7 +73,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Device ID', style: Theme.of(context).textTheme.titleMedium),
+                Text(l10n.deviceId, style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 4),
                 Text('$_deviceId',
                     style: Theme.of(context).textTheme.bodyLarge),
@@ -83,10 +88,85 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Currency', style: Theme.of(context).textTheme.titleMedium),
+                Text(l10n.currency, style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 4),
-                const Text('ETB (Ethiopian Birr)',
-                    style: TextStyle(fontSize: 16)),
+                Text(l10n.currencyValue,
+                    style: const TextStyle(fontSize: 16)),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.language, style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 8),
+                Consumer<LocaleProvider>(
+                  builder: (context, lp, _) {
+                    return SegmentedButton<String>(
+                      segments: const [
+                        ButtonSegment(value: 'en', label: Text('English')),
+                        ButtonSegment(value: 'am', label: Text('አማርኛ')),
+                      ],
+                      selected: {lp.locale.languageCode},
+                      onSelectionChanged: (selected) {
+                        final code = selected.first;
+                        lp.setLocale(Locale(code));
+                      },
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.theme, style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 8),
+                Consumer<ThemeProvider>(
+                  builder: (context, tp, _) {
+                    return SegmentedButton<String>(
+                      segments: [
+                        ButtonSegment(
+                          value: 'system',
+                          label: Text(l10n.themeSystem),
+                          icon: const Icon(Icons.brightness_auto),
+                        ),
+                        ButtonSegment(
+                          value: 'light',
+                          label: Text(l10n.themeLight),
+                          icon: const Icon(Icons.light_mode),
+                        ),
+                        ButtonSegment(
+                          value: 'dark',
+                          label: Text(l10n.themeDark),
+                          icon: const Icon(Icons.dark_mode),
+                        ),
+                      ],
+                      selected: {tp.themeMode.name},
+                      onSelectionChanged: (selected) {
+                        final name = selected.first;
+                        tp.setThemeMode(
+                          name == 'light'
+                              ? ThemeMode.light
+                              : name == 'dark'
+                                  ? ThemeMode.dark
+                                  : ThemeMode.system,
+                        );
+                      },
+                    );
+                  },
+                ),
               ],
             ),
           ),
@@ -95,7 +175,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         Card(
           child: ListTile(
             leading: const Icon(Icons.people),
-            title: const Text('Manage Users'),
+            title: Text(l10n.manageUsers),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/settings/users'),
           ),

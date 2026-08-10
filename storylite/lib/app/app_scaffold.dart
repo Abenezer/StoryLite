@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../core/services/session_provider.dart';
+import '../l10n/app_localizations.dart';
 
 class ScaffoldWithSidebar extends StatelessWidget {
   final Widget body;
@@ -29,15 +30,16 @@ class ScaffoldWithSidebar extends StatelessWidget {
   Widget _buildDrawer(BuildContext context) {
     final currentRoute = GoRouterState.of(context).uri.toString();
     final session = context.watch<SessionProvider>();
+    final l10n = AppLocalizations.of(context);
 
     return Drawer(
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
-          _buildHeader(context, session),
+          _buildHeader(context, session, l10n),
           _DrawerItem(
             icon: Icons.home,
-            title: 'Home',
+            title: l10n.home,
             selected: currentRoute.startsWith('/dashboard'),
             onTap: () {
               Navigator.pop(context);
@@ -47,7 +49,7 @@ class ScaffoldWithSidebar extends StatelessWidget {
           const Divider(),
           _DrawerItem(
             icon: Icons.receipt_long,
-            title: 'Sales',
+            title: l10n.sales,
             selected: currentRoute.startsWith('/sales') && !currentRoute.startsWith('/sales/new'),
             onTap: () {
               Navigator.pop(context);
@@ -56,7 +58,7 @@ class ScaffoldWithSidebar extends StatelessWidget {
           ),
                    _DrawerItem(
             icon: Icons.receipt,
-            title: 'Receipts',
+            title: l10n.receipts,
             selected: currentRoute.startsWith('/receipts'),
             onTap: () {
               Navigator.pop(context);
@@ -65,7 +67,7 @@ class ScaffoldWithSidebar extends StatelessWidget {
           ),
           _DrawerItem(
             icon: Icons.inventory_2,
-            title: 'Stock',
+            title: l10n.stock,
             selected: currentRoute.startsWith('/stock'),
             onTap: () {
               Navigator.pop(context);
@@ -74,7 +76,7 @@ class ScaffoldWithSidebar extends StatelessWidget {
           ),
           _DrawerItem(
             icon: Icons.shopping_cart,
-            title: 'Products',
+            title: l10n.products,
             selected: currentRoute.startsWith('/products') || currentRoute.startsWith('/categories') || currentRoute.startsWith('/units'),
             onTap: () {
               Navigator.pop(context);
@@ -86,7 +88,7 @@ class ScaffoldWithSidebar extends StatelessWidget {
             const Divider(),
             _DrawerItem(
               icon: Icons.settings,
-              title: 'Settings',
+              title: l10n.settings,
               selected: currentRoute.startsWith('/settings'),
               onTap: () {
                 Navigator.pop(context);
@@ -99,7 +101,7 @@ class ScaffoldWithSidebar extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context, SessionProvider session) {
+  Widget _buildHeader(BuildContext context, SessionProvider session, AppLocalizations l10n) {
     return DrawerHeader(
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.primaryContainer,
@@ -115,7 +117,7 @@ class ScaffoldWithSidebar extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'StoryLite',
+            l10n.appName,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   color: Theme.of(context).colorScheme.onPrimaryContainer,
                 ),
@@ -146,7 +148,7 @@ class ScaffoldWithSidebar extends StatelessWidget {
                     context.go('/login');
                   },
                   child: Text(
-                    'Logout',
+                    l10n.logout,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Theme.of(context).colorScheme.onPrimaryContainer,
                           decoration: TextDecoration.underline,

@@ -1,0 +1,297 @@
+{
+  "@@locale": "en",
+  "appName": "StoryLite",
+  "home": "Home",
+  "sales": "Sales",
+  "receipts": "Receipts",
+  "stock": "Stock",
+  "products": "Products",
+  "settings": "Settings",
+  "logout": "Logout",
+  "newProduct": "New Product",
+  "product": "Product",
+  "categories": "Categories",
+  "units": "Units",
+  "newSale": "New Sale",
+  "saleDetails": "Sale Details",
+  "receiveItems": "Receive Items",
+  "receivingHistory": "Receiving History",
+  "receiptDetails": "Receipt Details",
+  "adjustStock": "Adjust Stock",
+  "manageUsers": "Manage Users",
+  "currency": "Currency",
+  "currencyValue": "ETB (Ethiopian Birr)",
+  "deviceId": "Device ID",
+  "store": "Store",
+  "unknown": "Unknown",
+  "welcomeToStoryLite": "Welcome to StoryLite",
+  "setupYourStore": "Set up your store",
+  "storeName": "Store Name",
+  "storeNameHint": "e.g. My Shop",
+  "yourName": "Your Name",
+  "ownerNameHint": "Owner name",
+  "pin": "PIN",
+  "pinHint": "Choose a 4+ digit PIN",
+  "deviceIdHint": "First device = 1",
+  "deviceIdDescription": "If this is the first device, keep it as 1.",
+  "start": "Start",
+  "required": "Required",
+  "pinMinLength": "PIN must be at least 4 digits",
+  "mustBePositiveNumber": "Must be a positive number",
+  "setupFailed": "Setup failed",
+  "user": "User",
+  "unlock": "Unlock",
+  "enterPin": "Enter PIN",
+  "incorrectPin": "Incorrect PIN",
+  "attention": "Attention",
+  "lowStock": "Low Stock",
+  "expiring": "Expiring",
+  "expired": "EXPIRED",
+  "expiredPrefix": "EXPIRED",
+  "productsWithoutSellingPrice": "{count, plural, =1{{count} product without selling price} other{{count} products without selling price}}",
+  "@productsWithoutSellingPrice": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "productsNeedAttention": "{count, plural, =1{{count} product needs attention} other{{count} products need attention}}",
+  "@productsNeedAttention": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "overview": "Overview",
+  "todaysActivity": "Today's activity",
+  "recentActivity": "Recent activity",
+  "revenue": "Revenue",
+  "cogs": "COGS",
+  "profit": "Profit",
+  "transactions": "{count, plural, =1{{count} transaction} other{{count} transactions}}",
+  "@transactions": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "received": "Received",
+  "receiptsCount": "{count, plural, =1{{count} receipt} other{{count} receipts}}",
+  "@receiptsCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "adjustments": "Adjustments",
+  "viewStock": "View Stock",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "thisWeek": "This Week",
+  "thisMonth": "This Month",
+  "custom": "Custom",
+  "searchProductHint": "Search product name or code (SKU)",
+  "frequentlySold": "Frequently Sold",
+  "allProducts": "All Products",
+  "searchResults": "Search results ({count})",
+  "@searchResults": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "noProductsFound": "No products found",
+  "stockCount": "Stock: {count} {unit}",
+  "@stockCount": {
+    "placeholders": {
+      "count": {"type": "num"},
+      "unit": {"type": "String"}
+    }
+  },
+  "itemCount": "{count, plural, =1{{count} Item} other{{count} Items}}",
+  "@itemCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "completeSale": "Complete Sale",
+  "reviewSale": "Review sale",
+  "cartEmpty": "Your cart is empty",
+  "total": "Total",
+  "additionalOptions": "Additional options",
+  "additionalOptionsDesc": "Customer, payment method, discount, and notes arrive soon.",
+  "completing": "Completing...",
+  "enterValidQuantity": "Enter a valid quantity",
+  "enterValidPrice": "Enter a valid price",
+  "quantityWithUnit": "Quantity ({unit})",
+  "@quantityWithUnit": {
+    "placeholders": {
+      "unit": {"type": "String"}
+    }
+  },
+  "unitPriceEtb": "Unit Price (ETB)",
+  "set": "Set",
+  "setPrice": "Set Price",
+  "listPrice": "List price: {price}",
+  "@listPrice": {
+    "placeholders": {
+      "price": {"type": "String"}
+    }
+  },
+  "each": "each",
+  "priceOverride": "(override)",
+  "saleCompleted": "Sale completed",
+  "noSalesYet": "No sales yet",
+  "createFirstSale": "Create your first sale to get started",
+  "saleCount": "{count, plural, =1{{count} sale} other{{count} sales}}",
+  "@saleCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "voided": "Voided",
+  "voidSale": "Void Sale",
+  "voidSaleConfirm": "Void sale {refNo}? Stock will be restored.",
+  "@voidSaleConfirm": {
+    "placeholders": {
+      "refNo": {"type": "String"}
+    }
+  },
+  "cancel": "Cancel",
+  "voidButton": "Void",
+  "saleVoidedStockRestored": "Sale voided, stock restored",
+  "saleNotFound": "Sale not found",
+  "items": "Items",
+  "frequentlyReceived": "Frequently Received",
+  "addedStock": "Added: +{qty} @ {price}",
+  "@addedStock": {
+    "placeholders": {
+      "qty": {"type": "String"},
+      "price": {"type": "String"}
+    }
+  },
+  "edit": "Edit",
+  "receive": "Receive",
+  "productAndUnitCount": "{productCount, plural, =1{{productCount} Product} other{{productCount} Products}} | {unitCount} Units",
+  "@productAndUnitCount": {
+    "placeholders": {
+      "productCount": {"type": "int"},
+      "unitCount": {"type": "String"}
+    }
+  },
+  "postReceipt": "Post Receipt",
+  "receivingSummary": "Receiving Summary",
+  "noItemsReceived": "No items received yet",
+  "posting": "Posting...",
+  "additionalDetails": "Additional Details",
+  "supplierOptional": "Supplier (optional)",
+  "receiptDate": "Receipt Date",
+  "referenceFieldNote": "Reference number and other receipt fields are not required in this version.",
+  "unitsLabel": "Units",
+  "enterValidCostPrice": "Enter a valid cost price",
+  "receivedQuantity": "Received Quantity ({unit})",
+  "@receivedQuantity": {
+    "placeholders": {
+      "unit": {"type": "String"}
+    }
+  },
+  "unitCostEtb": "Unit Cost (ETB)",
+  "add": "Add",
+  "currentStock": "Current Stock: {qty} {unit}",
+  "@currentStock": {
+    "placeholders": {
+      "qty": {"type": "String"},
+      "unit": {"type": "String"}
+    }
+  },
+  "itemsReceivedSuccessfully": "Items received successfully",
+  "noReceiptsYet": "No receipts yet",
+  "receivedItemsWillAppear": "Received items will appear here",
+  "newReceipt": "New Receipt",
+  "searchProducts": "Search products...",
+  "inactive": "Inactive",
+  "noProductsYet": "No products yet",
+  "productsAfterReceiving": "Products will appear after receiving items",
+  "noPrice": "No price",
+  "expiredProduct": "Expired",
+  "expiresDate": "Expires {date}",
+  "@expiresDate": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "expPrefix": "Exp: {date}",
+  "@expPrefix": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "productName": "Product Name",
+  "category": "Category",
+  "unit": "Unit",
+  "costPrice": "Cost Price (ETB)",
+  "sellingPrice": "Selling Price (ETB)",
+  "lowStockThreshold": "Low Stock Threshold",
+  "optional": "Optional",
+  "allowPriceOverride": "Allow Price Override",
+  "allowPriceOverrideDesc": "Operator can change price at point of sale",
+  "expiryDate": "Expiry Date",
+  "notSet": "Not set",
+  "none": "None",
+  "createProduct": "Create Product",
+  "updateProduct": "Update Product",
+  "activateProduct": "Activate Product",
+  "deactivateProduct": "Deactivate Product",
+  "productActivated": "Product activated",
+  "productDeactivated": "Product deactivated",
+  "newCategory": "New Category",
+  "categoryName": "Category name",
+  "addCategory": "Add Category",
+  "noCategoriesYet": "No categories yet",
+  "newUnit": "New Unit",
+  "unitNameHint": "Unit name (e.g. Box)",
+  "symbolHint": "Symbol (e.g. bx)",
+  "allowsDecimals": "Allows Decimals",
+  "builtIn": "Built-in",
+  "customUnit": "Custom",
+  "addCustomUnit": "Add Custom Unit",
+  "search": "Search...",
+  "noProductsInStock": "No products in stock",
+  "currentStockCount": "Current stock: {count}",
+  "@currentStockCount": {
+    "placeholders": {
+      "count": {"type": "String"}
+    }
+  },
+  "quantityChange": "Quantity Change",
+  "quantityChangeHint": "e.g. +5 or -3",
+  "reason": "Reason",
+  "reasonHint": "e.g. Damaged, recount, expired",
+  "movementHistory": "Movement History",
+  "noMovementsYet": "No movements yet",
+  "enterQuantityChange": "Enter a quantity change",
+  "enterValidNumber": "Enter a valid number",
+  "enterReason": "Enter a reason",
+  "stockAdjusted": "Stock adjusted",
+  "owner": "Owner",
+  "operators": "Operators",
+  "noOperatorsYet": "No operators yet",
+  "operator": "Operator",
+  "addOperator": "Add Operator",
+  "name": "Name",
+  "pinWithDigits": "PIN (4+ digits)",
+  "confirmPin": "Confirm PIN",
+  "pinsDoNotMatch": "PINs do not match",
+  "deleteOperator": "Delete Operator",
+  "areYouSure": "Are you sure?",
+  "delete": "Delete",
+  "language": "Language",
+  "theme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "amharic": "አማርኛ",
+  "english": "English",
+  "saving": "Saving...",
+  "save": "Save",
+  "close": "Close",
+  "ok": "OK",
+  "error": "Error",
+  "success": "Success",
+  "loading": "Loading..."
+}

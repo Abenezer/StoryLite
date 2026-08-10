@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'app_scaffold.dart';
 import 'route_observer.dart';
 import '../core/services/session_provider.dart';
+import '../l10n/app_localizations.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/dashboard/presentation/dashboard.dart';
@@ -43,9 +44,10 @@ GoRouter createRouter() {
         pageBuilder: (context, state) {
           final session = Provider.of<SessionProvider>(context, listen: false);
           final isOwner = session.userRole == 'owner';
+          final l10n = AppLocalizations.of(context);
           return MaterialPage(
             child: ScaffoldWithSidebar(
-              title: 'StoryLite',
+              title: l10n.appName,
               actions: isOwner
                   ? [
                       IconButton(
@@ -61,43 +63,50 @@ GoRouter createRouter() {
       ),
       GoRoute(
         path: '/products',
-        pageBuilder: (context, state) => MaterialPage(
-          child: ScaffoldWithSidebar(
-            title: 'Products',
-            actions: [
-              IconButton(
-                icon: const Icon(Icons.add),
-                onPressed: () => context.push('/products/new'),
-              ),
-              IconButton(
-                icon: const Icon(Icons.category),
-                onPressed: () => context.push('/categories'),
-              ),
-              IconButton(
-                icon: const Icon(Icons.straighten),
-                onPressed: () => context.push('/units'),
-              ),
-            ],
-            body: const ProductListScreen(),
-          ),
-        ),
+        pageBuilder: (context, state) {
+          final l10n = AppLocalizations.of(context);
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: l10n.products,
+              actions: [
+                IconButton(
+                  icon: const Icon(Icons.add),
+                  onPressed: () => context.push('/products/new'),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.category),
+                  onPressed: () => context.push('/categories'),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.straighten),
+                  onPressed: () => context.push('/units'),
+                ),
+              ],
+              body: const ProductListScreen(),
+            ),
+          );
+        },
       ),
       GoRoute(
         path: '/products/new',
-        pageBuilder: (context, state) => MaterialPage(
-          child: ScaffoldWithSidebar(
-            title: 'New Product',
-            body: const ProductFormScreen(),
-          ),
-        ),
+        pageBuilder: (context, state) {
+          final l10n = AppLocalizations.of(context);
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: l10n.newProduct,
+              body: const ProductFormScreen(),
+            ),
+          );
+        },
       ),
       GoRoute(
         path: '/products/:id',
         pageBuilder: (context, state) {
           final id = state.pathParameters['id']!;
+          final l10n = AppLocalizations.of(context);
           return MaterialPage(
             child: ScaffoldWithSidebar(
-              title: 'Product',
+              title: l10n.product,
               body: ProductFormScreen(productId: id),
             ),
           );
@@ -105,47 +114,60 @@ GoRouter createRouter() {
       ),
       GoRoute(
         path: '/categories',
-        pageBuilder: (context, state) => MaterialPage(
-          child: ScaffoldWithSidebar(
-            title: 'Categories',
-            body: const CategoryListScreen(),
-          ),
-        ),
+        pageBuilder: (context, state) {
+          final l10n = AppLocalizations.of(context);
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: l10n.categories,
+              body: const CategoryListScreen(),
+            ),
+          );
+        },
       ),
       GoRoute(
         path: '/units',
-        pageBuilder: (context, state) => MaterialPage(
-          child: ScaffoldWithSidebar(
-            title: 'Units',
-            body: const UnitListScreen(),
-          ),
-        ),
+        pageBuilder: (context, state) {
+          final l10n = AppLocalizations.of(context);
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: l10n.units,
+              body: const UnitListScreen(),
+            ),
+          );
+        },
       ),
       GoRoute(
         path: '/sales/new',
-        pageBuilder: (context, state) => MaterialPage(
-          child: ScaffoldWithSidebar(
-            title: 'New Sale',
-            body: const CreateSaleScreen(),
-          ),
-        ),
+        pageBuilder: (context, state) {
+          final l10n = AppLocalizations.of(context);
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: l10n.newSale,
+              body: const CreateSaleScreen(),
+            ),
+          );
+        },
       ),
       GoRoute(
         path: '/sales',
-        pageBuilder: (context, state) => MaterialPage(
-          child: ScaffoldWithSidebar(
-            title: 'Sales',
-            body: const SaleListScreen(),
-          ),
-        ),
+        pageBuilder: (context, state) {
+          final l10n = AppLocalizations.of(context);
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: l10n.sales,
+              body: const SaleListScreen(),
+            ),
+          );
+        },
       ),
       GoRoute(
         path: '/sales/:id',
         pageBuilder: (context, state) {
           final id = state.pathParameters['id']!;
+          final l10n = AppLocalizations.of(context);
           return MaterialPage(
             child: ScaffoldWithSidebar(
-              title: 'Sale Details',
+              title: l10n.saleDetails,
               body: SaleDetailScreen(saleId: id),
             ),
           );
@@ -153,38 +175,48 @@ GoRouter createRouter() {
       ),
       GoRoute(
         path: '/receiving/new',
-        pageBuilder: (context, state) => MaterialPage(
-          child: ScaffoldWithSidebar(
-            title: 'Receive Items',
-            body: const ReceiveItemsScreen(),
-          ),
-        ),
+        pageBuilder: (context, state) {
+          final l10n = AppLocalizations.of(context);
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: l10n.receiveItems,
+              body: const ReceiveItemsScreen(),
+            ),
+          );
+        },
       ),
       GoRoute(
         path: '/receiving',
-        pageBuilder: (context, state) => MaterialPage(
-          child: ScaffoldWithSidebar(
-            title: 'Receiving History',
-            body: const Center(child: Text('Receiving History')),
-          ),
-        ),
+        pageBuilder: (context, state) {
+          final l10n = AppLocalizations.of(context);
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: l10n.receivingHistory,
+              body: Center(child: Text(l10n.receivingHistory)),
+            ),
+          );
+        },
       ),
       GoRoute(
         path: '/receipts',
-        pageBuilder: (context, state) => MaterialPage(
-          child: ScaffoldWithSidebar(
-            title: 'Receipts',
-            body: const ReceiptListScreen(),
-          ),
-        ),
+        pageBuilder: (context, state) {
+          final l10n = AppLocalizations.of(context);
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: l10n.receipts,
+              body: const ReceiptListScreen(),
+            ),
+          );
+        },
       ),
       GoRoute(
         path: '/receipts/:id',
         pageBuilder: (context, state) {
           final id = state.pathParameters['id']!;
+          final l10n = AppLocalizations.of(context);
           return MaterialPage(
             child: ScaffoldWithSidebar(
-              title: 'Receipt Details',
+              title: l10n.receiptDetails,
               body: ReceiptDetailScreen(receiptId: id),
             ),
           );
@@ -192,20 +224,24 @@ GoRouter createRouter() {
       ),
       GoRoute(
         path: '/stock',
-        pageBuilder: (context, state) => MaterialPage(
-          child: ScaffoldWithSidebar(
-            title: 'Stock',
-            body: const StockListScreen(),
-          ),
-        ),
+        pageBuilder: (context, state) {
+          final l10n = AppLocalizations.of(context);
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: l10n.stock,
+              body: const StockListScreen(),
+            ),
+          );
+        },
       ),
       GoRoute(
         path: '/stock/adjust/:productId',
         pageBuilder: (context, state) {
           final productId = state.pathParameters['productId']!;
+          final l10n = AppLocalizations.of(context);
           return MaterialPage(
             child: ScaffoldWithSidebar(
-              title: 'Adjust Stock',
+              title: l10n.adjustStock,
               body: StockAdjustmentScreen(productId: productId),
             ),
           );
@@ -215,12 +251,13 @@ GoRouter createRouter() {
         path: '/settings',
         pageBuilder: (context, state) {
           final session = Provider.of<SessionProvider>(context, listen: false);
+          final l10n = AppLocalizations.of(context);
           if (session.userRole != 'owner') {
             return MaterialPage(child: const Dashboard());
           }
           return MaterialPage(
             child: ScaffoldWithSidebar(
-              title: 'Settings',
+              title: l10n.settings,
               body: const SettingsScreen(),
             ),
           );
@@ -230,12 +267,13 @@ GoRouter createRouter() {
         path: '/settings/users',
         pageBuilder: (context, state) {
           final session = Provider.of<SessionProvider>(context, listen: false);
+          final l10n = AppLocalizations.of(context);
           if (session.userRole != 'owner') {
             return MaterialPage(child: const Dashboard());
           }
           return MaterialPage(
             child: ScaffoldWithSidebar(
-              title: 'Manage Users',
+              title: l10n.manageUsers,
               body: const UserManagementScreen(),
             ),
           );

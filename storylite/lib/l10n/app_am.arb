@@ -1,0 +1,297 @@
+{
+  "@@locale": "am",
+  "appName": "ስቶሪላይት",
+  "home": "መነሻ",
+  "sales": "ሽያጮች",
+  "receipts": "ደረሰኞች",
+  "stock": "ክምችት",
+  "products": "ምርቶች",
+  "settings": "ቅንብሮች",
+  "logout": "ውጣ",
+  "newProduct": "አዲስ ምርት",
+  "product": "ምርት",
+  "categories": "ምድቦች",
+  "units": "መለኪያዎች",
+  "newSale": "አዲስ ሽያጭ",
+  "saleDetails": "የሽያጭ ዝርዝር",
+  "receiveItems": "ዕቃ ተቀበል",
+  "receivingHistory": "የመቀበያ ታሪክ",
+  "receiptDetails": "የደረሰኝ ዝርዝር",
+  "adjustStock": "ክምችት አስተካክል",
+  "manageUsers": "ተጠቃሚዎችን ያስተዳድሩ",
+  "currency": "ምንዛሬ",
+  "currencyValue": "ETB (የኢትዮጵያ ብር)",
+  "deviceId": "የመሳሪያ መለያ",
+  "store": "ሱቅ",
+  "unknown": "ያልታወቀ",
+  "welcomeToStoryLite": "እንኳን ወደ ስቶሪላይት በደህና መጡ",
+  "setupYourStore": "ሱቅዎን ያዘጋጁ",
+  "storeName": "የሱቅ ስም",
+  "storeNameHint": "ለምሳሌ፦ የኔ ሱቅ",
+  "yourName": "ስምዎ",
+  "ownerNameHint": "የባለቤቱ ስም",
+  "pin": "ፒን",
+  "pinHint": "ቢያንስ 4 አሃዝ ፒን ይምረጡ",
+  "deviceIdHint": "የመጀመሪያ መሳሪያ = 1",
+  "deviceIdDescription": "ይህ የመጀመሪያ መሳሪያ ከሆነ 1 ሆኖ ይቀጥል።",
+  "start": "ጀምር",
+  "required": "ያስፈልጋል",
+  "pinMinLength": "ፒን ቢያንስ 4 አሃዝ መሆን አለበት",
+  "mustBePositiveNumber": "አዎንታዊ ቁጥር መሆን አለበት",
+  "setupFailed": "ማዋቀር አልተሳካም",
+  "user": "ተጠቃሚ",
+  "unlock": "ክፈት",
+  "enterPin": "ፒን ያስገቡ",
+  "incorrectPin": "የተሳሳተ ፒን",
+  "attention": "ትኩረት",
+  "lowStock": "ዝቅተኛ ክምችት",
+  "expiring": "ጊዜው የሚያበቃ",
+  "expired": "ጊዜው ያለፈ",
+  "expiredPrefix": "ጊዜው ያለፈ",
+  "productsWithoutSellingPrice": "{count, plural, =1{{count} ምርት ያለ መሸጫ ዋጋ} other{{count} ምርቶች ያለ መሸጫ ዋጋ}}",
+  "@productsWithoutSellingPrice": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "productsNeedAttention": "{count, plural, =1{{count} ምርት ትኩረት ያስፈልገዋል} other{{count} ምርቶች ትኩረት ያስፈልጋቸዋል}}",
+  "@productsNeedAttention": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "overview": "አጠቃላይ እይታ",
+  "todaysActivity": "የዛሬ እንቅስቃሴ",
+  "recentActivity": "የቅርብ ጊዜ እንቅስቃሴ",
+  "revenue": "ገቢ",
+  "cogs": "COGS",
+  "profit": "ትርፍ",
+  "transactions": "{count, plural, =1{{count} እንቅስቃሴ} other{{count} እንቅስቃሴዎች}}",
+  "@transactions": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "received": "የተቀበለ",
+  "receiptsCount": "{count, plural, =1{{count} ደረሰኝ} other{{count} ደረሰኞች}}",
+  "@receiptsCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "adjustments": "ማስተካከያዎች",
+  "viewStock": "ክምችት ይመልከቱ",
+  "today": "ዛሬ",
+  "yesterday": "ትናንት",
+  "thisWeek": "በዚህ ሳምንት",
+  "thisMonth": "በዚህ ወር",
+  "custom": "ብጁ",
+  "searchProductHint": "የምርት ስም ወይም ኮድ ይፈልጉ",
+  "frequentlySold": "በተደጋጋሚ የሚሸጡ",
+  "allProducts": "ሁሉም ምርቶች",
+  "searchResults": "የፍለጋ ውጤቶች ({count})",
+  "@searchResults": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "noProductsFound": "ምንም ምርት አልተገኘም",
+  "stockCount": "ክምችት፦ {count} {unit}",
+  "@stockCount": {
+    "placeholders": {
+      "count": {"type": "num"},
+      "unit": {"type": "String"}
+    }
+  },
+  "itemCount": "{count, plural, =1{{count} ዕቃ} other{{count} ዕቃዎች}}",
+  "@itemCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "completeSale": "ሽያጩን ያጠናቅቁ",
+  "reviewSale": "ሽያጭ ይገምግሙ",
+  "cartEmpty": "ቅርጫቱ ባዶ ነው",
+  "total": "ድምር",
+  "additionalOptions": "ተጨማሪ አማራጮች",
+  "additionalOptionsDesc": "ደንበኛ፣ የክፍያ ዘዴ፣ ቅናሽ እና ማስታወሻዎች በቅርቡ ይመጣሉ።",
+  "completing": "በማጠናቀቅ ላይ...",
+  "enterValidQuantity": "ትክክለኛ ብዛት ያስገቡ",
+  "enterValidPrice": "ትክክለኛ ዋጋ ያስገቡ",
+  "quantityWithUnit": "ብዛት ({unit})",
+  "@quantityWithUnit": {
+    "placeholders": {
+      "unit": {"type": "String"}
+    }
+  },
+  "unitPriceEtb": "የአንዱ ዋጋ (ETB)",
+  "set": "አስቀምጥ",
+  "setPrice": "ዋጋ አስቀምጥ",
+  "listPrice": "የዝርዝር ዋጋ፦ {price}",
+  "@listPrice": {
+    "placeholders": {
+      "price": {"type": "String"}
+    }
+  },
+  "each": "እያንዳንዱ",
+  "priceOverride": "(ተሻር)",
+  "saleCompleted": "ሽያጭ ተጠናቋል",
+  "noSalesYet": "እስካሁን ምንም ሽያጭ የለም",
+  "createFirstSale": "ለመጀመር የመጀመሪያ ሽያጭዎን ይፍጠሩ",
+  "saleCount": "{count, plural, =1{{count} ሽያጭ} other{{count} ሽያጮች}}",
+  "@saleCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "voided": "ተሰርዟል",
+  "voidSale": "ሽያጭ ሰርዝ",
+  "voidSaleConfirm": "ሽያጭ {refNo} ይሰረዝ? ክምችቱ ይመለሳል።",
+  "@voidSaleConfirm": {
+    "placeholders": {
+      "refNo": {"type": "String"}
+    }
+  },
+  "cancel": "ይቅር",
+  "voidButton": "ሰርዝ",
+  "saleVoidedStockRestored": "ሽያጭ ተሰርዟል፣ ክምችት ተመልሷል",
+  "saleNotFound": "ሽያጩ አልተገኘም",
+  "items": "ዕቃዎች",
+  "frequentlyReceived": "በተደጋጋሚ የሚቀርቡ",
+  "addedStock": "ተጨምሯል፦ +{qty} @ {price}",
+  "@addedStock": {
+    "placeholders": {
+      "qty": {"type": "String"},
+      "price": {"type": "String"}
+    }
+  },
+  "edit": "አርትዕ",
+  "receive": "ተቀበል",
+  "productAndUnitCount": "{productCount, plural, =1{{productCount} ምርት} other{{productCount} ምርቶች}} | {unitCount} ክፍሎች",
+  "@productAndUnitCount": {
+    "placeholders": {
+      "productCount": {"type": "int"},
+      "unitCount": {"type": "String"}
+    }
+  },
+  "postReceipt": "ደረሰኝ አስገባ",
+  "receivingSummary": "የመቀበያ ማጠቃለያ",
+  "noItemsReceived": "እስካሁን ምንም ዕቃ አልተቀበለም",
+  "posting": "በማስገባት ላይ...",
+  "additionalDetails": "ተጨማሪ ዝርዝሮች",
+  "supplierOptional": "አቅራቢ (አማራጭ)",
+  "receiptDate": "የደረሰኝ ቀን",
+  "referenceFieldNote": "የማጣቀሻ ቁጥር እና ሌሎች የደረሰኝ መስኮች በዚህ ስሪት አያስፈልጉም።",
+  "unitsLabel": "ክፍሎች",
+  "enterValidCostPrice": "ትክክለኛ የዋጋ ዋጋ ያስገቡ",
+  "receivedQuantity": "የተቀበለው ብዛት ({unit})",
+  "@receivedQuantity": {
+    "placeholders": {
+      "unit": {"type": "String"}
+    }
+  },
+  "unitCostEtb": "የአንዱ ዋጋ (ETB)",
+  "add": "ጨምር",
+  "currentStock": "አሁን ያለ ክምችት፦ {qty} {unit}",
+  "@currentStock": {
+    "placeholders": {
+      "qty": {"type": "String"},
+      "unit": {"type": "String"}
+    }
+  },
+  "itemsReceivedSuccessfully": "ዕቃዎች በተሳካ ሁኔታ ተቀብለዋል",
+  "noReceiptsYet": "እስካሁን ምንም ደረሰኝ የለም",
+  "receivedItemsWillAppear": "የተቀበሉት ዕቃዎች እዚህ ይታያሉ",
+  "newReceipt": "አዲስ ደረሰኝ",
+  "searchProducts": "ምርቶችን ይፈልጉ...",
+  "inactive": "ያልነቃ",
+  "noProductsYet": "እስካሁን ምንም ምርት የለም",
+  "productsAfterReceiving": "ዕቃ ከተቀበሉ በኋላ ምርቶች ይታያሉ",
+  "noPrice": "ዋጋ የለም",
+  "expiredProduct": "ጊዜው ያለፈ",
+  "expiresDate": "የሚያበቃው {date}",
+  "@expiresDate": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "expPrefix": "የሚያበቃ፦ {date}",
+  "@expPrefix": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "productName": "የምርት ስም",
+  "category": "ምድብ",
+  "unit": "መለኪያ",
+  "costPrice": "የመግዣ ዋጋ (ETB)",
+  "sellingPrice": "የመሸጫ ዋጋ (ETB)",
+  "lowStockThreshold": "ዝቅተኛ ክምችት ደረጃ",
+  "optional": "አማራጭ",
+  "allowPriceOverride": "ዋጋ መሻር ፍቀድ",
+  "allowPriceOverrideDesc": "ኦፕሬተር በሽያጭ ጊዜ ዋጋ መቀየር ይችላል",
+  "expiryDate": "የሚያበቃበት ቀን",
+  "notSet": "አልተቀመጠም",
+  "none": "ምንም",
+  "createProduct": "ምርት ይፍጠሩ",
+  "updateProduct": "ምርት ያዘምኑ",
+  "activateProduct": "ምርት ያንቁ",
+  "deactivateProduct": "ምርት ያቦዝኑ",
+  "productActivated": "ምርት ነቅቷል",
+  "productDeactivated": "ምርት ቦዝኗል",
+  "newCategory": "አዲስ ምድብ",
+  "categoryName": "የምድብ ስም",
+  "addCategory": "ምድብ ጨምር",
+  "noCategoriesYet": "እስካሁን ምንም ምድብ የለም",
+  "newUnit": "አዲስ መለኪያ",
+  "unitNameHint": "የመለኪያ ስም (ለምሳሌ፦ ቦክስ)",
+  "symbolHint": "ምልክት (ለምሳሌ፦ ቦ)",
+  "allowsDecimals": "አስርዮሽ ይፈቀዳል",
+  "builtIn": "አብሮ የተሰራ",
+  "customUnit": "ብጁ",
+  "addCustomUnit": "ብጁ መለኪያ ጨምር",
+  "search": "ፈልግ...",
+  "noProductsInStock": "በክምችት ውስጥ ምንም ምርት የለም",
+  "currentStockCount": "አሁን ያለ ክምችት፦ {count}",
+  "@currentStockCount": {
+    "placeholders": {
+      "count": {"type": "String"}
+    }
+  },
+  "quantityChange": "የብዛት ለውጥ",
+  "quantityChangeHint": "ለምሳሌ +5 ወይም -3",
+  "reason": "ምክንያት",
+  "reasonHint": "ለምሳሌ፦ ተበላሽቷል፣ እንደገና መቁጠር፣ ጊዜው አልፏል",
+  "movementHistory": "የእንቅስቃሴ ታሪክ",
+  "noMovementsYet": "እስካሁን ምንም እንቅስቃሴ የለም",
+  "enterQuantityChange": "የብዛት ለውጥ ያስገቡ",
+  "enterValidNumber": "ትክክለኛ ቁጥር ያስገቡ",
+  "enterReason": "ምክንያት ያስገቡ",
+  "stockAdjusted": "ክምችት ተስተካክሏል",
+  "owner": "ባለቤት",
+  "operators": "ኦፕሬተሮች",
+  "noOperatorsYet": "እስካሁን ምንም ኦፕሬተር የለም",
+  "operator": "ኦፕሬተር",
+  "addOperator": "ኦፕሬተር ጨምር",
+  "name": "ስም",
+  "pinWithDigits": "ፒን (4+ አሃዞች)",
+  "confirmPin": "ፒን ያረጋግጡ",
+  "pinsDoNotMatch": "ፒኖቹ አይዛመዱም",
+  "deleteOperator": "ኦፕሬተር ሰርዝ",
+  "areYouSure": "እርግጠኛ ነዎት?",
+  "delete": "ሰርዝ",
+  "language": "ቋንቋ",
+  "theme": "ገጽታ",
+  "themeSystem": "ስርዓት",
+  "themeLight": "ብርሃን",
+  "themeDark": "ጨለማ",
+  "amharic": "አማርኛ",
+  "english": "English",
+  "saving": "በማስቀመጥ ላይ...",
+  "save": "አስቀምጥ",
+  "close": "ዝጋ",
+  "ok": "እሺ",
+  "error": "ስህተት",
+  "success": "ተሳክቷል",
+  "loading": "በመጫን ላይ..."
+}

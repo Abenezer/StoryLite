@@ -1,14 +1,26 @@
 import 'package:flutter/material.dart';
 
 class StoryLiteTheme {
-  static ThemeData get light {
+  static ThemeData get light => _base(Brightness.light);
+
+  static ThemeData get dark => _base(Brightness.dark);
+
+  static ThemeData _base(Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    final scheme = ColorScheme.fromSeed(
+      seedColor: const Color(0xFF1565C0),
+      brightness: brightness,
+    );
     return ThemeData(
       useMaterial3: true,
-      colorSchemeSeed: const Color(0xFF1565C0),
-      brightness: Brightness.light,
+      colorScheme: scheme,
+      brightness: brightness,
       appBarTheme: const AppBarTheme(
         centerTitle: false,
         elevation: 0,
+      ).copyWith(
+        backgroundColor: isDark ? scheme.surface : null,
+        surfaceTintColor: Colors.transparent,
       ),
       cardTheme: CardThemeData(
         elevation: 1,
