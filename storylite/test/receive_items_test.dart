@@ -62,7 +62,7 @@ void main() {
     await _receive(tester, qty: '20');
 
     // Sticky bar
-    expect(find.textContaining('1 Product | 20 Units'), findsOneWidget);
+    expect(find.textContaining('1 Product · 20 kg'), findsOneWidget);
     // Item list reflects what was just added.
     expect(find.textContaining('Added: +20'), findsWidgets);
   });
@@ -76,7 +76,7 @@ void main() {
     await _receive(tester, qty: '20');
     await _receive(tester, qty: '30');
 
-    expect(find.textContaining('1 Product | 30 Units'), findsOneWidget);
+    expect(find.textContaining('1 Product · 30 kg'), findsOneWidget);
   });
 
   testWidgets('review sheet shows items, unit cost and summary',
@@ -86,7 +86,7 @@ void main() {
 
     await _receive(tester, qty: '50', cost: '12');
 
-    await tester.tap(find.textContaining('1 Product | 50 Units'));
+    await tester.tap(find.textContaining('1 Product · 50 kg'));
     await tester.pumpAndSettle();
 
     expect(find.text('Receiving Summary'), findsOneWidget);
@@ -104,13 +104,14 @@ void main() {
 
     await _receive(tester, qty: '20', cost: '10');
 
-    await tester.tap(find.textContaining('1 Product | 20 Units'));
+    await tester.tap(find.textContaining('1 Product · 20 kg'));
     await tester.pumpAndSettle();
 
     // Post button shows the grand total (20 x ETB 10 = ETB 200.00).
     expect(find.textContaining('Post Receipt (ETB 200.00)'), findsOneWidget);
 
-    await tester.tap(find.textContaining('Post Receipt'));
+    await tester.tap(
+        find.widgetWithText(ElevatedButton, 'Post Receipt (ETB 200.00)'));
     await tester.pumpAndSettle();
 
     expect(find.text('Items received successfully'), findsOneWidget);
@@ -132,7 +133,7 @@ void main() {
 
     await _receive(tester, qty: '10', cost: '8');
 
-    await tester.tap(find.textContaining('1 Product | 10 Units'));
+    await tester.tap(find.textContaining('1 Product · 10 kg'));
     await tester.pumpAndSettle();
 
     // Expand Additional Details and change the receipt date.
@@ -146,7 +147,8 @@ void main() {
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.textContaining('Post Receipt'));
+    await tester.tap(
+        find.widgetWithText(ElevatedButton, 'Post Receipt (ETB 80.00)'));
     await tester.pumpAndSettle();
 
     final receipts = await (db.select(db.receiving)).get();
@@ -161,9 +163,10 @@ void main() {
 
     await _receive(tester, qty: '20', cost: '35');
 
-    await tester.tap(find.textContaining('1 Product | 20 Units'));
+    await tester.tap(find.textContaining('1 Product · 20 kg'));
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('Post Receipt'));
+    await tester.tap(
+        find.widgetWithText(ElevatedButton, 'Post Receipt (ETB 700.00)'));
     await tester.pumpAndSettle();
 
     final itemsReceived = await (db.select(db.receivingItem)).get();
@@ -179,14 +182,14 @@ void main() {
     expect(product.costPrice, 3500);
   });
 
-  testWidgets('supplier captured in additional details is persisted',
+  testWidgets('supplier captured in additional details is persisted as supplierId',
       (tester) async {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
     await _receive(tester, qty: '10', cost: '8');
 
-    await tester.tap(find.textContaining('1 Product | 10 Units'));
+    await tester.tap(find.textContaining('1 Product · 10 kg'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Additional Details'));
@@ -194,12 +197,88 @@ void main() {
 
     await tester.enterText(
         find.widgetWithText(TextField, 'Supplier (optional)'), 'Acme');
-    await tester.tap(find.textContaining('Post Receipt'));
+    await tester.tap(
+        find.widgetWithText(ElevatedButton, 'Post Receipt (ETB 80.00)'));
     await tester.pumpAndSettle();
 
     final receipts = await (db.select(db.receiving)).get();
     expect(receipts, hasLength(1));
-    expect(receipts.first.notes, contains('Acme'));
+    expect(receipts.first.supplierId, isNot(null));
+    // The supplier no longer lives inside the notes text.
+    expect(receipts.first.notes, isNot(contains('Acme')));
+
+    final suppliers = await (db.select(db.supplier)).get();
+    expect(suppliers, hasLength(1));
+    expect(suppliers.single.name, 'Acme');
+  });
+
+  testWidgets('typing an existing supplier name reuses the supplier row',
+      (tester) async {
+    await db.into(db.supplier).insert(SupplierCompanion.insert(
+          id: 'sup1',
+          name: 'Acme Traders',
+        ));
+
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    await _receive(tester, qty: '10', cost: '8');
+
+    await tester.tap(find.textContaining('1 Product · 10 kg'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Additional Details'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+        find.widgetWithText(TextField, 'Supplier (optional)'), 'acme traders');
+    await tester.tap(
+        find.widgetWithText(ElevatedButton, 'Post Receipt (ETB 80.00)'));
+    await tester.pumpAndSettle();
+
+    final suppliers = await (db.select(db.supplier)).get();
+    expect(suppliers, hasLength(1));
+
+    final receipts = await (db.select(db.receiving)).get();
+    expect(receipts.first.supplierId, 'sup1');
+  });
+
+  testWidgets('supplier suggestions appear while typing and can be picked',
+      (tester) async {
+    await db.into(db.supplier).insert(SupplierCompanion.insert(
+          id: 'sup1',
+          name: 'Acme Traders',
+        ));
+    await db.into(db.supplier).insert(SupplierCompanion.insert(
+          id: 'sup2',
+          name: 'Tulu Farms',
+        ));
+
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    await _receive(tester, qty: '10', cost: '8');
+
+    await tester.tap(find.textContaining('1 Product · 10 kg'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Additional Details'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+        find.widgetWithText(TextField, 'Supplier (optional)'), 'acm');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Acme Traders'), findsOneWidget);
+    await tester.tap(find.text('Acme Traders'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+        find.widgetWithText(ElevatedButton, 'Post Receipt (ETB 80.00)'));
+    await tester.pumpAndSettle();
+
+    final receipts = await (db.select(db.receiving)).get();
+    expect(receipts.first.supplierId, 'sup1');
   });
 }
 

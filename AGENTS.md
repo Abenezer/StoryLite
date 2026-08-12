@@ -38,39 +38,21 @@ lib/
     └── settings/       — Store info, user management (owner-only)
 ```
 
-## Domain Rules
+## Domain model
 
-- All monetary values are `int` (ETB × 100 santim). Display via `formatEtb()`.
-- All PKs are UUIDv7 (text). Human display IDs use refNo: `SALE-{deviceId}-{sequence}`.
-- Stock quantity changes ONLY through transactional business operations (receiving, sales,
-  voids, adjustments). UI code must never mutate Stock directly.
-- SaleItem snapshots historical price/unit data at sale time. Never re-read Product for pricing.
-- Receiving creates products on-the-fly: `sellingPrice` defaults to 0, owner sets later.
-- Negative stock is prevented before transaction commit.
-- Sale void: marks original sale as voided, creates compensating StockMovement rows with
-  type=sale_void, restores stock. No new refNo consumed.
-- Outbox events are created inside the same transaction as the operation.
+The domain vocabulary lives in `CONTEXT.md` — the single source of truth for terms. The
+architectural decisions behind them live in `docs/adr/`:
 
-## Inventory Cost Layers (FIFO)
+- `0001` — offline-first, no cloud in V1
+- `0002` — money as integer minor units (Birr × 100), quantities as doubles
+- `0003` — UUIDv7 ids + per-device refNos (`SALE-{deviceId}-{sequence}`)
+- `0004` — FIFO cost layers are the cost authority for COGS and inventory value
+- `0005` — sale void is compensation, not deletion
+- `0006` — outbox written in-transaction, write-only in V1
+- `0007` — receiving is the on-the-fly product creation path
+- `0008` — suppliers and customers are name-only parties with nullable document links
 
-`CostLayerService` (`lib/core/services/cost_layer_service.dart`) tracks inventory cost per
-batch so COGS and profit are computed from actual historical unit costs, never from Product.
-
-- `createLayer(productId, quantity, unitCost, sourceTransactionId)`: a new receive or upward
-  stock adjustment opens a cost layer. `originalQuantity` and `unitCost` are immutable.
-- `consumeLayers(productId, quantity)`: consumes oldest-to-newest layers by `receivedAt`
-  (FIFO). Returns a `List<LayerConsumption>` (per-layer `unitCost`, `consumedQuantity`,
-  `consumedCost`) which `SaleService` uses for COGS. Throws if quantity exceeds available
-  layers (guards negative stock at the cost layer level).
-- `restoreLayers(productId, quantity)`: on sale void, restores consumed quantity into layers
-  (newest-first) without exceeding `originalQuantity`. Compensates the sale's COGS.
-- `getInventoryValue({productId})` / `getInventoryValueByProduct()`: sum of
-  `remainingQuantity × unitCost` across layers with `remainingQuantity > 0`.
-- `getProductLayers(productId)`: layers for a product, oldest-first.
-
-Layers are created inside the same transaction as the receiving/adjustment operation. Never
-mutate `InventoryCostLayer.remainingQuantity` (or read historical Product prices) outside this
-service.
+The operational rules these decisions imply are in the Boundaries section below.
 
 ## Testing
 
@@ -83,6 +65,9 @@ Run the whole suite with `flutter test`. Tests use an in-memory SQLite DB via
 - `test/receive_items_test.dart` — receiving widget flow, including on-the-fly product creation.
 - `test/create_sale_test.dart` — create-sale widget flow with a `GoRouter` + provider test harness.
 - `test/receiving_overflow_test.dart` — receiving quantity overflow guard.
+- `test/counterparty_service_test.dart` — supplier/customer look-up-or-create, autocomplete
+  search, and capture on receiving and sale documents.
+- `test/migration_test.dart` — schema migrations: v3→v4 supplier/customer backfill from notes.
 
 Add a test file (or extend an existing one) whenever you change a business service or the
 inventory cost layer. For manual app checks, build + serve as above and open `http://localhost:8080`.
@@ -93,10 +78,15 @@ inventory cost layer. For manual app checks, build + serve as above and open `ht
 - Use `dart analyze lib/` before committing — must have zero errors (warnings OK).
 - Regenerate drift code (`dart run build_runner build`) after changing tables.dart.
 - Use `await context.push()` and reload data on return for list screens.
+- Create outbox events inside the same transaction as the business operation (ADR-0006).
+- Guard against negative stock before a transaction commits (sale, adjustment, cost layers).
+- Open cost layers inside the same transaction as the receiving/adjustment operation.
 
 **Never do:**
-- Re-read Product prices when computing SaleItem values — use historical snapshots.
+- Re-read Product prices when computing SaleItem values — use historical snapshots (ADR-0004).
 - Mutate Stock.quantityOnHand outside a business service transaction.
+- Mutate `InventoryCostLayer.remainingQuantity` (or read historical Product prices) outside
+  `CostLayerService` — FIFO layers are the cost authority (ADR-0004).
 - Use npm, yarn, or pip — this is a pure Flutter/Dart project managed by `flutter pub`.
 - Introduce cloud sync, backend, or network calls in V1.
 

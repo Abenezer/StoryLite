@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/auth_service.dart';
+import '../../../core/services/counterparty_service.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
@@ -21,6 +22,7 @@ class SaleDetailScreen extends StatefulWidget {
 class _SaleDetailScreenState extends State<SaleDetailScreen> {
   SaleData? _sale;
   List<SaleItemData> _items = [];
+  String? _customerName;
   bool _loading = true;
   bool _isVoiding = false;
 
@@ -38,8 +40,17 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
 
     final sale = await saleService.getSale(widget.saleId);
     final items = await saleService.getSaleItems(widget.saleId);
+    final customerId = sale?.customerId;
+    final customerName = customerId == null
+        ? null
+        : await CounterpartyService(db).getCustomer(customerId);
 
-    if (mounted) setState(() { _sale = sale; _items = items; _loading = false; });
+    if (mounted) setState(() {
+      _sale = sale;
+      _items = items;
+      _customerName = customerName?.name;
+      _loading = false;
+    });
   }
 
   Future<void> _voidSale() async {
@@ -127,6 +138,25 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
               ),
+              if (_customerName != null) ...[
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.person_outline,
+                      size: 16,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      _customerName!,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
               const SizedBox(height: 8),
               Text(
                 formatEtb(_sale!.totalAmount),

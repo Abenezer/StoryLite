@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../../core/services/cost_layer_service.dart';
+import '../../../core/services/counterparty_service.dart';
 import '../../../core/utils/ref_no.dart';
 import '../../products/application/product_service.dart';
 import '../../../core/services/auth_service.dart';
@@ -51,21 +52,19 @@ class ReceivingService {
       final deviceId = await onboardingService.getDeviceId();
       final refNo = await generateRefNo(_db, deviceId, 'receiving');
 
-      String? storedNotes = notes;
+      String? supplierId;
       if (supplier != null && supplier.trim().isNotEmpty) {
-        storedNotes = [
-          if (notes != null && notes.isNotEmpty) notes,
-          'Supplier: ${supplier.trim()}',
-        ].join('\n');
+        supplierId = (await CounterpartyService(_db).resolveOrCreateSupplier(supplier)).id;
       }
 
       await _db.into(_db.receiving).insert(ReceivingCompanion.insert(
         id: receivingId,
         refNo: refNo,
         operatorId: operatorId,
+        supplierId: Value(supplierId),
         receiptDate: receiptDate != null ? Value(receiptDate) : const Value.absent(),
-        notes: storedNotes != null && storedNotes.isNotEmpty
-            ? Value(storedNotes)
+        notes: notes != null && notes.isNotEmpty
+            ? Value(notes)
             : const Value.absent(),
       ));
 

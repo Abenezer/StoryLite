@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/auth_service.dart';
+import '../../../core/services/counterparty_service.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
@@ -21,6 +22,7 @@ class ReceiptDetailScreen extends StatefulWidget {
 class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
   ReceivingData? _receipt;
   List<ReceivingItemData> _items = [];
+  String? _supplierName;
   bool _loading = true;
 
   @override
@@ -38,11 +40,16 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
 
     final items = await receivingService.getReceivingItems(widget.receiptId);
     final header = await receivingService.getReceiving(widget.receiptId);
+    final supplierId = header?.supplierId;
+    final supplierName = supplierId == null
+        ? null
+        : await CounterpartyService(db).getSupplier(supplierId);
 
     if (mounted) {
       setState(() {
         _receipt = header;
         _items = items;
+        _supplierName = supplierName?.name;
         _loading = false;
       });
     }
@@ -85,6 +92,26 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
               ),
+              if (_supplierName != null) ...[
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.local_shipping_outlined,
+                      size: 16,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      _supplierName!,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                    ),
+                  ],
+                ),
+              ],
               const SizedBox(height: 12),
               Row(
                 children: [

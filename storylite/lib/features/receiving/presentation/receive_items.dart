@@ -4,10 +4,12 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/auth_service.dart';
+import '../../../core/services/counterparty_service.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../../core/services/session_provider.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
+import '../../../core/widgets/counterparty_field.dart';
 import '../../products/application/product_service.dart';
 import '../application/receiving_service.dart';
 
@@ -44,7 +46,14 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
   void dispose() {
     _receiving.dispose();
     _submitting.dispose();
+    _supplierController.dispose();
     super.dispose();
+  }
+
+  Future<List<String>> _searchSuppliers(String query) async {
+    final db = context.read<AppDatabase>();
+    final results = await CounterpartyService(db).searchSuppliers(query);
+    return results.map((s) => s.name).toList();
   }
 
   Future<void> _load() async {
@@ -203,6 +212,7 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
           },
           onPost: _postReceipt,
           supplierController: _supplierController,
+          searchSuppliers: _searchSuppliers,
           receiptDate: _receiptDate,
           onReceiptDateChanged: (date) {
             setState(() => _receiptDate = date);
@@ -773,6 +783,7 @@ class _ReviewSheet extends StatefulWidget {
   final ValueChanged<ProductWithStock> onRemove;
   final VoidCallback onPost;
   final TextEditingController supplierController;
+  final Future<List<String>> Function(String query) searchSuppliers;
   final DateTime receiptDate;
   final ValueChanged<DateTime> onReceiptDateChanged;
 
@@ -784,6 +795,7 @@ class _ReviewSheet extends StatefulWidget {
     required this.onRemove,
     required this.onPost,
     required this.supplierController,
+    required this.searchSuppliers,
     required this.receiptDate,
     required this.onReceiptDateChanged,
   });
@@ -793,12 +805,6 @@ class _ReviewSheet extends StatefulWidget {
 }
 
 class _ReviewSheetState extends State<_ReviewSheet> {
-  @override
-  void dispose() {
-    widget.supplierController.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -928,12 +934,11 @@ class _ReviewSheetState extends State<_ReviewSheet> {
           style: theme.textTheme.titleSmall,
         ),
         children: [
-          TextField(
+          CounterpartyField(
             controller: widget.supplierController,
-            decoration: const InputDecoration(
-              labelText: 'Supplier (optional)',
-              prefixIcon: Icon(Icons.local_shipping_outlined),
-            ),
+            labelText: 'Supplier (optional)',
+            prefixIcon: Icons.local_shipping_outlined,
+            loadSuggestions: widget.searchSuppliers,
           ),
           const SizedBox(height: 16),
           InkWell(

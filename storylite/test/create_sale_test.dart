@@ -138,7 +138,8 @@ void main() {
     expect(find.textContaining('ETB 30.00 each (override)'), findsOneWidget);
 
     // Complete the sale and confirm the override unit price is persisted.
-    await tester.tap(find.textContaining('Complete Sale'));
+    await tester.tap(
+        find.widgetWithText(ElevatedButton, 'Complete Sale (ETB 30.00)'));
     await tester.pumpAndSettle();
 
     final saleItems = await (db.select(db.saleItem)).get();
@@ -177,7 +178,8 @@ void main() {
     await tester.tap(find.textContaining('2 Item'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.textContaining('Complete Sale'));
+    await tester.tap(
+        find.widgetWithText(ElevatedButton, 'Complete Sale (ETB 100.00)'));
     await tester.pumpAndSettle();
 
     // Success snackbar
@@ -200,6 +202,34 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
     expect(find.text('Frequently Sold'), findsNothing);
+  });
+
+  testWidgets('customer captured in checkout is persisted as customerId',
+      (tester) async {
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.add).first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.textContaining('1 Item'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+        find.widgetWithText(TextField, 'Customer (optional)'), 'Meklit');
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+        find.widgetWithText(ElevatedButton, 'Complete Sale (ETB 50.00)'));
+    await tester.pumpAndSettle();
+
+    final sales = await (db.select(db.sale)).get();
+    expect(sales, hasLength(1));
+    expect(sales.first.customerId, isNot(null));
+
+    final customers = await (db.select(db.customer)).get();
+    expect(customers, hasLength(1));
+    expect(customers.single.name, 'Meklit');
   });
 }
 

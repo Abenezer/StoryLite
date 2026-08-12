@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../../core/services/cost_layer_service.dart';
+import '../../../core/services/counterparty_service.dart';
 import '../../../core/utils/ref_no.dart';
 import '../../products/application/product_service.dart';
 import '../../../core/services/auth_service.dart';
@@ -40,6 +41,7 @@ class SaleService {
   Future<CreateSaleResult> createSale({
     required String operatorId,
     required List<SaleItemInput> items,
+    String? customer,
   }) async {
     final saleId = _uuid.v7();
     CreateSaleResult? result;
@@ -103,11 +105,17 @@ class SaleService {
         ));
       }
 
+      String? customerId;
+      if (customer != null && customer.trim().isNotEmpty) {
+        customerId = (await CounterpartyService(_db).resolveOrCreateCustomer(customer)).id;
+      }
+
       await _db.into(_db.sale).insert(SaleCompanion.insert(
         id: saleId,
         refNo: refNo,
         operatorId: operatorId,
         totalAmount: totalAmount,
+        customerId: Value(customerId),
       ));
 
       for (final item in saleItemCompanions) {

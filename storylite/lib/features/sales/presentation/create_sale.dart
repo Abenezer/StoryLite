@@ -4,9 +4,11 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/auth_service.dart';
+import '../../../core/services/counterparty_service.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../../core/services/session_provider.dart';
 import '../../../core/utils/money.dart';
+import '../../../core/widgets/counterparty_field.dart';
 import '../../products/application/product_service.dart';
 import '../application/sale_service.dart';
 
@@ -24,6 +26,7 @@ class CreateSaleScreen extends StatefulWidget {
 class _CreateSaleScreenState extends State<CreateSaleScreen> {
   final _cart = _CartController();
   final ValueNotifier<bool> _submitting = ValueNotifier(false);
+  final TextEditingController _customerController = TextEditingController();
   List<ProductWithStock> _allProducts = [];
   List<ProductWithStock> _frequent = [];
   bool _loading = true;
@@ -39,7 +42,14 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
   void dispose() {
     _cart.dispose();
     _submitting.dispose();
+    _customerController.dispose();
     super.dispose();
+  }
+
+  Future<List<String>> _searchCustomers(String query) async {
+    final db = context.read<AppDatabase>();
+    final results = await CounterpartyService(db).searchCustomers(query);
+    return results.map((c) => c.name).toList();
   }
 
   Future<void> _load() async {
@@ -140,7 +150,11 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
         operatorId = users.isNotEmpty ? users.first.id : '';
       }
 
-      await saleService.createSale(operatorId: operatorId, items: items);
+      await saleService.createSale(
+        operatorId: operatorId,
+        items: items,
+        customer: _customerController.text,
+      );
 
       _cart.clear();
       if (!mounted) return;
@@ -181,6 +195,8 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
           onDecrement: _decrement,
           onEditQuantity: _openQuantityEntry,
           onComplete: _completeSale,
+          customerController: _customerController,
+          searchCustomers: _searchCustomers,
         );
       },
     );
@@ -1092,6 +1108,8 @@ class _CheckoutSheet extends StatelessWidget {
   final ValueChanged<ProductWithStock> onDecrement;
   final ValueChanged<ProductWithStock> onEditQuantity;
   final VoidCallback onComplete;
+  final TextEditingController customerController;
+  final Future<List<String>> Function(String query) searchCustomers;
 
   const _CheckoutSheet({
     required this.cart,
@@ -1103,6 +1121,8 @@ class _CheckoutSheet extends StatelessWidget {
     required this.onDecrement,
     required this.onEditQuantity,
     required this.onComplete,
+    required this.customerController,
+    required this.searchCustomers,
   });
 
   @override
@@ -1144,7 +1164,10 @@ class _CheckoutSheet extends StatelessWidget {
                       productCount: ids.length,
                       total: grandTotalValue,
                     ),
-                    _FutureReadyArea(),
+                    _AdditionalOptions(
+                      customerController: customerController,
+                      searchCustomers: searchCustomers,
+                    ),
                   ],
                 ),
               ),
@@ -1282,9 +1305,17 @@ class _SummaryRow extends StatelessWidget {
   }
 }
 
-/// Placeholder for future checkout enhancements (customer, payment, discount,
-/// notes, receipts). Reserved so these can be added without restructuring.
-class _FutureReadyArea extends StatelessWidget {
+/// Checkout extras: optional customer lookup. Payment method, discount, and
+/// notes are reserved for future versions.
+class _AdditionalOptions extends StatelessWidget {
+  final TextEditingController customerController;
+  final Future<List<String>> Function(String query) searchCustomers;
+
+  const _AdditionalOptions({
+    required this.customerController,
+    required this.searchCustomers,
+  });
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -1300,8 +1331,15 @@ class _FutureReadyArea extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
+          CounterpartyField(
+            controller: customerController,
+            labelText: 'Customer (optional)',
+            prefixIcon: Icons.person_outline,
+            loadSuggestions: searchCustomers,
+          ),
+          const SizedBox(height: 12),
           Text(
-            'Customer, payment method, discount, and notes arrive soon.',
+            'Payment method, discount, and notes arrive soon.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),

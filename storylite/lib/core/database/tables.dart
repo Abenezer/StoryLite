@@ -70,6 +70,19 @@ class Sale extends Table {
   IntColumn get totalAmount => integer()();
   TextColumn get saleStatus => text().withDefault(const Constant('active'))(); // active | voided
   DateTimeColumn get voidedAt => dateTime().nullable()();
+  TextColumn get customerId => text().nullable()();
+}
+
+class Supplier extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+class Customer extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
 class SaleItem extends Table {
@@ -94,6 +107,7 @@ class Receiving extends Table {
   DateTimeColumn get receiptDate => dateTime().nullable()();
   TextColumn get operatorId => text()();
   TextColumn get notes => text().nullable()();
+  TextColumn get supplierId => text().nullable()();
 }
 
 class ReceivingItem extends Table {
