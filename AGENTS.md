@@ -6,8 +6,8 @@ backend, no cloud sync in V1.
 ## Tech Stack
 
 - Flutter 3.44.9, Dart 3.12.2
-- drift 2.31.0, drift_flutter 0.2.8, sqlite3_flutter_libs 0.5.42
-- go_router 14.8.1, provider 6.1.5, uuid 4.6.0
+- drift 2.24.0, drift_flutter 0.2.8, sqlite3_flutter_libs 0.5.27
+- go_router 14.8.1, provider 6.1.2, uuid 4.5.1, crypto 3.0.6
 
 ## Commands
 
@@ -51,10 +51,41 @@ lib/
   type=sale_void, restores stock. No new refNo consumed.
 - Outbox events are created inside the same transaction as the operation.
 
+## Inventory Cost Layers (FIFO)
+
+`CostLayerService` (`lib/core/services/cost_layer_service.dart`) tracks inventory cost per
+batch so COGS and profit are computed from actual historical unit costs, never from Product.
+
+- `createLayer(productId, quantity, unitCost, sourceTransactionId)`: a new receive or upward
+  stock adjustment opens a cost layer. `originalQuantity` and `unitCost` are immutable.
+- `consumeLayers(productId, quantity)`: consumes oldest-to-newest layers by `receivedAt`
+  (FIFO). Returns a `List<LayerConsumption>` (per-layer `unitCost`, `consumedQuantity`,
+  `consumedCost`) which `SaleService` uses for COGS. Throws if quantity exceeds available
+  layers (guards negative stock at the cost layer level).
+- `restoreLayers(productId, quantity)`: on sale void, restores consumed quantity into layers
+  (newest-first) without exceeding `originalQuantity`. Compensates the sale's COGS.
+- `getInventoryValue({productId})` / `getInventoryValueByProduct()`: sum of
+  `remainingQuantity × unitCost` across layers with `remainingQuantity > 0`.
+- `getProductLayers(productId)`: layers for a product, oldest-first.
+
+Layers are created inside the same transaction as the receiving/adjustment operation. Never
+mutate `InventoryCostLayer.remainingQuantity` (or read historical Product prices) outside this
+service.
+
 ## Testing
 
-- No test suite yet. To run the app for manual testing, use the Build + serve command above
-  and open `http://localhost:8080`.
+Run the whole suite with `flutter test`. Tests use an in-memory SQLite DB via
+`AppDatabase.forTesting(NativeDatabase.memory())`, seeded per-test, and torn down after.
+
+- `test/cost_layer_service_test.dart` — FIFO layer unit tests: CRUD immutability, oldest-first
+  consumption, insufficient-layer errors, inventory valuation, void restore, per-product
+  isolation, and an end-to-end scenario (100@40 + 50@45 → sell 120@60 = COGS 4900, profit 2300).
+- `test/receive_items_test.dart` — receiving widget flow, including on-the-fly product creation.
+- `test/create_sale_test.dart` — create-sale widget flow with a `GoRouter` + provider test harness.
+- `test/receiving_overflow_test.dart` — receiving quantity overflow guard.
+
+Add a test file (or extend an existing one) whenever you change a business service or the
+inventory cost layer. For manual app checks, build + serve as above and open `http://localhost:8080`.
 
 ## Boundaries
 
