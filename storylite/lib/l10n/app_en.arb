@@ -86,6 +86,19 @@
   "thisWeek": "This Week",
   "thisMonth": "This Month",
   "custom": "Custom",
+  "mon": "Mon",
+  "tue": "Tue",
+  "wed": "Wed",
+  "thu": "Thu",
+  "fri": "Fri",
+  "sat": "Sat",
+  "sun": "Sun",
+  "daysAgo": "{count} days ago",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
   "searchProductHint": "Search product name or code (SKU)",
   "frequentlySold": "Frequently Sold",
   "allProducts": "All Products",

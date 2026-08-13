@@ -125,7 +125,7 @@ class _ReceiptListScreenState extends State<ReceiptListScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       color: Theme.of(context).colorScheme.surfaceContainerHighest,
       child: Text(
-        formatDate(date),
+        formatDayHeader(context, date),
         style: const TextStyle(fontWeight: FontWeight.bold),
       ),
     );

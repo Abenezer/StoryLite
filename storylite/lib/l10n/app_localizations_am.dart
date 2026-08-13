@@ -242,6 +242,32 @@ class AppLocalizationsAm extends AppLocalizations {
   String get custom => 'ብጁ';
 
   @override
+  String get mon => 'ሰኞ';
+
+  @override
+  String get tue => 'ማ';
+
+  @override
+  String get wed => 'ረ';
+
+  @override
+  String get thu => 'ሐ';
+
+  @override
+  String get fri => 'ዓ';
+
+  @override
+  String get sat => 'ቅ';
+
+  @override
+  String get sun => 'እ';
+
+  @override
+  String daysAgo(int count) {
+    return '$count ቀናት በፊት';
+  }
+
+  @override
   String get searchProductHint => 'የምርት ስም ወይም ኮድ ይፈልጉ';
 
   @override

@@ -113,7 +113,7 @@ class _SaleListScreenState extends State<SaleListScreen> {
       color: Theme.of(context).colorScheme.surfaceContainerHighest,
       child: Row(
         children: [
-          Expanded(child: Text(formatDate(date), style: const TextStyle(fontWeight: FontWeight.bold))),
+          Expanded(child: Text(formatDayHeader(context, date), style: const TextStyle(fontWeight: FontWeight.bold))),
           Text(
             '${group.items.length} sale${group.items.length == 1 ? '' : 's'}  ·  ${formatEtb(total)}',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(

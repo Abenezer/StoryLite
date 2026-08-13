@@ -86,6 +86,19 @@
   "thisWeek": "በዚህ ሳምንት",
   "thisMonth": "በዚህ ወር",
   "custom": "ብጁ",
+  "mon": "ሰኞ",
+  "tue": "ማ",
+  "wed": "ረ",
+  "thu": "ሐ",
+  "fri": "ዓ",
+  "sat": "ቅ",
+  "sun": "እ",
+  "daysAgo": "{count} ቀናት በፊት",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
   "searchProductHint": "የምርት ስም ወይም ኮድ ይፈልጉ",
   "frequentlySold": "በተደጋጋሚ የሚሸጡ",
   "allProducts": "ሁሉም ምርቶች",
