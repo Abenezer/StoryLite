@@ -3,7 +3,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/actor_resolver.dart';
 import '../../../core/services/outbox_service.dart';
-import '../../../core/services/cost_layer_service.dart';
+import '../../../core/services/stock_batch_service.dart';
 import '../../../core/services/counterparty_service.dart';
 import '../../../core/utils/ref_no.dart';
 import '../../products/application/product_service.dart';
@@ -17,6 +17,7 @@ class ReceivingInput {
   final String unitId;
   final double quantity;
   final int costPrice;
+  final DateTime? expiryDate;
 
   ReceivingInput({
     this.productId,
@@ -25,6 +26,7 @@ class ReceivingInput {
     required this.unitId,
     required this.quantity,
     required this.costPrice,
+    this.expiryDate,
   });
 }
 
@@ -102,11 +104,6 @@ class ReceivingService {
             createdByName: await _actors.actorName(createdBy).then((n) => n != null ? Value(n) : const Value.absent()),
           ));
 
-          await _db.into(_db.stock).insert(StockCompanion.insert(
-            productId: productId,
-            quantityOnHand: 0,
-          ));
-
           await _db.into(_db.outboxEvent).insert(_outboxService.createEvent(
             eventType: 'product_created',
             aggregateType: 'product',
@@ -118,8 +115,9 @@ class ReceivingService {
           ));
         }
 
+        final receivingItemId = _uuid.v7();
         await _db.into(_db.receivingItem).insert(ReceivingItemCompanion.insert(
-          id: _uuid.v7(),
+          id: receivingItemId,
           receivingId: receivingId,
           productId: productId,
           productName: productName,
@@ -130,24 +128,8 @@ class ReceivingService {
           unitSymbol: unitSymbol,
         ));
 
-        final existingStock = await (_db.select(_db.stock)
-          ..where((s) => s.productId.equals(productId)))
-            .getSingleOrNull();
-
-        if (existingStock != null) {
-          final newQty = existingStock.quantityOnHand + item.quantity;
-          await (_db.update(_db.stock)..where((s) => s.productId.equals(productId)))
-              .write(StockCompanion(quantityOnHand: Value(newQty)));
-        } else {
-          await _db.into(_db.stock).insert(StockCompanion.insert(
-            productId: productId,
-            quantityOnHand: item.quantity,
-          ));
-        }
-
-        final movementId = _uuid.v7();
         await _db.into(_db.stockMovement).insert(StockMovementCompanion.insert(
-          id: movementId,
+          id: _uuid.v7(),
           productId: productId,
           quantityChange: item.quantity,
           type: 'receiving',
@@ -155,12 +137,13 @@ class ReceivingService {
           referenceId: receivingId,
         ));
 
-        final costLayerService = CostLayerService(_db);
-        await costLayerService.createLayer(
+        await StockBatchService(_db).createBatch(
           productId: productId,
           quantity: item.quantity,
           unitCost: item.costPrice,
           sourceTransactionId: receivingId,
+          receivingItemId: receivingItemId,
+          expiryDate: item.expiryDate,
         );
       }
 

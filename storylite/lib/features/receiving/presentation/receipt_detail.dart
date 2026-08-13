@@ -4,6 +4,7 @@ import '../../../core/database/database.dart';
 import '../../../core/services/activity_service.dart';
 import '../../../core/services/counterparty_service.dart';
 import '../../../core/services/outbox_service.dart';
+import '../../../core/services/stock_batch_service.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/quantity.dart';
@@ -23,6 +24,7 @@ class ReceiptDetailScreen extends StatefulWidget {
 class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
   ReceivingData? _receipt;
   List<ReceivingItemData> _items = [];
+  Map<String, DateTime> _itemExpiries = {};
   String? _supplierName;
   String? _creatorName;
   bool _loading = true;
@@ -41,6 +43,8 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
 
     final items = await receivingService.getReceivingItems(widget.receiptId);
     final header = await receivingService.getReceiving(widget.receiptId);
+    final itemExpiries =
+        await StockBatchService(db).getExpiriesForReceiving(widget.receiptId);
     final supplierId = header?.supplierId;
     final supplierName = supplierId == null
         ? null
@@ -56,6 +60,7 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
       setState(() {
         _receipt = header;
         _items = items;
+        _itemExpiries = itemExpiries;
         _supplierName = supplierName?.name;
         _creatorName = creatorName;
         _loading = false;
@@ -156,11 +161,23 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
             itemCount: _items.length,
             itemBuilder: (context, index) {
               final item = _items[index];
+              final expiry = _itemExpiries[item.id];
               return ListTile(
                 title: Text(item.productName),
                 subtitle: Text(
                   '${item.quantity} ${item.unitSymbol} x ${formatEtb(item.costPrice)} = ${formatEtb((item.costPrice * item.quantity).round())}',
                 ),
+                trailing: expiry == null
+                    ? null
+                    : Text(
+                        'Exp: ${formatDate(expiry)}',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: expiry.isBefore(DateTime.now())
+                              ? Colors.red
+                              : Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
               );
             },
           ),

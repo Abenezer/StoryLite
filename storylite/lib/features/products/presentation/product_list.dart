@@ -15,6 +15,7 @@ class ProductListScreen extends StatefulWidget {
 
 class _ProductListScreenState extends State<ProductListScreen> {
   List<ProductWithStock> _products = [];
+  Map<String, DateTime> _soonestExpiry = {};
   bool _loading = true;
   String _search = '';
   bool _showInactive = false;
@@ -51,9 +52,11 @@ class _ProductListScreenState extends State<ProductListScreen> {
       search: _search.isEmpty ? null : _search,
       showOnlyInactive: _showInactive,
     );
+    final soonestExpiry = await productService.getSoonestOpenExpiryByProduct();
     if (mounted) {
       setState(() {
         _products = products;
+        _soonestExpiry = soonestExpiry;
         _loading = false;
       });
     }
@@ -137,10 +140,13 @@ class _ProductListScreenState extends State<ProductListScreen> {
                         final isLowStock = p.lowStockThreshold != null &&
                             item.quantityOnHand <= p.lowStockThreshold!;
                         final isZeroPrice = p.sellingPrice == 0;
-                        final isExpired = p.expiryDate != null && p.expiryDate!.isBefore(DateTime.now());
-                        final isExpiringSoon = p.expiryDate != null &&
+                        final soonestExpiry = _soonestExpiry[p.id];
+                        final isExpired = soonestExpiry != null &&
+                            soonestExpiry.isBefore(DateTime.now());
+                        final isExpiringSoon = soonestExpiry != null &&
                             !isExpired &&
-                            p.expiryDate!.isBefore(DateTime.now().add(const Duration(days: 7)));
+                            soonestExpiry.isBefore(
+                                DateTime.now().add(const Duration(days: 7)));
                         final isInactive = !p.isActive;
 
                         return ListTile(
@@ -209,14 +215,14 @@ class _ProductListScreenState extends State<ProductListScreen> {
                                   ),
                                 ),
                               ],
-                              if (p.expiryDate != null) ...[
+                              if (soonestExpiry != null) ...[
                                 const SizedBox(width: 12),
                                 Text(
                                   isExpired
                                       ? 'Expired'
                                       : isExpiringSoon
-                                          ? 'Expires ${formatDate(p.expiryDate!)}'
-                                          : 'Exp: ${formatDate(p.expiryDate!)}',
+                                          ? 'Expires ${formatDate(soonestExpiry)}'
+                                          : 'Exp: ${formatDate(soonestExpiry)}',
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: isExpired

@@ -7,8 +7,11 @@ import 'package:provider/provider.dart';
 
 import 'package:storylite/core/database/database.dart';
 import 'package:storylite/core/services/session_provider.dart';
+import 'package:storylite/core/services/stock_batch_service.dart';
 import 'package:storylite/core/utils/money.dart';
 import 'package:storylite/features/sales/presentation/create_sale.dart';
+
+import 'test_helpers.dart';
 
 void main() {
   late AppDatabase db;
@@ -191,10 +194,9 @@ void main() {
     expect(sales.first.totalAmount, 10000);
 
     // Stock deducted: Sugar 23 - 2 = 21
-    final stock = await (db.select(db.stock))
-        .get()
-        .then((rows) => rows.firstWhere((s) => s.productId == 'p1'));
-    expect(stock.quantityOnHand, 21);
+    final onHand =
+        await StockBatchService(db).getQuantityOnHand('p1');
+    expect(onHand, 21);
   });
 
   testWidgets('frequently sold section hidden when no sales exist',
@@ -247,20 +249,7 @@ Future<void> _seed(AppDatabase db) async {
         costPrice: 3000,
         sellingPrice: 5000,
       ));
-  await db.into(db.stock).insert(StockCompanion.insert(
-        productId: 'p1',
-        quantityOnHand: 23,
-      ));
-  await db.into(db.inventoryCostLayer).insert(
-        InventoryCostLayerCompanion.insert(
-          id: 'l1',
-          productId: 'p1',
-          originalQuantity: 23,
-          remainingQuantity: 23,
-          unitCost: 3000,
-          sourceTransactionId: 'seed',
-        ),
-      );
+  await seedBatch(db, productId: 'p1', quantity: 23, unitCost: 3000);
   await db.into(db.product).insert(ProductCompanion.insert(
         id: 'p2',
         name: 'Soap',
@@ -269,20 +258,7 @@ Future<void> _seed(AppDatabase db) async {
         sellingPrice: 2500,
         allowPriceOverride: const Value(true),
       ));
-  await db.into(db.stock).insert(StockCompanion.insert(
-        productId: 'p2',
-        quantityOnHand: 15,
-      ));
-  await db.into(db.inventoryCostLayer).insert(
-        InventoryCostLayerCompanion.insert(
-          id: 'l2',
-          productId: 'p2',
-          originalQuantity: 15,
-          remainingQuantity: 15,
-          unitCost: 1000,
-          sourceTransactionId: 'seed',
-        ),
-      );
+  await seedBatch(db, productId: 'p2', quantity: 15, unitCost: 1000);
 }
 
 /// Home route that pushes the point-of-sale screen, mirroring real navigation

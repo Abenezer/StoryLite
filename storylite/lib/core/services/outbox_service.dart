@@ -21,10 +21,10 @@ class OutboxService {
   }) {
     final enriched = <String, dynamic>{
       ...payload,
-      if (actorId != null) 'actorId': actorId,
-      if (actorName != null) 'actorName': actorName,
-      if (deviceId != null) 'deviceId': deviceId,
-      if (detail != null) 'detail': detail,
+      'actorId': ?actorId,
+      'actorName': ?actorName,
+      'deviceId': ?deviceId,
+      'detail': ?detail,
     };
     return OutboxEventCompanion.insert(
       id: _uuid.v7(),

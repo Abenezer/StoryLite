@@ -10,6 +10,8 @@ import 'package:storylite/features/products/application/product_service.dart';
 import 'package:storylite/features/receiving/application/receiving_service.dart';
 import 'package:storylite/features/sales/application/sale_service.dart';
 
+import 'test_helpers.dart';
+
 const _uuid = Uuid();
 
 void main() {
@@ -293,10 +295,7 @@ Future<void> _seedReceivingData(AppDatabase db) async {
         costPrice: 3000,
         sellingPrice: 5000,
       ));
-  await db.into(db.stock).insert(StockCompanion.insert(
-        productId: 'p1',
-        quantityOnHand: 23,
-      ));
+  await seedBatch(db, productId: 'p1', quantity: 23, unitCost: 3000);
 }
 
 Future<void> _seedSaleData(AppDatabase db) async {
@@ -313,18 +312,7 @@ Future<void> _seedSaleData(AppDatabase db) async {
         costPrice: 3000,
         sellingPrice: 5000,
       ));
-  await db.into(db.stock).insert(StockCompanion.insert(
-        productId: 'p1',
-        quantityOnHand: 23,
-      ));
-  await db.into(db.inventoryCostLayer).insert(InventoryCostLayerCompanion.insert(
-        id: 'l1',
-        productId: 'p1',
-        originalQuantity: 23,
-        remainingQuantity: 23,
-        unitCost: 3000,
-        sourceTransactionId: 'seed',
-      ));
+  await seedBatch(db, productId: 'p1', quantity: 23, unitCost: 3000);
   await db.into(db.user).insert(UserCompanion.insert(
         id: 'op1',
         name: 'Operator',

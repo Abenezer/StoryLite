@@ -3,7 +3,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/actor_resolver.dart';
 import '../../../core/services/outbox_service.dart';
-import '../../../core/services/cost_layer_service.dart';
+import '../../../core/services/stock_batch_service.dart';
 import '../../../core/utils/ref_no.dart';
 
 const _uuid = Uuid();
@@ -12,8 +12,11 @@ class StockService {
   final AppDatabase _db;
   final OutboxService _outboxService;
   final ActorResolver _actors;
+  final StockBatchService _batchService;
 
-  StockService(this._db, this._outboxService) : _actors = ActorResolver(_db);
+  StockService(this._db, this._outboxService)
+      : _actors = ActorResolver(_db),
+        _batchService = StockBatchService(_db);
 
   Future<StockAdjustmentData> adjustStock({
     required String createdBy,
@@ -25,11 +28,7 @@ class StockService {
     StockAdjustmentData? result;
 
     await _db.transaction(() async {
-      final existingStock = await (_db.select(_db.stock)
-        ..where((s) => s.productId.equals(productId)))
-          .getSingle();
-
-      final previousQty = existingStock.quantityOnHand;
+      final previousQty = await _batchService.getQuantityOnHand(productId);
       final newQty = previousQty + quantityChange;
 
       if (newQty < 0) {
@@ -52,9 +51,6 @@ class StockService {
         createdBy: createdBy,
       ));
 
-      await (_db.update(_db.stock)..where((s) => s.productId.equals(productId)))
-          .write(StockCompanion(quantityOnHand: Value(newQty)));
-
       await _db.into(_db.stockMovement).insert(StockMovementCompanion.insert(
         id: _uuid.v7(),
         productId: productId,
@@ -64,22 +60,20 @@ class StockService {
         referenceId: adjustmentId,
       ));
 
-      final costLayerService = CostLayerService(_db);
-
       if (quantityChange > 0) {
         final product = await (_db.select(_db.product)
           ..where((p) => p.id.equals(productId)))
             .getSingleOrNull();
 
-        final layerCost = unitCost ?? product?.costPrice ?? 0;
-        await costLayerService.createLayer(
+        final batchCost = unitCost ?? product?.costPrice ?? 0;
+        await _batchService.createBatch(
           productId: productId,
           quantity: quantityChange,
-          unitCost: layerCost,
+          unitCost: batchCost,
           sourceTransactionId: adjustmentId,
         );
       } else if (quantityChange < 0) {
-        await costLayerService.consumeLayers(
+        await _batchService.consumeBatches(
           productId: productId,
           quantity: -quantityChange,
         );
@@ -106,12 +100,9 @@ class StockService {
     return result!;
   }
 
-  Future<List<StockData>> getAllStock() async {
-    return _db.select(_db.stock).get();
-  }
-
-  Future<StockData?> getStock(String productId) async {
-    return (_db.select(_db.stock)..where((s) => s.productId.equals(productId))).getSingleOrNull();
+  /// Derived on-hand quantity for a product.
+  Future<double> getQuantityOnHand(String productId) {
+    return _batchService.getQuantityOnHand(productId);
   }
 
   Future<List<StockMovementData>> getMovements(String productId) async {

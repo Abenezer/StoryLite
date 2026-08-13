@@ -39,36 +39,50 @@ _Avoid_: unit cost (when talking about the product record)
 
 ### Cost accounting
 
-**Cost layer**:
-A FIFO batch of received inventory with an immutable unit cost and a remaining quantity.
-COGS and inventory valuation come from layers, never from a product's cost price.
+**Stock batch**:
+A received batch of inventory with an immutable unit cost, an original and a remaining
+quantity, and an optional expiry date. COGS and inventory valuation come from batches,
+never from a product's cost price.
+_Avoid_: cost layer, lot
 
 **Unit cost**:
-The per-unit cost of a cost layer. The authority for COGS and inventory value.
-_Avoid_: cost price (when talking about layers)
+The per-unit cost of a stock batch. The authority for COGS and inventory value.
+_Avoid_: cost price (when talking about batches)
 
 **COGS**:
-Cost of goods sold — the per-line cost of a sale, derived from the cost layers a sale
-consumes.
+Cost of goods sold — the per-line cost of a sale, derived from the batches a sale consumes.
 
 ### Stock
 
-**Stock**:
-The quantity of a product on hand.
+**Stock batch**:
+see Cost accounting.
+
+**On hand**:
+The current on-shelf quantity of a product, derived as the sum of its open batches'
+remaining quantities. Changes only through business operations — receiving, sale, sale
+void, adjustment.
 _Avoid_: inventory (when meaning a quantity)
 
 **Quantity on hand**:
-The current on-shelf quantity of a product. Changes only through business operations —
-receiving, sale, sale void, adjustment.
+see On hand.
+
+**Expiry date**:
+The date a batch's goods are no longer saleable, captured per batch during receiving when
+the product tracks expiry. A sale consuming an expired batch completes but surfaces a
+warning naming the product.
+
+**hasExpiryDate**:
+The product flag that turns the receiving expiry prompt on. When set, sales consume the
+product FEFO (soonest expiry first, untracked batches last). Defaults to false.
 
 ### Documents
 
 **Receiving**:
-The inbound-stock transaction: goods arrive, stock increases, and a cost layer opens.
+The inbound-stock transaction: goods arrive, stock increases, and a stock batch opens.
 _Avoid_: receipt, purchase order
 
 **Sale**:
-A sales transaction with one or more line items; deducts stock and consumes cost layers.
+A sales transaction with one or more line items; deducts stock and consumes stock batches.
 
 **Line item**:
 A single product line on a document (sale or receiving), snapshotting the product's name,
@@ -76,12 +90,13 @@ price, unit, and cost at the time the document was made.
 _Avoid_: item
 
 **Sale void**:
-Rendering a sale inactive by compensation rather than deletion: stock is restored and the
-sale's COGS is returned to its cost layers. No new document reference is consumed.
+Rendering a sale inactive by compensation rather than deletion: stock is restored to
+exactly the batches the sale consumed and the sale's COGS is returned. No new document
+reference is consumed.
 
 **Adjustment**:
-A manual stock change, signed (up or down). An upward adjustment opens a cost layer; a
-downward one consumes layers.
+A manual stock change, signed (up or down). An upward adjustment opens a stock batch; a
+downward one consumes batches.
 _Avoid_: stock-in, stock-out
 
 **refNo**:

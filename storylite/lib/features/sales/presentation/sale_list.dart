@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import '../../../app/route_observer.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../../core/utils/date_format.dart';
@@ -14,9 +15,28 @@ class SaleListScreen extends StatefulWidget {
   State<SaleListScreen> createState() => _SaleListScreenState();
 }
 
-class _SaleListScreenState extends State<SaleListScreen> {
+class _SaleListScreenState extends State<SaleListScreen> with RouteAware {
   List<SaleData> _sales = [];
   bool _loading = true;
+  RouteObserver<ModalRoute>? _routeObserver;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _routeObserver = routeObserver;
+    _routeObserver?.subscribe(this, ModalRoute.of(context)!);
+  }
+
+  @override
+  void dispose() {
+    _routeObserver?.unsubscribe(this);
+    super.dispose();
+  }
+
+  @override
+  void didPopNext() {
+    _loadSales();
+  }
 
   @override
   void initState() {

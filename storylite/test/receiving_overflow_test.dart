@@ -9,6 +9,8 @@ import 'package:storylite/core/database/database.dart';
 import 'package:storylite/core/services/session_provider.dart';
 import 'package:storylite/features/receiving/presentation/receive_items.dart';
 
+import 'test_helpers.dart';
+
 void main() {
   late AppDatabase db;
 
@@ -22,16 +24,12 @@ void main() {
           id: 'p1', name: 'Extra Long Product Name That Wraps', unitId: 'u1',
           costPrice: 3000, sellingPrice: 5000,
         ));
-    await db.into(db.stock).insert(StockCompanion.insert(
-          productId: 'p1', quantityOnHand: 23,
-        ));
+    await seedBatch(db, productId: 'p1', quantity: 23, unitCost: 3000);
     await db.into(db.product).insert(ProductCompanion.insert(
           id: 'p2', name: 'Another Very Long Product Name Here', unitId: 'u1',
           costPrice: 1000, sellingPrice: 2500,
         ));
-    await db.into(db.stock).insert(StockCompanion.insert(
-          productId: 'p2', quantityOnHand: 15,
-        ));
+    await seedBatch(db, productId: 'p2', quantity: 15, unitCost: 1000);
   });
 
   tearDown(() async => db.close());
@@ -44,9 +42,9 @@ void main() {
     final router = GoRouter(
       initialLocation: '/',
       routes: [
-        GoRoute(path: '/', builder: (_, __) => const Scaffold(body: Text('home'))),
+        GoRoute(path: '/', builder: (_, _) => const Scaffold(body: Text('home'))),
         GoRoute(path: '/receiving/new',
-            builder: (_, __) => Scaffold(body: ReceiveItemsScreen())),
+            builder: (_, _) => Scaffold(body: ReceiveItemsScreen())),
       ],
     );
     await tester.pumpWidget(

@@ -16,6 +16,9 @@ class _StockListScreenState extends State<StockListScreen> {
   bool _loading = true;
   String _search = '';
 
+  String _qty(double qty) =>
+      qty == qty.roundToDouble() ? qty.toStringAsFixed(0) : qty.toString();
+
   @override
   void initState() {
     super.initState();
@@ -92,7 +95,7 @@ class _StockListScreenState extends State<StockListScreen> {
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
-                              item.quantityOnHand.toString(),
+                              _qty(item.quantityOnHand),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
@@ -101,12 +104,17 @@ class _StockListScreenState extends State<StockListScreen> {
                             ),
                           ),
                           title: Text(p.name),
-                          subtitle: Text(item.unitSymbol),
+                          subtitle: Text(
+                            item.openBatchCount == 0
+                                ? item.unitSymbol
+                                : '${item.unitSymbol} · ${item.openBatchCount} '
+                                    '${item.openBatchCount == 1 ? 'batch' : 'batches'}',
+                          ),
                           trailing: IconButton(
                             icon: const Icon(Icons.edit),
                             onPressed: () => context.push('/stock/adjust/${p.id}'),
                           ),
-                          onTap: () => context.push('/stock/adjust/${p.id}'),
+                          onTap: () => context.push('/stock/batches/${p.id}'),
                         );
                       },
                     ),

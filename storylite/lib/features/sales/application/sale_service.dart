@@ -3,7 +3,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/actor_resolver.dart';
 import '../../../core/services/outbox_service.dart';
-import '../../../core/services/cost_layer_service.dart';
+import '../../../core/services/stock_batch_service.dart';
 import '../../../core/services/counterparty_service.dart';
 import '../../../core/utils/ref_no.dart';
 
@@ -25,7 +25,15 @@ class CreateSaleResult {
   final SaleData sale;
   final List<SaleItemData> items;
 
-  CreateSaleResult({required this.sale, required this.items});
+  /// Distinct product names whose sold stock came (at least partly) from an
+  /// already-expired batch. Surfaces the non-blocking expired-stock warning.
+  final List<String> expiredProductNames;
+
+  CreateSaleResult({
+    required this.sale,
+    required this.items,
+    this.expiredProductNames = const [],
+  });
 }
 
 class SaleService {
@@ -44,12 +52,14 @@ class SaleService {
     CreateSaleResult? result;
 
     await _db.transaction(() async {
-      final costLayerService = CostLayerService(_db);
+      final batchService = StockBatchService(_db);
       final deviceId = await _actors.deviceId();
       final refNo = await generateRefNo(_db, deviceId, 'sale');
 
       int totalAmount = 0;
       final saleItemCompanions = <SaleItemCompanion>[];
+      final ledgerRows = <SaleItemBatchCompanion>[];
+      final expiredProductNames = <String>{};
 
       for (final input in items) {
         final product = await (_db.select(_db.product)
@@ -60,11 +70,7 @@ class SaleService {
           ..where((u) => u.id.equals(product.unitId)))
             .getSingle();
 
-        final stock = await (_db.select(_db.stock)
-          ..where((s) => s.productId.equals(input.productId)))
-            .getSingle();
-
-        final currentStock = stock.quantityOnHand;
+        final currentStock = await batchService.getQuantityOnHand(input.productId);
         if (currentStock < input.quantity) {
           throw Exception('Insufficient stock for ${product.name}: have $currentStock ${unit.symbol}, need ${input.quantity} ${unit.symbol}');
         }
@@ -78,15 +84,19 @@ class SaleService {
         final subtotal = (unitPrice * input.quantity).round();
         totalAmount += subtotal;
 
-        final layerConsumptions = await costLayerService.consumeLayers(
+        final consumptions = await batchService.consumeBatches(
           productId: input.productId,
           quantity: input.quantity,
         );
 
-        final cogs = layerConsumptions.fold<int>(0, (sum, lc) => sum + lc.consumedCost);
+        final cogs = consumptions.fold<int>(0, (sum, c) => sum + c.consumedCost);
+        if (consumptions.any((c) => c.expired)) {
+          expiredProductNames.add(product.name);
+        }
 
+        final saleItemId = _uuid.v7();
         saleItemCompanions.add(SaleItemCompanion.insert(
-          id: _uuid.v7(),
+          id: saleItemId,
           saleId: saleId,
           productId: input.productId,
           productName: product.name,
@@ -99,6 +109,16 @@ class SaleService {
           unitName: unit.name,
           unitSymbol: unit.symbol,
         ));
+
+        for (final consumption in consumptions) {
+          ledgerRows.add(SaleItemBatchCompanion.insert(
+            saleItemId: saleItemId,
+            batchId: consumption.batchId,
+            consumedQuantity: consumption.consumedQuantity,
+            unitCost: consumption.unitCost,
+            consumedCost: consumption.consumedCost,
+          ));
+        }
       }
 
       String? customerId;
@@ -118,15 +138,11 @@ class SaleService {
         await _db.into(_db.saleItem).insert(item);
       }
 
+      for (final ledgerRow in ledgerRows) {
+        await _db.into(_db.saleItemBatch).insert(ledgerRow);
+      }
+
       for (final input in items) {
-        final stock = await (_db.select(_db.stock)
-          ..where((s) => s.productId.equals(input.productId)))
-            .getSingle();
-
-        final newQty = stock.quantityOnHand - input.quantity;
-        await (_db.update(_db.stock)..where((s) => s.productId.equals(input.productId)))
-            .write(StockCompanion(quantityOnHand: Value(newQty)));
-
         await _db.into(_db.stockMovement).insert(StockMovementCompanion.insert(
           id: _uuid.v7(),
           productId: input.productId,
@@ -153,7 +169,11 @@ class SaleService {
         ..where((si) => si.saleId.equals(saleId)))
           .get();
 
-      result = CreateSaleResult(sale: sale, items: saleItems);
+      result = CreateSaleResult(
+        sale: sale,
+        items: saleItems,
+        expiredProductNames: expiredProductNames.toList(),
+      );
     });
 
     return result!;
@@ -161,7 +181,7 @@ class SaleService {
 
   Future<void> voidSale(String saleId, {required String createdBy}) async {
     await _db.transaction(() async {
-      final costLayerService = CostLayerService(_db);
+      final batchService = StockBatchService(_db);
       final deviceId = await _actors.deviceId();
 
       final sale = await (_db.select(_db.sale)
@@ -184,14 +204,6 @@ class SaleService {
           .get();
 
       for (final item in items) {
-        final stock = await (_db.select(_db.stock)
-          ..where((s) => s.productId.equals(item.productId)))
-            .getSingle();
-
-        final newQty = stock.quantityOnHand + item.quantity;
-        await (_db.update(_db.stock)..where((s) => s.productId.equals(item.productId)))
-            .write(StockCompanion(quantityOnHand: Value(newQty)));
-
         await _db.into(_db.stockMovement).insert(StockMovementCompanion.insert(
           id: _uuid.v7(),
           productId: item.productId,
@@ -201,9 +213,14 @@ class SaleService {
           referenceId: saleId,
         ));
 
-        await costLayerService.restoreLayers(
-          productId: item.productId,
-          quantity: item.quantity,
+        // Ledger rows are kept (append-only, ADR-0005) and drive the exact
+        // per-batch restore.
+        final ledger = await (_db.select(_db.saleItemBatch)
+          ..where((sib) => sib.saleItemId.equals(item.id)))
+            .get();
+
+        await batchService.restoreBatches(
+          ledger.map((l) => BatchRestore(batchId: l.batchId, quantity: l.consumedQuantity)).toList(),
         );
       }
 

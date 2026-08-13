@@ -49,10 +49,10 @@ void main() {
     Map<String, dynamic>? detail,
   }) {
     return {
-      if (actorName != null) 'actorName': actorName,
-      if (deviceId != null) 'deviceId': deviceId,
-      if (refNo != null) 'refNo': refNo,
-      if (detail != null) 'detail': detail,
+      'actorName': ?actorName,
+      'deviceId': ?deviceId,
+      'refNo': ?refNo,
+      'detail': ?detail,
     };
   }
 

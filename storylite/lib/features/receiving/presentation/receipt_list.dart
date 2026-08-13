@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import '../../../app/route_observer.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../../core/utils/date_format.dart';
@@ -15,10 +16,29 @@ class ReceiptListScreen extends StatefulWidget {
   State<ReceiptListScreen> createState() => _ReceiptListScreenState();
 }
 
-class _ReceiptListScreenState extends State<ReceiptListScreen> {
+class _ReceiptListScreenState extends State<ReceiptListScreen> with RouteAware {
   List<ReceivingData> _receipts = [];
   final Map<String, int> _receiptTotals = {};
   bool _loading = true;
+  RouteObserver<ModalRoute>? _routeObserver;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _routeObserver = routeObserver;
+    _routeObserver?.subscribe(this, ModalRoute.of(context)!);
+  }
+
+  @override
+  void dispose() {
+    _routeObserver?.unsubscribe(this);
+    super.dispose();
+  }
+
+  @override
+  void didPopNext() {
+    _loadReceipts();
+  }
 
   @override
   void initState() {

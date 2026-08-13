@@ -19,6 +19,7 @@ import '../features/receiving/presentation/receive_items.dart';
 import '../features/receiving/presentation/receipt_list.dart';
 import '../features/receiving/presentation/receipt_detail.dart';
 import '../features/inventory/presentation/stock_list.dart';
+import '../features/inventory/presentation/stock_batches.dart';
 import '../features/inventory/presentation/stock_adjustment.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/settings/presentation/user_management.dart';
@@ -244,6 +245,18 @@ GoRouter createRouter() {
             child: ScaffoldWithSidebar(
               title: l10n.adjustStock,
               body: StockAdjustmentScreen(productId: productId),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/stock/batches/:productId',
+        pageBuilder: (context, state) {
+          final productId = state.pathParameters['productId']!;
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: 'Batch Breakdown',
+              body: StockBatchesScreen(productId: productId),
             ),
           );
         },

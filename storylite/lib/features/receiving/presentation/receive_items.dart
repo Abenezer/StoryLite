@@ -121,8 +121,14 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
           initialQuantity: already,
           initialCostPrice:
               sessionCost > 0 ? sessionCost : item.product.costPrice,
-          onConfirm: (qty, costPrice) {
-            _receiving.setEntry(item.product.id, qty, costPrice);
+          initialExpiryDate: _receiving.expiryDateOf(item.product.id),
+          onConfirm: (qty, costPrice, expiryDate) {
+            _receiving.setEntry(
+              item.product.id,
+              qty,
+              costPrice,
+              expiryDate: expiryDate,
+            );
             Navigator.of(sheetContext).pop();
           },
         );
@@ -142,6 +148,7 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
         unitId: item.product.unitId,
         quantity: qty,
         costPrice: _receiving.costPriceOf(id),
+        expiryDate: _receiving.expiryDateOf(id),
       ));
     }
 
@@ -411,8 +418,13 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
 class _ReceivingEntry {
   double quantity;
   int costPrice; // ETB minor units (santim)
+  DateTime? expiryDate;
 
-  _ReceivingEntry({required this.quantity, required this.costPrice});
+  _ReceivingEntry({
+    required this.quantity,
+    required this.costPrice,
+    this.expiryDate,
+  });
 }
 
 /// Holds the receiving session quantities and costs and notifies listeners.
@@ -430,6 +442,9 @@ class _ReceivingController extends ChangeNotifier {
       _entries[productId]?.quantity ?? 0;
 
   int costPriceOf(String productId) => _entries[productId]?.costPrice ?? 0;
+
+  DateTime? expiryDateOf(String productId) =>
+      _entries[productId]?.expiryDate;
 
   void setQuantity(String productId, double qty) {
     final existing = _entries[productId];
@@ -453,13 +468,19 @@ class _ReceivingController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setEntry(String productId, double qty, int costPrice) {
+  void setEntry(
+    String productId,
+    double qty,
+    int costPrice, {
+    DateTime? expiryDate,
+  }) {
     if (qty <= 0) {
       _entries.remove(productId);
     } else {
       _entries[productId] = _ReceivingEntry(
         quantity: qty,
         costPrice: costPrice,
+        expiryDate: expiryDate,
       );
     }
     notifyListeners();
@@ -554,12 +575,15 @@ class _QuantitySheet extends StatefulWidget {
   final ProductWithStock item;
   final double initialQuantity;
   final int initialCostPrice;
-  final void Function(double quantity, int costPrice) onConfirm;
+  final DateTime? initialExpiryDate;
+  final void Function(double quantity, int costPrice, DateTime? expiryDate)
+      onConfirm;
 
   const _QuantitySheet({
     required this.item,
     required this.initialQuantity,
     required this.initialCostPrice,
+    required this.initialExpiryDate,
     required this.onConfirm,
   });
 
@@ -570,6 +594,7 @@ class _QuantitySheet extends StatefulWidget {
 class _QuantitySheetState extends State<_QuantitySheet> {
   late final TextEditingController _qtyController;
   late final TextEditingController _costController;
+  DateTime? _expiryDate;
 
   @override
   void initState() {
@@ -582,6 +607,10 @@ class _QuantitySheetState extends State<_QuantitySheet> {
           .toStringAsFixed(2)
           .replaceFirst(RegExp(r'\.?0+$'), ''),
     );
+    _expiryDate = widget.initialExpiryDate ??
+        (widget.item.product.hasExpiryDate
+            ? DateTime.now().add(const Duration(days: 30))
+            : null);
   }
 
   @override
@@ -589,6 +618,16 @@ class _QuantitySheetState extends State<_QuantitySheet> {
     _qtyController.dispose();
     _costController.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickExpiryDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _expiryDate ?? DateTime.now().add(const Duration(days: 30)),
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
+    );
+    if (picked != null) setState(() => _expiryDate = picked);
   }
 
   void _submit() {
@@ -606,7 +645,7 @@ class _QuantitySheetState extends State<_QuantitySheet> {
       );
       return;
     }
-    widget.onConfirm(qty, toMinorUnits(cost));
+    widget.onConfirm(qty, toMinorUnits(cost), _expiryDate);
   }
 
   @override
@@ -670,6 +709,32 @@ class _QuantitySheetState extends State<_QuantitySheet> {
             ),
             onSubmitted: (_) => _submit(),
           ),
+          if (widget.item.product.hasExpiryDate) ...[
+            const SizedBox(height: 16),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Expiry Date'),
+              subtitle: Text(
+                _expiryDate == null
+                    ? 'Not set'
+                    : '${_expiryDate!.day}/${_expiryDate!.month}/${_expiryDate!.year}',
+              ),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_expiryDate != null)
+                    IconButton(
+                      icon: const Icon(Icons.clear),
+                      onPressed: () => setState(() => _expiryDate = null),
+                    ),
+                  IconButton(
+                    icon: const Icon(Icons.calendar_today),
+                    onPressed: _pickExpiryDate,
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 20),
           ElevatedButton.icon(
             onPressed: _submit,

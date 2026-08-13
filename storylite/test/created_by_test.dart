@@ -13,6 +13,8 @@ import 'package:storylite/features/receiving/application/receiving_service.dart'
 import 'package:storylite/features/receiving/presentation/receipt_detail.dart';
 import 'package:storylite/features/sales/application/sale_service.dart';
 import 'package:storylite/features/sales/presentation/sale_detail.dart';
+
+import 'test_helpers.dart';
 import 'package:storylite/l10n/app_localizations.dart';
 
 void main() {
@@ -138,16 +140,5 @@ Future<void> _seed(AppDatabase db) async {
     costPrice: 3000,
     sellingPrice: 5000,
   ));
-  await db.into(db.stock).insert(StockCompanion.insert(
-    productId: 'p1',
-    quantityOnHand: 10,
-  ));
-  await db.into(db.inventoryCostLayer).insert(InventoryCostLayerCompanion.insert(
-    id: 'l1',
-    productId: 'p1',
-    originalQuantity: 10,
-    remainingQuantity: 10,
-    unitCost: 3000,
-    sourceTransactionId: 'seed',
-  ));
+  await seedBatch(db, productId: 'p1', quantity: 10, unitCost: 3000);
 }

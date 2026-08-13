@@ -20,7 +20,7 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
   final _quantityController = TextEditingController();
   final _reasonController = TextEditingController();
   ProductData? _product;
-  StockData? _stock;
+  double _quantityOnHand = 0;
   List<StockMovementData> _movements = [];
   bool _loading = true;
   bool _isSubmitting = false;
@@ -45,13 +45,13 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
     final stockService = StockService(db, outboxService);
 
     final product = await productService.getProduct(widget.productId);
-    final stock = await stockService.getStock(widget.productId);
+    final quantityOnHand = await stockService.getQuantityOnHand(widget.productId);
     final movements = await stockService.getMovements(widget.productId);
 
     if (mounted) {
       setState(() {
         _product = product;
-        _stock = stock;
+        _quantityOnHand = quantityOnHand;
         _movements = movements;
         _loading = false;
       });
@@ -131,7 +131,7 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
                 Text(_product?.name ?? '', style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 4),
                 Text(
-                  'Current stock: ${_stock?.quantityOnHand ?? 0}',
+                  'Current stock: $_quantityOnHand',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         color: Theme.of(context).colorScheme.primary,
                       ),

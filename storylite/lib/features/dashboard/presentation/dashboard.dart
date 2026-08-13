@@ -28,7 +28,7 @@ class _DashboardState extends State<Dashboard> with RouteAware {
   DateRange? _customRange;
   StoreActivitySummary? _summary;
   List<ProductWithStock> _lowStockProducts = [];
-  List<ProductData> _expiringProducts = [];
+  List<ExpiringBatchItem> _expiringProducts = [];
   int _zeroPriceProducts = 0;
   int _loadGeneration = 0;
 
@@ -77,7 +77,21 @@ class _DashboardState extends State<Dashboard> with RouteAware {
     );
     final lowStock = await productService.getLowStockProducts();
     final zeroPrice = await productService.getZeroPriceProducts();
-    final expiring = await productService.getExpiringProducts();
+    final expiringBatches = await productService.getExpiringBatches();
+
+    final products = {for (final p in await productService.getProducts()) p.id: p};
+    final units = {for (final u in await productService.getUnits()) u.id: u};
+
+    final expiring = [
+      for (final b in expiringBatches)
+        ExpiringBatchItem(
+          productId: b.productId,
+          productName: products[b.productId]?.name ?? '',
+          remainingQuantity: b.remainingQuantity,
+          unitSymbol: units[products[b.productId]?.unitId]?.symbol ?? '',
+          expiryDate: b.expiryDate!,
+        ),
+    ];
 
     if (!mounted || generation != _loadGeneration) return;
     setState(() {

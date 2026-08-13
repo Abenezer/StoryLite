@@ -7,7 +7,10 @@ import 'package:provider/provider.dart';
 
 import 'package:storylite/core/database/database.dart';
 import 'package:storylite/core/services/session_provider.dart';
+import 'package:storylite/core/services/stock_batch_service.dart';
 import 'package:storylite/features/receiving/presentation/receive_items.dart';
+
+import 'test_helpers.dart';
 
 void main() {
   late AppDatabase db;
@@ -121,10 +124,9 @@ void main() {
     expect(receipts, hasLength(1));
 
     // Stock increased: Sugar 23 + 20 = 43
-    final stock = await (db.select(db.stock))
-        .get()
-        .then((rows) => rows.firstWhere((s) => s.productId == 'p1'));
-    expect(stock.quantityOnHand, 43);
+    final onHand =
+        await StockBatchService(db).getQuantityOnHand('p1');
+    expect(onHand, 43);
   });
 
   testWidgets('receipt date is editable and persisted', (tester) async {
@@ -296,10 +298,7 @@ Future<void> _seed(AppDatabase db) async {
         costPrice: 3000,
         sellingPrice: 5000,
       ));
-  await db.into(db.stock).insert(StockCompanion.insert(
-        productId: 'p1',
-        quantityOnHand: 23,
-      ));
+  await seedBatch(db, productId: 'p1', quantity: 23, unitCost: 3000);
   await db.into(db.product).insert(ProductCompanion.insert(
         id: 'p2',
         name: 'Soap',
@@ -307,10 +306,7 @@ Future<void> _seed(AppDatabase db) async {
         costPrice: 1000,
         sellingPrice: 2500,
       ));
-  await db.into(db.stock).insert(StockCompanion.insert(
-        productId: 'p2',
-        quantityOnHand: 15,
-      ));
+  await seedBatch(db, productId: 'p2', quantity: 15, unitCost: 1000);
   await db.into(db.user).insert(UserCompanion.insert(
         id: 'owner1',
         name: 'Owner',

@@ -31,10 +31,10 @@ lib/
     ├── onboarding/     — First-run wizard: store name, owner, PIN, device ID
     ├── auth/           — PIN login, user selection
     ├── dashboard/      — Owner: sales/revenue/profit/stock alerts. Operator: action cards
-    ├── products/       — CRUD, categories, units, expiry dates, active/inactive filter
+    ├── products/       — CRUD, categories, units, hasExpiryDate flag, active/inactive filter
     ├── sales/          — Create sale (transactional), void sale (compensating movements)
-    ├── receiving/      — Receive items, on-the-fly product creation
-    ├── inventory/      — Stock list, stock adjustment (transactional)
+    ├── receiving/      — Receive items (per-batch expiry capture), on-the-fly product creation
+    ├── inventory/      — Stock list + batch breakdown, stock adjustment (transactional)
     └── settings/       — Store info, user management (owner-only)
 ```
 
@@ -46,11 +46,12 @@ architectural decisions behind them live in `docs/adr/`:
 - `0001` — offline-first, no cloud in V1
 - `0002` — money as integer minor units (Birr × 100), quantities as doubles
 - `0003` — UUIDv7 ids + per-device refNos (`SALE-{deviceId}-{sequence}`)
-- `0004` — FIFO cost layers are the cost authority for COGS and inventory value
+- `0004` — stock batches are the cost authority for COGS and inventory value (FEFO when expiry is tracked)
 - `0005` — sale void is compensation, not deletion
 - `0006` — outbox written in-transaction, write-only in V1
 - `0007` — receiving is the on-the-fly product creation path
 - `0008` — suppliers and customers are name-only parties with nullable document links
+- `0010` — `StockBatch` replaces `Stock` + `InventoryCostLayer`; expiry is per batch; `SaleItemBatch` ledger enables exact void restore
 
 The operational rules these decisions imply are in the Boundaries section below.
 
@@ -59,18 +60,25 @@ The operational rules these decisions imply are in the Boundaries section below.
 Run the whole suite with `flutter test`. Tests use an in-memory SQLite DB via
 `AppDatabase.forTesting(NativeDatabase.memory())`, seeded per-test, and torn down after.
 
-- `test/cost_layer_service_test.dart` — FIFO layer unit tests: CRUD immutability, oldest-first
-  consumption, insufficient-layer errors, inventory valuation, void restore, per-product
-  isolation, and an end-to-end scenario (100@40 + 50@45 → sell 120@60 = COGS 4900, profit 2300).
+- `test/stock_batch_service_test.dart` — batch unit tests: CRUD immutability, oldest-first
+  FIFO and FEFO (soonest-expiry first, untracked batches last) consumption,
+  insufficient-stock errors, inventory valuation, exact void restore, per-product
+  isolation, expiring-batch queries, and an end-to-end scenario
+  (100@40 + 50@45 → sell 120@60 = COGS 4900, profit 2300).
+- `test/sale_void_ledger_test.dart` — `SaleItemBatch` ledger rows per consumed batch, exact
+  batch restore on void (ledger kept append-only), expired-stock sale warning.
+- `test/stock_list_test.dart` — stock list shows derived on-hand + open-batch count and
+  navigates to the batch breakdown screen.
 - `test/receive_items_test.dart` — receiving widget flow, including on-the-fly product creation.
 - `test/create_sale_test.dart` — create-sale widget flow with a `GoRouter` + provider test harness.
 - `test/receiving_overflow_test.dart` — receiving quantity overflow guard.
 - `test/counterparty_service_test.dart` — supplier/customer look-up-or-create, autocomplete
   search, and capture on receiving and sale documents.
-- `test/migration_test.dart` — schema migrations: v3→v4 supplier/customer backfill from notes.
+- `test/migration_test.dart` — schema migrations: v5→v6 full wipe (no legacy `stock`/
+  `inventory_cost_layer` tables survive).
 
 Add a test file (or extend an existing one) whenever you change a business service or the
-inventory cost layer. For manual app checks, build + serve as above and open `http://localhost:8080`.
+batch layer. For manual app checks, build + serve as above and open `http://localhost:8080`.
 
 ## Boundaries
 
@@ -79,14 +87,13 @@ inventory cost layer. For manual app checks, build + serve as above and open `ht
 - Regenerate drift code (`dart run build_runner build`) after changing tables.dart.
 - Use `await context.push()` and reload data on return for list screens.
 - Create outbox events inside the same transaction as the business operation (ADR-0006).
-- Guard against negative stock before a transaction commits (sale, adjustment, cost layers).
-- Open cost layers inside the same transaction as the receiving/adjustment operation.
+- Guard against negative stock before a transaction commits (sale, adjustment, batch consumption).
+- Open stock batches inside the same transaction as the receiving/adjustment operation.
 
 **Never do:**
 - Re-read Product prices when computing SaleItem values — use historical snapshots (ADR-0004).
-- Mutate Stock.quantityOnHand outside a business service transaction.
-- Mutate `InventoryCostLayer.remainingQuantity` (or read historical Product prices) outside
-  `CostLayerService` — FIFO layers are the cost authority (ADR-0004).
+- Mutate `StockBatch.remainingQuantity` (or read historical Product prices) outside
+  `StockBatchService` — batches are the cost authority (ADR-0004, ADR-0010).
 - Use npm, yarn, or pip — this is a pure Flutter/Dart project managed by `flutter pub`.
 - Introduce cloud sync, backend, or network calls in V1.
 

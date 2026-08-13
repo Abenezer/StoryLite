@@ -45,7 +45,7 @@ class Product extends Table {
   BoolColumn get allowPriceOverride => boolean().withDefault(const Constant(false))();
   IntColumn get lowStockThreshold => integer().nullable()();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
-  DateTimeColumn get expiryDate => dateTime().nullable()();
+  BoolColumn get hasExpiryDate => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   TextColumn get createdBy => text().nullable()();
   TextColumn get createdByName => text().nullable()();
@@ -132,13 +132,29 @@ class ReceivingItem extends Table {
   TextColumn get unitSymbol => text()();
 }
 
-class Stock extends Table {
+class StockBatch extends Table {
+  TextColumn get id => text()();
   TextColumn get productId => text()();
-  RealColumn get quantityOnHand => real()();
-  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  RealColumn get originalQuantity => real()();
+  RealColumn get remainingQuantity => real()();
+  IntColumn get unitCost => integer()();
+  DateTimeColumn get receivedAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get expiryDate => dateTime().nullable()();
+  TextColumn get sourceTransactionId => text()();
+  TextColumn get receivingItemId => text().nullable()();
+}
+
+/// Ledger rows recording which batches a sale item consumed. Append-only: rows
+/// survive sale void (ADR-0005), where they drive exact per-batch restore.
+class SaleItemBatch extends Table {
+  TextColumn get saleItemId => text()();
+  TextColumn get batchId => text()();
+  RealColumn get consumedQuantity => real()();
+  IntColumn get unitCost => integer()();
+  IntColumn get consumedCost => integer()();
 
   @override
-  Set<Column> get primaryKey => {productId};
+  Set<Column> get primaryKey => {saleItemId, batchId};
 }
 
 class StockMovement extends Table {
@@ -171,14 +187,4 @@ class OutboxEvent extends Table {
   TextColumn get payload => text()();
   TextColumn get status => text().withDefault(const Constant('pending'))(); // pending | processed
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
-}
-
-class InventoryCostLayer extends Table {
-  TextColumn get id => text()();
-  TextColumn get productId => text()();
-  RealColumn get originalQuantity => real()();
-  RealColumn get remainingQuantity => real()();
-  IntColumn get unitCost => integer()();
-  DateTimeColumn get receivedAt => dateTime().withDefault(currentDateAndTime)();
-  TextColumn get sourceTransactionId => text()();
 }

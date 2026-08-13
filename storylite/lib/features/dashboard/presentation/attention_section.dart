@@ -1,12 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../../core/database/database.dart';
 import '../../../core/utils/date_format.dart';
 import '../../products/application/product_service.dart';
 
+class ExpiringBatchItem {
+  final String productId;
+  final String productName;
+  final double remainingQuantity;
+  final String unitSymbol;
+  final DateTime expiryDate;
+
+  const ExpiringBatchItem({
+    required this.productId,
+    required this.productName,
+    required this.remainingQuantity,
+    required this.unitSymbol,
+    required this.expiryDate,
+  });
+}
+
 class AttentionSection extends StatefulWidget {
   final List<ProductWithStock> lowStockProducts;
-  final List<ProductData> expiringProducts;
+  final List<ExpiringBatchItem> expiringProducts;
   final int zeroPriceProducts;
 
   const AttentionSection({
@@ -192,25 +207,25 @@ class _AttentionSectionState extends State<AttentionSection> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    ...widget.expiringProducts.take(5).map((p) {
-                      final isExpired = p.expiryDate != null &&
-                          p.expiryDate!.isBefore(DateTime.now());
+                    ...widget.expiringProducts.take(5).map((b) {
+                      final isExpired =
+                          b.expiryDate.isBefore(DateTime.now());
                       return ListTile(
                         dense: true,
-                        title: Text(p.name),
+                        title: Text(b.productName),
+                        subtitle: Text(
+                            '${_fmtQty(b.remainingQuantity)} ${b.unitSymbol}'),
                         trailing: Text(
-                          p.expiryDate != null
-                              ? (isExpired
-                                  ? 'EXPIRED ${formatDate(p.expiryDate!)}'
-                                  : formatDate(p.expiryDate!))
-                              : '',
+                          isExpired
+                              ? 'EXPIRED ${formatDate(b.expiryDate)}'
+                              : formatDate(b.expiryDate),
                           style: TextStyle(
                             color: isExpired ? redStrong : redMid,
                             fontWeight:
                                 isExpired ? FontWeight.w600 : FontWeight.normal,
                           ),
                         ),
-                        onTap: () => context.push('/products/${p.id}'),
+                        onTap: () => context.push('/products/${b.productId}'),
                       );
                     }),
                   ],

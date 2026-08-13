@@ -52,13 +52,15 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
             aggregateId: sale.id,
           );
 
-    if (mounted) setState(() {
+    if (mounted) {
+      setState(() {
       _sale = sale;
       _items = items;
       _customerName = customerName?.name;
       _creatorName = creatorName;
       _loading = false;
     });
+    }
   }
 
   Future<void> _voidSale() async {

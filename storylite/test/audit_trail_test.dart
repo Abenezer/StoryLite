@@ -11,6 +11,8 @@ import 'package:storylite/features/products/application/product_service.dart';
 import 'package:storylite/features/receiving/application/receiving_service.dart';
 import 'package:storylite/features/sales/application/sale_service.dart';
 
+import 'test_helpers.dart';
+
 void main() {
   late AppDatabase db;
   late AuthService auth;
@@ -180,6 +182,7 @@ void main() {
         costPrice: 1800,
         sellingPrice: 3000,
         allowPriceOverride: false,
+        hasExpiryDate: false,
         createdBy: 'owner1',
       );
 
@@ -368,16 +371,5 @@ Future<void> _seed(AppDatabase db) async {
     costPrice: 3000,
     sellingPrice: 5000,
   ));
-  await db.into(db.stock).insert(StockCompanion.insert(
-    productId: 'p1',
-    quantityOnHand: 10,
-  ));
-  await db.into(db.inventoryCostLayer).insert(InventoryCostLayerCompanion.insert(
-    id: 'l1',
-    productId: 'p1',
-    originalQuantity: 10,
-    remainingQuantity: 10,
-    unitCost: 3000,
-    sourceTransactionId: 'seed',
-  ));
+  await seedBatch(db, productId: 'p1', quantity: 10, unitCost: 3000);
 }

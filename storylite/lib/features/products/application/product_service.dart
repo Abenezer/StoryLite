@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/actor_resolver.dart';
 import '../../../core/services/outbox_service.dart';
+import '../../../core/services/stock_batch_service.dart';
 
 const _uuid = Uuid();
 
@@ -10,10 +11,12 @@ class ProductService {
   final AppDatabase _db;
   final OutboxService _outbox;
   final ActorResolver _actors;
+  final StockBatchService _batchService;
 
   ProductService(this._db)
       : _outbox = OutboxService(_db),
-        _actors = ActorResolver(_db);
+        _actors = ActorResolver(_db),
+        _batchService = StockBatchService(_db);
 
   Future<ProductData> createProduct({
     required String name,
@@ -23,7 +26,7 @@ class ProductService {
     required int sellingPrice,
     bool allowPriceOverride = false,
     int? lowStockThreshold,
-    DateTime? expiryDate,
+    bool hasExpiryDate = false,
     required String createdBy,
   }) async {
     final id = _uuid.v7();
@@ -37,14 +40,9 @@ class ProductService {
         sellingPrice: sellingPrice,
         allowPriceOverride: Value(allowPriceOverride),
         lowStockThreshold: lowStockThreshold != null ? Value(lowStockThreshold) : const Value.absent(),
-        expiryDate: expiryDate != null ? Value(expiryDate) : const Value.absent(),
+        hasExpiryDate: Value(hasExpiryDate),
         createdBy: createdBy.isEmpty ? const Value.absent() : Value(createdBy),
         createdByName: await _actors.actorName(createdBy).then((n) => n != null ? Value(n) : const Value.absent()),
-      ));
-
-      await _db.into(_db.stock).insert(StockCompanion.insert(
-        productId: id,
-        quantityOnHand: 0,
       ));
 
       await _db.into(_db.outboxEvent).insert(_outbox.createEvent(
@@ -70,7 +68,7 @@ class ProductService {
     required int sellingPrice,
     required bool allowPriceOverride,
     int? lowStockThreshold,
-    DateTime? expiryDate,
+    required bool hasExpiryDate,
     required String createdBy,
   }) async {
     await _db.transaction(() async {
@@ -86,7 +84,7 @@ class ProductService {
           sellingPrice: Value(sellingPrice),
           allowPriceOverride: Value(allowPriceOverride),
           lowStockThreshold: lowStockThreshold != null ? Value(lowStockThreshold) : const Value.absent(),
-          expiryDate: expiryDate != null ? Value(expiryDate) : const Value.absent(),
+          hasExpiryDate: Value(hasExpiryDate),
         ),
       );
 
@@ -138,11 +136,15 @@ class ProductService {
         .get();
   }
 
-  Future<List<ProductData>> getExpiringProducts({int daysThreshold = 30}) async {
-    final threshold = DateTime.now().add(Duration(days: daysThreshold));
-    return (_db.select(_db.product)
-      ..where((p) => p.expiryDate.isSmallerOrEqualValue(threshold) & p.isActive.equals(true)))
-        .get();
+  /// Open batches expiring within the threshold (or already expired), soonest
+  /// first. Used by the dashboard alerts.
+  Future<List<StockBatchData>> getExpiringBatches({int daysThreshold = 30}) {
+    return _batchService.getExpiringBatches(days: daysThreshold);
+  }
+
+  /// Soonest open-batch expiry per product. Used for the product list badge.
+  Future<Map<String, DateTime>> getSoonestOpenExpiryByProduct() {
+    return _batchService.getSoonestExpiryByProduct();
   }
 
   Future<List<ProductWithStock>> getLowStockProducts() async {
@@ -155,18 +157,18 @@ class ProductService {
 
   Future<List<ProductWithStock>> getProductsWithStock({String? search, bool showOnlyInactive = false}) async {
     final products = await getProducts(search: search, showOnlyInactive: showOnlyInactive);
-    final stocks = await _db.select(_db.stock).get();
+    final onHand = await _batchService.getQuantityOnHandByProduct();
+    final batchCounts = await _batchService.getOpenBatchCounts();
     final units = await _db.select(_db.unit).get();
 
-    final stockMap = {for (final s in stocks) s.productId: s};
     final unitMap = {for (final u in units) u.id: u};
 
     return products.map((p) {
-      final stock = stockMap[p.id];
       final unit = unitMap[p.unitId];
       return ProductWithStock(
         product: p,
-        quantityOnHand: stock?.quantityOnHand ?? 0,
+        quantityOnHand: onHand[p.id] ?? 0,
+        openBatchCount: batchCounts[p.id] ?? 0,
         unitSymbol: unit?.symbol ?? '',
         unitName: unit?.name ?? '',
       );
@@ -316,12 +318,17 @@ class ProductService {
 class ProductWithStock {
   final ProductData product;
   final double quantityOnHand;
+
+  /// Number of open batches behind the on-hand quantity. Shown on the stock
+  /// list so users know stock spans multiple costs/expiries.
+  final int openBatchCount;
   final String unitSymbol;
   final String unitName;
 
   ProductWithStock({
     required this.product,
     required this.quantityOnHand,
+    required this.openBatchCount,
     required this.unitSymbol,
     required this.unitName,
   });

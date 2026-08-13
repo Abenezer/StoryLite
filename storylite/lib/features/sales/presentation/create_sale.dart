@@ -138,7 +138,7 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
       final outboxService = OutboxService(db);
       final saleService = SaleService(db, outboxService);
 
-      await saleService.createSale(
+      final result = await saleService.createSale(
         createdBy: session.userId ?? '',
         items: items,
         customer: _customerController.text,
@@ -149,7 +149,14 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
       Navigator.of(context).pop(); // close checkout sheet
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Sale completed')),
+        SnackBar(
+          content: Text(
+            result.expiredProductNames.isEmpty
+                ? 'Sale completed'
+                : 'Sale completed. Warning: sold expired stock of '
+                    '${result.expiredProductNames.join(', ')}',
+          ),
+        ),
       );
       context.pop();
     } catch (e) {

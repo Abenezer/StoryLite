@@ -28,10 +28,10 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   ProductCategoryData? _selectedCategory;
   UnitData? _selectedUnit;
   bool _allowPriceOverride = false;
+  bool _hasExpiryDate = false;
   bool _isSubmitting = false;
   bool _isLoading = true;
   ProductData? _existingProduct;
-  DateTime? _expiryDate;
 
   @override
   void initState() {
@@ -64,7 +64,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         _sellingPriceController.text = fromMinorUnits(product.sellingPrice).toString();
         _lowStockThresholdController.text = product.lowStockThreshold?.toString() ?? '';
         _allowPriceOverride = product.allowPriceOverride;
-        _expiryDate = product.expiryDate;
+        _hasExpiryDate = product.hasExpiryDate;
         _selectedCategory = categories.where((c) => c.id == product.categoryId).firstOrNull;
         _selectedUnit = units.where((u) => u.id == product.unitId).firstOrNull;
       }
@@ -106,7 +106,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           sellingPrice: sellingPrice,
           allowPriceOverride: _allowPriceOverride,
           lowStockThreshold: lowStockThreshold,
-          expiryDate: _expiryDate,
+          hasExpiryDate: _hasExpiryDate,
           createdBy: createdBy,
         );
       } else {
@@ -118,7 +118,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           sellingPrice: sellingPrice,
           allowPriceOverride: _allowPriceOverride,
           lowStockThreshold: lowStockThreshold,
-          expiryDate: _expiryDate,
+          hasExpiryDate: _hasExpiryDate,
           createdBy: createdBy,
         );
       }
@@ -148,16 +148,6 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       );
       context.pop();
     }
-  }
-
-  Future<void> _pickExpiryDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _expiryDate ?? DateTime.now().add(const Duration(days: 30)),
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
-    );
-    if (picked != null) setState(() => _expiryDate = picked);
   }
 
   @override
@@ -259,25 +249,13 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
             keyboardType: TextInputType.number,
           ),
           const SizedBox(height: 16),
-          ListTile(
-            title: const Text('Expiry Date'),
-            subtitle: Text(_expiryDate != null
-                ? '${_expiryDate!.day}/${_expiryDate!.month}/${_expiryDate!.year}'
-                : 'Not set'),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (_expiryDate != null)
-                  IconButton(
-                    icon: const Icon(Icons.clear),
-                    onPressed: () => setState(() => _expiryDate = null),
-                  ),
-                IconButton(
-                  icon: const Icon(Icons.calendar_today),
-                  onPressed: _pickExpiryDate,
-                ),
-              ],
-            ),
+          SwitchListTile(
+            title: const Text('Track Expiry Date'),
+            subtitle: const Text(
+                'Ask for an expiry date when this product is received'),
+            value: _hasExpiryDate,
+            onChanged: (v) => setState(() => _hasExpiryDate = v),
+            contentPadding: EdgeInsets.zero,
           ),
           const SizedBox(height: 32),
           ElevatedButton(
