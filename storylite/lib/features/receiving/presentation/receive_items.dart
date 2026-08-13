@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
-import '../../../core/services/auth_service.dart';
 import '../../../core/services/counterparty_service.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../../core/services/session_provider.dart';
@@ -152,22 +151,11 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
     final session = context.read<SessionProvider>();
     try {
       final db = context.read<AppDatabase>();
-      final productService = ProductService(db);
       final outboxService = OutboxService(db);
-      final receivingService =
-          ReceivingService(db, outboxService, productService, AuthService(db));
-
-      final sessionOperator = session.userId;
-      String operatorId = (sessionOperator != null && sessionOperator.isNotEmpty)
-          ? sessionOperator
-          : '';
-      if (operatorId.isEmpty) {
-        final owner = db.select(db.user)..where((u) => u.role.equals('owner'));
-        operatorId = (await owner.getSingleOrNull())?.id ?? '';
-      }
+      final receivingService = ReceivingService(db, outboxService, ProductService(db));
 
       await receivingService.receiveItems(
-        operatorId: operatorId,
+        createdBy: session.userId ?? '',
         items: items,
         supplier: _supplierController.text,
         receiptDate: _receiptDate,

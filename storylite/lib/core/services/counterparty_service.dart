@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import '../database/database.dart';
+import 'actor_resolver.dart';
 
 const _uuid = Uuid();
 
@@ -11,13 +12,15 @@ const _uuid = Uuid();
 /// so lookups are the only place that guarantees a single record per spelling.
 class CounterpartyService {
   final AppDatabase _db;
+  final ActorResolver _actors;
 
-  CounterpartyService(this._db);
+  CounterpartyService(this._db) : _actors = ActorResolver(_db);
 
   /// Returns the supplier with [name], creating it if it does not exist.
   ///
-  /// The name is trimmed; a blank name throws [ArgumentError].
-  Future<SupplierData> resolveOrCreateSupplier(String name) {
+  /// The name is trimmed; a blank name throws [ArgumentError]. Newly created
+  /// suppliers record [createdBy] (the document creator) as their creator.
+  Future<SupplierData> resolveOrCreateSupplier(String name, {required String createdBy}) {
     final trimmed = name.trim();
     if (trimmed.isEmpty) {
       throw ArgumentError.value(name, 'name', 'must not be blank');
@@ -27,14 +30,15 @@ class CounterpartyService {
             ..where((s) => s.name.lower().equals(_asciiLower(trimmed))))
           .getSingleOrNull();
       if (existing != null) return existing;
-      return _newSupplier(_uuid.v7(), trimmed);
+      return _newSupplier(_uuid.v7(), trimmed, createdBy);
     });
   }
 
   /// Returns the customer with [name], creating it if it does not exist.
   ///
-  /// The name is trimmed; a blank name throws [ArgumentError].
-  Future<CustomerData> resolveOrCreateCustomer(String name) {
+  /// The name is trimmed; a blank name throws [ArgumentError]. Newly created
+  /// customers record [createdBy] (the document creator) as their creator.
+  Future<CustomerData> resolveOrCreateCustomer(String name, {required String createdBy}) {
     final trimmed = name.trim();
     if (trimmed.isEmpty) {
       throw ArgumentError.value(name, 'name', 'must not be blank');
@@ -44,13 +48,18 @@ class CounterpartyService {
             ..where((c) => c.name.lower().equals(_asciiLower(trimmed))))
           .getSingleOrNull();
       if (existing != null) return existing;
-      return _newCustomer(_uuid.v7(), trimmed);
+      return _newCustomer(_uuid.v7(), trimmed, createdBy);
     });
   }
 
-  Future<SupplierData> _newSupplier(String id, String name) async {
+  Future<SupplierData> _newSupplier(String id, String name, String createdBy) async {
     return await _db.into(_db.supplier).insertReturning(
-          SupplierCompanion.insert(id: id, name: name),
+          SupplierCompanion.insert(
+            id: id,
+            name: name,
+            createdBy: createdBy.isEmpty ? const Value.absent() : Value(createdBy),
+            createdByName: await _actors.actorName(createdBy).then((n) => n != null ? Value(n) : const Value.absent()),
+          ),
         );
   }
 
@@ -64,9 +73,14 @@ class CounterpartyService {
         .getSingleOrNull();
   }
 
-  Future<CustomerData> _newCustomer(String id, String name) async {
+  Future<CustomerData> _newCustomer(String id, String name, String createdBy) async {
     return await _db.into(_db.customer).insertReturning(
-          CustomerCompanion.insert(id: id, name: name),
+          CustomerCompanion.insert(
+            id: id,
+            name: name,
+            createdBy: createdBy.isEmpty ? const Value.absent() : Value(createdBy),
+            createdByName: await _actors.actorName(createdBy).then((n) => n != null ? Value(n) : const Value.absent()),
+          ),
         );
   }
 

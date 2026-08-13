@@ -20,6 +20,8 @@ class ProductCategory extends Table {
   TextColumn get name => text()();
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get createdBy => text().nullable()();
+  TextColumn get createdByName => text().nullable()();
 }
 
 class Unit extends Table {
@@ -29,6 +31,8 @@ class Unit extends Table {
   BoolColumn get allowsDecimals => boolean().withDefault(const Constant(false))();
   BoolColumn get isPreset => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get createdBy => text().nullable()();
+  TextColumn get createdByName => text().nullable()();
 }
 
 class Product extends Table {
@@ -43,6 +47,8 @@ class Product extends Table {
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
   DateTimeColumn get expiryDate => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get createdBy => text().nullable()();
+  TextColumn get createdByName => text().nullable()();
 }
 
 class Settings extends Table {
@@ -66,7 +72,7 @@ class Sale extends Table {
   TextColumn get id => text()();
   TextColumn get refNo => text()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
-  TextColumn get operatorId => text()();
+  TextColumn get createdBy => text()();
   IntColumn get totalAmount => integer()();
   TextColumn get saleStatus => text().withDefault(const Constant('active'))(); // active | voided
   DateTimeColumn get voidedAt => dateTime().nullable()();
@@ -77,12 +83,16 @@ class Supplier extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get createdBy => text().nullable()();
+  TextColumn get createdByName => text().nullable()();
 }
 
 class Customer extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get createdBy => text().nullable()();
+  TextColumn get createdByName => text().nullable()();
 }
 
 class SaleItem extends Table {
@@ -105,7 +115,7 @@ class Receiving extends Table {
   TextColumn get refNo => text()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get receiptDate => dateTime().nullable()();
-  TextColumn get operatorId => text()();
+  TextColumn get createdBy => text()();
   TextColumn get notes => text().nullable()();
   TextColumn get supplierId => text().nullable()();
 }
@@ -149,7 +159,7 @@ class StockAdjustment extends Table {
   RealColumn get newQuantity => real()();
   RealColumn get quantityChange => real()();
   TextColumn get reason => text()();
-  TextColumn get operatorId => text()();
+  TextColumn get createdBy => text()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
@@ -159,6 +169,7 @@ class OutboxEvent extends Table {
   TextColumn get aggregateType => text()();
   TextColumn get aggregateId => text()();
   TextColumn get payload => text()();
+  TextColumn get status => text().withDefault(const Constant('pending'))(); // pending | processed
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 

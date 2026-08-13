@@ -4,7 +4,6 @@ import 'package:drift/native.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:storylite/core/database/database.dart';
-import 'package:storylite/core/services/auth_service.dart';
 import 'package:storylite/core/services/counterparty_service.dart';
 import 'package:storylite/core/services/outbox_service.dart';
 import 'package:storylite/features/products/application/product_service.dart';
@@ -27,7 +26,7 @@ void main() {
   group('CounterpartyService lookups', () {
     test('resolveOrCreateSupplier creates and returns a new supplier', () async {
       final service = CounterpartyService(db);
-      final supplier = await service.resolveOrCreateSupplier('  Acme Traders  ');
+      final supplier = await service.resolveOrCreateSupplier('  Acme Traders  ', createdBy: 'op1');
 
       expect(supplier.name, 'Acme Traders');
       final rows = await (db.select(db.supplier)).get();
@@ -43,7 +42,7 @@ void main() {
           ));
 
       final service = CounterpartyService(db);
-      final supplier = await service.resolveOrCreateSupplier('acme traders');
+      final supplier = await service.resolveOrCreateSupplier('acme traders', createdBy: 'op1');
 
       final rows = await (db.select(db.supplier)).get();
       expect(rows, hasLength(1));
@@ -53,8 +52,8 @@ void main() {
     test('resolveOrCreateSupplier does not duplicate an accented name',
         () async {
       final service = CounterpartyService(db);
-      final first = await service.resolveOrCreateSupplier('Étienne Traders');
-      final second = await service.resolveOrCreateSupplier('Étienne Traders');
+      final first = await service.resolveOrCreateSupplier('Étienne Traders', createdBy: 'op1');
+      final second = await service.resolveOrCreateSupplier('Étienne Traders', createdBy: 'op1');
 
       expect(second.id, first.id);
       final rows = await (db.select(db.supplier)).get();
@@ -64,7 +63,7 @@ void main() {
     test('resolveOrCreateCustomer creates and returns a new customer',
         () async {
       final service = CounterpartyService(db);
-      final customer = await service.resolveOrCreateCustomer('Meklit');
+      final customer = await service.resolveOrCreateCustomer('Meklit', createdBy: 'op1');
 
       expect(customer.name, 'Meklit');
       final rows = await (db.select(db.customer)).get();
@@ -75,11 +74,11 @@ void main() {
     test('resolveOrCreate throws on empty or whitespace names', () async {
       final service = CounterpartyService(db);
       expect(
-        () => service.resolveOrCreateSupplier('   '),
+        () => service.resolveOrCreateSupplier('   ', createdBy: 'op1'),
         throwsA(isA<ArgumentError>()),
       );
       expect(
-        () => service.resolveOrCreateCustomer(''),
+        () => service.resolveOrCreateCustomer('', createdBy: 'op1'),
         throwsA(isA<ArgumentError>()),
       );
     });
@@ -123,7 +122,7 @@ void main() {
 
       final service = _receivingService(db);
       final receipt = await service.receiveItems(
-        operatorId: 'op1',
+        createdBy: 'op1',
         items: [_receivingInput('p1', 10, 800)],
         supplier: '  Acme Traders  ',
       );
@@ -147,7 +146,7 @@ void main() {
 
       final service = _receivingService(db);
       await service.receiveItems(
-        operatorId: 'op1',
+        createdBy: 'op1',
         items: [_receivingInput('p1', 10, 800)],
         supplier: 'acme traders',
       );
@@ -166,7 +165,7 @@ void main() {
 
       final service = _receivingService(db);
       await service.receiveItems(
-        operatorId: 'op1',
+        createdBy: 'op1',
         items: [_receivingInput('p1', 10, 800)],
       );
 
@@ -182,7 +181,7 @@ void main() {
 
       final service = _receivingService(db);
       await service.receiveItems(
-        operatorId: 'op1',
+        createdBy: 'op1',
         items: [_receivingInput('p1', 10, 800)],
         notes: 'Paid in cash',
         supplier: 'Acme Traders',
@@ -201,7 +200,7 @@ void main() {
 
       final service = _saleService(db);
       final result = await service.createSale(
-        operatorId: 'op1',
+        createdBy: 'op1',
         items: [_saleInput('p1', 1)],
         customer: '  Meklit  ',
       );
@@ -224,7 +223,7 @@ void main() {
 
       final service = _saleService(db);
       await service.createSale(
-        operatorId: 'op1',
+        createdBy: 'op1',
         items: [_saleInput('p1', 1)],
         customer: 'meklit',
       );
@@ -243,7 +242,7 @@ void main() {
 
       final service = _saleService(db);
       await service.createSale(
-        operatorId: 'op1',
+        createdBy: 'op1',
         items: [_saleInput('p1', 1)],
       );
 
@@ -259,13 +258,12 @@ void main() {
 ReceivingService _receivingService(AppDatabase db) {
   final outbox = OutboxService(db);
   final products = ProductService(db);
-  return ReceivingService(db, outbox, products, AuthService(db));
+  return ReceivingService(db, outbox, products);
 }
 
 SaleService _saleService(AppDatabase db) {
   final outbox = OutboxService(db);
-  final products = ProductService(db);
-  return SaleService(db, outbox, products, AuthService(db));
+  return SaleService(db, outbox);
 }
 
 ReceivingInput _receivingInput(String productId, double qty, int cost) {

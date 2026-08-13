@@ -293,5 +293,21 @@
   "ok": "እሺ",
   "error": "ስህተት",
   "success": "ተሳክቷል",
-  "loading": "በመጫን ላይ..."
+  "loading": "በመጫን ላይ...",
+  "activity": "እንቅስቃሴ",
+  "allEvents": "ሁሉም",
+  "eventSaleCreated": "ሽያጭ ተፈጠረ",
+  "eventSaleVoided": "ሽያጭ ተሰርዟል",
+  "eventReceivingCreated": "እቃዎች ተቀብለዋል",
+  "eventStockAdjusted": "ክምችት ተስተካክሏል",
+  "eventProductCreated": "ምርት ተፈጠረ",
+  "eventProductUpdated": "ምርት ተሻሽሏል",
+  "eventCategoryCreated": "ምድብ ተፈጠረ",
+  "eventUnitCreated": "ክፍል ተፈጠረ",
+  "eventUserCreated": "ተጠቃሚ ተፈጠረ",
+  "eventUserDeleted": "ተጠቃሚ ተሰርዟል",
+  "createdBy": "በ{name} የተፈጠረ",
+  "noActivityYet": "እስካሁን እንቅስቃሴ የለም",
+  "noActivityMatches": "ከዚህ ማጣሪያ ጋር የሚስማማ እንቅስቃሴ የለም",
+  "deviceLabel": "መሣሪያ {id}"
 }

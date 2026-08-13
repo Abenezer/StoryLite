@@ -693,4 +693,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loading => 'Loading...';
+
+  @override
+  String get activity => 'Activity';
+
+  @override
+  String get allEvents => 'All';
+
+  @override
+  String get eventSaleCreated => 'Sale created';
+
+  @override
+  String get eventSaleVoided => 'Sale voided';
+
+  @override
+  String get eventReceivingCreated => 'Items received';
+
+  @override
+  String get eventStockAdjusted => 'Stock adjusted';
+
+  @override
+  String get eventProductCreated => 'Product created';
+
+  @override
+  String get eventProductUpdated => 'Product updated';
+
+  @override
+  String get eventCategoryCreated => 'Category created';
+
+  @override
+  String get eventUnitCreated => 'Unit created';
+
+  @override
+  String get eventUserCreated => 'User created';
+
+  @override
+  String get eventUserDeleted => 'User deleted';
+
+  @override
+  String createdBy(String name) {
+    return 'Created by $name';
+  }
+
+  @override
+  String get noActivityYet => 'No activity yet';
+
+  @override
+  String get noActivityMatches => 'No activity matches this filter';
+
+  @override
+  String deviceLabel(int id) {
+    return 'Device $id';
+  }
 }

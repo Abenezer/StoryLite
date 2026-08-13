@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/auth_service.dart';
+import '../../../core/services/session_provider.dart';
 
 class UserManagementScreen extends StatefulWidget {
   const UserManagementScreen({super.key});
@@ -91,6 +92,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
         name: nameController.text.trim(),
         pin: pinController.text.trim(),
         role: 'operator',
+        actingUserId: context.read<SessionProvider>().userId ?? '',
       );
       _loadUsers();
     }
@@ -115,7 +117,8 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
     if (confirmed == true) {
       final db = context.read<AppDatabase>();
       final authService = AuthService(db);
-      await authService.deleteUser(id);
+      await authService.deleteUser(id,
+          actingUserId: context.read<SessionProvider>().userId ?? '');
       _loadUsers();
     }
   }

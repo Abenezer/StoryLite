@@ -1,13 +1,12 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/database/database.dart';
+import '../../../core/services/actor_resolver.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../../core/services/cost_layer_service.dart';
 import '../../../core/services/counterparty_service.dart';
 import '../../../core/utils/ref_no.dart';
 import '../../products/application/product_service.dart';
-import '../../../core/services/auth_service.dart';
-import '../../onboarding/application/onboarding_service.dart';
 
 const _uuid = Uuid();
 
@@ -33,12 +32,13 @@ class ReceivingService {
   final AppDatabase _db;
   final OutboxService _outboxService;
   final ProductService _productService;
-  final AuthService _authService;
+  final ActorResolver _actors;
 
-  ReceivingService(this._db, this._outboxService, this._productService, this._authService);
+  ReceivingService(this._db, this._outboxService, this._productService)
+      : _actors = ActorResolver(_db);
 
   Future<ReceivingData> receiveItems({
-    required String operatorId,
+    required String createdBy,
     required List<ReceivingInput> items,
     String? notes,
     String? supplier,
@@ -48,19 +48,18 @@ class ReceivingService {
     ReceivingData? result;
 
     await _db.transaction(() async {
-      final onboardingService = OnboardingService(_db, _authService);
-      final deviceId = await onboardingService.getDeviceId();
+      final deviceId = await _actors.deviceId();
       final refNo = await generateRefNo(_db, deviceId, 'receiving');
 
       String? supplierId;
       if (supplier != null && supplier.trim().isNotEmpty) {
-        supplierId = (await CounterpartyService(_db).resolveOrCreateSupplier(supplier)).id;
+        supplierId = (await CounterpartyService(_db).resolveOrCreateSupplier(supplier, createdBy: createdBy)).id;
       }
 
       await _db.into(_db.receiving).insert(ReceivingCompanion.insert(
         id: receivingId,
         refNo: refNo,
-        operatorId: operatorId,
+        createdBy: createdBy,
         supplierId: Value(supplierId),
         receiptDate: receiptDate != null ? Value(receiptDate) : const Value.absent(),
         notes: notes != null && notes.isNotEmpty
@@ -68,10 +67,13 @@ class ReceivingService {
             : const Value.absent(),
       ));
 
+      int totalCost = 0;
+
       for (final item in items) {
         final unit = await _productService.getUnit(item.unitId);
         final unitName = unit?.name ?? '';
         final unitSymbol = unit?.symbol ?? '';
+        totalCost += (item.costPrice * item.quantity).round();
 
         String productId;
         String productName;
@@ -96,11 +98,23 @@ class ReceivingService {
             unitId: item.unitId,
             costPrice: item.costPrice,
             sellingPrice: 0,
+            createdBy: createdBy.isEmpty ? const Value.absent() : Value(createdBy),
+            createdByName: await _actors.actorName(createdBy).then((n) => n != null ? Value(n) : const Value.absent()),
           ));
 
           await _db.into(_db.stock).insert(StockCompanion.insert(
             productId: productId,
             quantityOnHand: 0,
+          ));
+
+          await _db.into(_db.outboxEvent).insert(_outboxService.createEvent(
+            eventType: 'product_created',
+            aggregateType: 'product',
+            aggregateId: productId,
+            payload: {'name': productName},
+            actorId: createdBy.isEmpty ? null : createdBy,
+            actorName: await _actors.actorName(createdBy),
+            deviceId: deviceId,
           ));
         }
 
@@ -155,6 +169,10 @@ class ReceivingService {
         aggregateType: 'receiving',
         aggregateId: receivingId,
         payload: {'refNo': refNo},
+        actorId: createdBy,
+        actorName: await _actors.actorName(createdBy),
+        deviceId: deviceId,
+        detail: {'totalCost': totalCost},
       ));
 
       result = await ((_db.select(_db.receiving)..where((r) => r.id.equals(receivingId)))).getSingle();

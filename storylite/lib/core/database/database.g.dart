@@ -707,8 +707,37 @@ class $ProductCategoryTable extends ProductCategory
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, name, sortOrder, createdAt];
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdByNameMeta = const VerificationMeta(
+    'createdByName',
+  );
+  @override
+  late final GeneratedColumn<String> createdByName = GeneratedColumn<String>(
+    'created_by_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    sortOrder,
+    createdAt,
+    createdBy,
+    createdByName,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -746,6 +775,21 @@ class $ProductCategoryTable extends ProductCategory
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
     }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    }
+    if (data.containsKey('created_by_name')) {
+      context.handle(
+        _createdByNameMeta,
+        createdByName.isAcceptableOrUnknown(
+          data['created_by_name']!,
+          _createdByNameMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -771,6 +815,14 @@ class $ProductCategoryTable extends ProductCategory
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      ),
+      createdByName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by_name'],
+      ),
     );
   }
 
@@ -786,11 +838,15 @@ class ProductCategoryData extends DataClass
   final String name;
   final int sortOrder;
   final DateTime createdAt;
+  final String? createdBy;
+  final String? createdByName;
   const ProductCategoryData({
     required this.id,
     required this.name,
     required this.sortOrder,
     required this.createdAt,
+    this.createdBy,
+    this.createdByName,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -799,6 +855,12 @@ class ProductCategoryData extends DataClass
     map['name'] = Variable<String>(name);
     map['sort_order'] = Variable<int>(sortOrder);
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || createdBy != null) {
+      map['created_by'] = Variable<String>(createdBy);
+    }
+    if (!nullToAbsent || createdByName != null) {
+      map['created_by_name'] = Variable<String>(createdByName);
+    }
     return map;
   }
 
@@ -808,6 +870,12 @@ class ProductCategoryData extends DataClass
       name: Value(name),
       sortOrder: Value(sortOrder),
       createdAt: Value(createdAt),
+      createdBy: createdBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdBy),
+      createdByName: createdByName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdByName),
     );
   }
 
@@ -821,6 +889,8 @@ class ProductCategoryData extends DataClass
       name: serializer.fromJson<String>(json['name']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      createdBy: serializer.fromJson<String?>(json['createdBy']),
+      createdByName: serializer.fromJson<String?>(json['createdByName']),
     );
   }
   @override
@@ -831,6 +901,8 @@ class ProductCategoryData extends DataClass
       'name': serializer.toJson<String>(name),
       'sortOrder': serializer.toJson<int>(sortOrder),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'createdBy': serializer.toJson<String?>(createdBy),
+      'createdByName': serializer.toJson<String?>(createdByName),
     };
   }
 
@@ -839,11 +911,17 @@ class ProductCategoryData extends DataClass
     String? name,
     int? sortOrder,
     DateTime? createdAt,
+    Value<String?> createdBy = const Value.absent(),
+    Value<String?> createdByName = const Value.absent(),
   }) => ProductCategoryData(
     id: id ?? this.id,
     name: name ?? this.name,
     sortOrder: sortOrder ?? this.sortOrder,
     createdAt: createdAt ?? this.createdAt,
+    createdBy: createdBy.present ? createdBy.value : this.createdBy,
+    createdByName: createdByName.present
+        ? createdByName.value
+        : this.createdByName,
   );
   ProductCategoryData copyWithCompanion(ProductCategoryCompanion data) {
     return ProductCategoryData(
@@ -851,6 +929,10 @@ class ProductCategoryData extends DataClass
       name: data.name.present ? data.name.value : this.name,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      createdByName: data.createdByName.present
+          ? data.createdByName.value
+          : this.createdByName,
     );
   }
 
@@ -860,13 +942,16 @@ class ProductCategoryData extends DataClass
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('sortOrder: $sortOrder, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdByName: $createdByName')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, sortOrder, createdAt);
+  int get hashCode =>
+      Object.hash(id, name, sortOrder, createdAt, createdBy, createdByName);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -874,7 +959,9 @@ class ProductCategoryData extends DataClass
           other.id == this.id &&
           other.name == this.name &&
           other.sortOrder == this.sortOrder &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.createdBy == this.createdBy &&
+          other.createdByName == this.createdByName);
 }
 
 class ProductCategoryCompanion extends UpdateCompanion<ProductCategoryData> {
@@ -882,12 +969,16 @@ class ProductCategoryCompanion extends UpdateCompanion<ProductCategoryData> {
   final Value<String> name;
   final Value<int> sortOrder;
   final Value<DateTime> createdAt;
+  final Value<String?> createdBy;
+  final Value<String?> createdByName;
   final Value<int> rowid;
   const ProductCategoryCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.createdByName = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ProductCategoryCompanion.insert({
@@ -895,6 +986,8 @@ class ProductCategoryCompanion extends UpdateCompanion<ProductCategoryData> {
     required String name,
     this.sortOrder = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.createdByName = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name);
@@ -903,6 +996,8 @@ class ProductCategoryCompanion extends UpdateCompanion<ProductCategoryData> {
     Expression<String>? name,
     Expression<int>? sortOrder,
     Expression<DateTime>? createdAt,
+    Expression<String>? createdBy,
+    Expression<String>? createdByName,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -910,6 +1005,8 @@ class ProductCategoryCompanion extends UpdateCompanion<ProductCategoryData> {
       if (name != null) 'name': name,
       if (sortOrder != null) 'sort_order': sortOrder,
       if (createdAt != null) 'created_at': createdAt,
+      if (createdBy != null) 'created_by': createdBy,
+      if (createdByName != null) 'created_by_name': createdByName,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -919,6 +1016,8 @@ class ProductCategoryCompanion extends UpdateCompanion<ProductCategoryData> {
     Value<String>? name,
     Value<int>? sortOrder,
     Value<DateTime>? createdAt,
+    Value<String?>? createdBy,
+    Value<String?>? createdByName,
     Value<int>? rowid,
   }) {
     return ProductCategoryCompanion(
@@ -926,6 +1025,8 @@ class ProductCategoryCompanion extends UpdateCompanion<ProductCategoryData> {
       name: name ?? this.name,
       sortOrder: sortOrder ?? this.sortOrder,
       createdAt: createdAt ?? this.createdAt,
+      createdBy: createdBy ?? this.createdBy,
+      createdByName: createdByName ?? this.createdByName,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -945,6 +1046,12 @@ class ProductCategoryCompanion extends UpdateCompanion<ProductCategoryData> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (createdByName.present) {
+      map['created_by_name'] = Variable<String>(createdByName.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -958,6 +1065,8 @@ class ProductCategoryCompanion extends UpdateCompanion<ProductCategoryData> {
           ..write('name: $name, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdByName: $createdByName, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1038,6 +1147,28 @@ class $UnitTable extends Unit with TableInfo<$UnitTable, UnitData> {
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdByNameMeta = const VerificationMeta(
+    'createdByName',
+  );
+  @override
+  late final GeneratedColumn<String> createdByName = GeneratedColumn<String>(
+    'created_by_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1046,6 +1177,8 @@ class $UnitTable extends Unit with TableInfo<$UnitTable, UnitData> {
     allowsDecimals,
     isPreset,
     createdAt,
+    createdBy,
+    createdByName,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1101,6 +1234,21 @@ class $UnitTable extends Unit with TableInfo<$UnitTable, UnitData> {
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
     }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    }
+    if (data.containsKey('created_by_name')) {
+      context.handle(
+        _createdByNameMeta,
+        createdByName.isAcceptableOrUnknown(
+          data['created_by_name']!,
+          _createdByNameMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1134,6 +1282,14 @@ class $UnitTable extends Unit with TableInfo<$UnitTable, UnitData> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      ),
+      createdByName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by_name'],
+      ),
     );
   }
 
@@ -1150,6 +1306,8 @@ class UnitData extends DataClass implements Insertable<UnitData> {
   final bool allowsDecimals;
   final bool isPreset;
   final DateTime createdAt;
+  final String? createdBy;
+  final String? createdByName;
   const UnitData({
     required this.id,
     required this.name,
@@ -1157,6 +1315,8 @@ class UnitData extends DataClass implements Insertable<UnitData> {
     required this.allowsDecimals,
     required this.isPreset,
     required this.createdAt,
+    this.createdBy,
+    this.createdByName,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1167,6 +1327,12 @@ class UnitData extends DataClass implements Insertable<UnitData> {
     map['allows_decimals'] = Variable<bool>(allowsDecimals);
     map['is_preset'] = Variable<bool>(isPreset);
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || createdBy != null) {
+      map['created_by'] = Variable<String>(createdBy);
+    }
+    if (!nullToAbsent || createdByName != null) {
+      map['created_by_name'] = Variable<String>(createdByName);
+    }
     return map;
   }
 
@@ -1178,6 +1344,12 @@ class UnitData extends DataClass implements Insertable<UnitData> {
       allowsDecimals: Value(allowsDecimals),
       isPreset: Value(isPreset),
       createdAt: Value(createdAt),
+      createdBy: createdBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdBy),
+      createdByName: createdByName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdByName),
     );
   }
 
@@ -1193,6 +1365,8 @@ class UnitData extends DataClass implements Insertable<UnitData> {
       allowsDecimals: serializer.fromJson<bool>(json['allowsDecimals']),
       isPreset: serializer.fromJson<bool>(json['isPreset']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      createdBy: serializer.fromJson<String?>(json['createdBy']),
+      createdByName: serializer.fromJson<String?>(json['createdByName']),
     );
   }
   @override
@@ -1205,6 +1379,8 @@ class UnitData extends DataClass implements Insertable<UnitData> {
       'allowsDecimals': serializer.toJson<bool>(allowsDecimals),
       'isPreset': serializer.toJson<bool>(isPreset),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'createdBy': serializer.toJson<String?>(createdBy),
+      'createdByName': serializer.toJson<String?>(createdByName),
     };
   }
 
@@ -1215,6 +1391,8 @@ class UnitData extends DataClass implements Insertable<UnitData> {
     bool? allowsDecimals,
     bool? isPreset,
     DateTime? createdAt,
+    Value<String?> createdBy = const Value.absent(),
+    Value<String?> createdByName = const Value.absent(),
   }) => UnitData(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -1222,6 +1400,10 @@ class UnitData extends DataClass implements Insertable<UnitData> {
     allowsDecimals: allowsDecimals ?? this.allowsDecimals,
     isPreset: isPreset ?? this.isPreset,
     createdAt: createdAt ?? this.createdAt,
+    createdBy: createdBy.present ? createdBy.value : this.createdBy,
+    createdByName: createdByName.present
+        ? createdByName.value
+        : this.createdByName,
   );
   UnitData copyWithCompanion(UnitCompanion data) {
     return UnitData(
@@ -1233,6 +1415,10 @@ class UnitData extends DataClass implements Insertable<UnitData> {
           : this.allowsDecimals,
       isPreset: data.isPreset.present ? data.isPreset.value : this.isPreset,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      createdByName: data.createdByName.present
+          ? data.createdByName.value
+          : this.createdByName,
     );
   }
 
@@ -1244,14 +1430,24 @@ class UnitData extends DataClass implements Insertable<UnitData> {
           ..write('symbol: $symbol, ')
           ..write('allowsDecimals: $allowsDecimals, ')
           ..write('isPreset: $isPreset, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdByName: $createdByName')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, symbol, allowsDecimals, isPreset, createdAt);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    symbol,
+    allowsDecimals,
+    isPreset,
+    createdAt,
+    createdBy,
+    createdByName,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1261,7 +1457,9 @@ class UnitData extends DataClass implements Insertable<UnitData> {
           other.symbol == this.symbol &&
           other.allowsDecimals == this.allowsDecimals &&
           other.isPreset == this.isPreset &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.createdBy == this.createdBy &&
+          other.createdByName == this.createdByName);
 }
 
 class UnitCompanion extends UpdateCompanion<UnitData> {
@@ -1271,6 +1469,8 @@ class UnitCompanion extends UpdateCompanion<UnitData> {
   final Value<bool> allowsDecimals;
   final Value<bool> isPreset;
   final Value<DateTime> createdAt;
+  final Value<String?> createdBy;
+  final Value<String?> createdByName;
   final Value<int> rowid;
   const UnitCompanion({
     this.id = const Value.absent(),
@@ -1279,6 +1479,8 @@ class UnitCompanion extends UpdateCompanion<UnitData> {
     this.allowsDecimals = const Value.absent(),
     this.isPreset = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.createdByName = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   UnitCompanion.insert({
@@ -1288,6 +1490,8 @@ class UnitCompanion extends UpdateCompanion<UnitData> {
     this.allowsDecimals = const Value.absent(),
     this.isPreset = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.createdByName = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -1299,6 +1503,8 @@ class UnitCompanion extends UpdateCompanion<UnitData> {
     Expression<bool>? allowsDecimals,
     Expression<bool>? isPreset,
     Expression<DateTime>? createdAt,
+    Expression<String>? createdBy,
+    Expression<String>? createdByName,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1308,6 +1514,8 @@ class UnitCompanion extends UpdateCompanion<UnitData> {
       if (allowsDecimals != null) 'allows_decimals': allowsDecimals,
       if (isPreset != null) 'is_preset': isPreset,
       if (createdAt != null) 'created_at': createdAt,
+      if (createdBy != null) 'created_by': createdBy,
+      if (createdByName != null) 'created_by_name': createdByName,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1319,6 +1527,8 @@ class UnitCompanion extends UpdateCompanion<UnitData> {
     Value<bool>? allowsDecimals,
     Value<bool>? isPreset,
     Value<DateTime>? createdAt,
+    Value<String?>? createdBy,
+    Value<String?>? createdByName,
     Value<int>? rowid,
   }) {
     return UnitCompanion(
@@ -1328,6 +1538,8 @@ class UnitCompanion extends UpdateCompanion<UnitData> {
       allowsDecimals: allowsDecimals ?? this.allowsDecimals,
       isPreset: isPreset ?? this.isPreset,
       createdAt: createdAt ?? this.createdAt,
+      createdBy: createdBy ?? this.createdBy,
+      createdByName: createdByName ?? this.createdByName,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1353,6 +1565,12 @@ class UnitCompanion extends UpdateCompanion<UnitData> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (createdByName.present) {
+      map['created_by_name'] = Variable<String>(createdByName.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1368,6 +1586,8 @@ class UnitCompanion extends UpdateCompanion<UnitData> {
           ..write('allowsDecimals: $allowsDecimals, ')
           ..write('isPreset: $isPreset, ')
           ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdByName: $createdByName, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1502,6 +1722,28 @@ class $ProductTable extends Product with TableInfo<$ProductTable, ProductData> {
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdByNameMeta = const VerificationMeta(
+    'createdByName',
+  );
+  @override
+  late final GeneratedColumn<String> createdByName = GeneratedColumn<String>(
+    'created_by_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1515,6 +1757,8 @@ class $ProductTable extends Product with TableInfo<$ProductTable, ProductData> {
     isActive,
     expiryDate,
     createdAt,
+    createdBy,
+    createdByName,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1610,6 +1854,21 @@ class $ProductTable extends Product with TableInfo<$ProductTable, ProductData> {
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
     }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    }
+    if (data.containsKey('created_by_name')) {
+      context.handle(
+        _createdByNameMeta,
+        createdByName.isAcceptableOrUnknown(
+          data['created_by_name']!,
+          _createdByNameMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1663,6 +1922,14 @@ class $ProductTable extends Product with TableInfo<$ProductTable, ProductData> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      ),
+      createdByName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by_name'],
+      ),
     );
   }
 
@@ -1684,6 +1951,8 @@ class ProductData extends DataClass implements Insertable<ProductData> {
   final bool isActive;
   final DateTime? expiryDate;
   final DateTime createdAt;
+  final String? createdBy;
+  final String? createdByName;
   const ProductData({
     required this.id,
     required this.name,
@@ -1696,6 +1965,8 @@ class ProductData extends DataClass implements Insertable<ProductData> {
     required this.isActive,
     this.expiryDate,
     required this.createdAt,
+    this.createdBy,
+    this.createdByName,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1717,6 +1988,12 @@ class ProductData extends DataClass implements Insertable<ProductData> {
       map['expiry_date'] = Variable<DateTime>(expiryDate);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || createdBy != null) {
+      map['created_by'] = Variable<String>(createdBy);
+    }
+    if (!nullToAbsent || createdByName != null) {
+      map['created_by_name'] = Variable<String>(createdByName);
+    }
     return map;
   }
 
@@ -1739,6 +2016,12 @@ class ProductData extends DataClass implements Insertable<ProductData> {
           ? const Value.absent()
           : Value(expiryDate),
       createdAt: Value(createdAt),
+      createdBy: createdBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdBy),
+      createdByName: createdByName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdByName),
     );
   }
 
@@ -1759,6 +2042,8 @@ class ProductData extends DataClass implements Insertable<ProductData> {
       isActive: serializer.fromJson<bool>(json['isActive']),
       expiryDate: serializer.fromJson<DateTime?>(json['expiryDate']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      createdBy: serializer.fromJson<String?>(json['createdBy']),
+      createdByName: serializer.fromJson<String?>(json['createdByName']),
     );
   }
   @override
@@ -1776,6 +2061,8 @@ class ProductData extends DataClass implements Insertable<ProductData> {
       'isActive': serializer.toJson<bool>(isActive),
       'expiryDate': serializer.toJson<DateTime?>(expiryDate),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'createdBy': serializer.toJson<String?>(createdBy),
+      'createdByName': serializer.toJson<String?>(createdByName),
     };
   }
 
@@ -1791,6 +2078,8 @@ class ProductData extends DataClass implements Insertable<ProductData> {
     bool? isActive,
     Value<DateTime?> expiryDate = const Value.absent(),
     DateTime? createdAt,
+    Value<String?> createdBy = const Value.absent(),
+    Value<String?> createdByName = const Value.absent(),
   }) => ProductData(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -1805,6 +2094,10 @@ class ProductData extends DataClass implements Insertable<ProductData> {
     isActive: isActive ?? this.isActive,
     expiryDate: expiryDate.present ? expiryDate.value : this.expiryDate,
     createdAt: createdAt ?? this.createdAt,
+    createdBy: createdBy.present ? createdBy.value : this.createdBy,
+    createdByName: createdByName.present
+        ? createdByName.value
+        : this.createdByName,
   );
   ProductData copyWithCompanion(ProductCompanion data) {
     return ProductData(
@@ -1829,6 +2122,10 @@ class ProductData extends DataClass implements Insertable<ProductData> {
           ? data.expiryDate.value
           : this.expiryDate,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      createdByName: data.createdByName.present
+          ? data.createdByName.value
+          : this.createdByName,
     );
   }
 
@@ -1845,7 +2142,9 @@ class ProductData extends DataClass implements Insertable<ProductData> {
           ..write('lowStockThreshold: $lowStockThreshold, ')
           ..write('isActive: $isActive, ')
           ..write('expiryDate: $expiryDate, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdByName: $createdByName')
           ..write(')'))
         .toString();
   }
@@ -1863,6 +2162,8 @@ class ProductData extends DataClass implements Insertable<ProductData> {
     isActive,
     expiryDate,
     createdAt,
+    createdBy,
+    createdByName,
   );
   @override
   bool operator ==(Object other) =>
@@ -1878,7 +2179,9 @@ class ProductData extends DataClass implements Insertable<ProductData> {
           other.lowStockThreshold == this.lowStockThreshold &&
           other.isActive == this.isActive &&
           other.expiryDate == this.expiryDate &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.createdBy == this.createdBy &&
+          other.createdByName == this.createdByName);
 }
 
 class ProductCompanion extends UpdateCompanion<ProductData> {
@@ -1893,6 +2196,8 @@ class ProductCompanion extends UpdateCompanion<ProductData> {
   final Value<bool> isActive;
   final Value<DateTime?> expiryDate;
   final Value<DateTime> createdAt;
+  final Value<String?> createdBy;
+  final Value<String?> createdByName;
   final Value<int> rowid;
   const ProductCompanion({
     this.id = const Value.absent(),
@@ -1906,6 +2211,8 @@ class ProductCompanion extends UpdateCompanion<ProductData> {
     this.isActive = const Value.absent(),
     this.expiryDate = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.createdByName = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ProductCompanion.insert({
@@ -1920,6 +2227,8 @@ class ProductCompanion extends UpdateCompanion<ProductData> {
     this.isActive = const Value.absent(),
     this.expiryDate = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.createdByName = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -1938,6 +2247,8 @@ class ProductCompanion extends UpdateCompanion<ProductData> {
     Expression<bool>? isActive,
     Expression<DateTime>? expiryDate,
     Expression<DateTime>? createdAt,
+    Expression<String>? createdBy,
+    Expression<String>? createdByName,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1953,6 +2264,8 @@ class ProductCompanion extends UpdateCompanion<ProductData> {
       if (isActive != null) 'is_active': isActive,
       if (expiryDate != null) 'expiry_date': expiryDate,
       if (createdAt != null) 'created_at': createdAt,
+      if (createdBy != null) 'created_by': createdBy,
+      if (createdByName != null) 'created_by_name': createdByName,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1969,6 +2282,8 @@ class ProductCompanion extends UpdateCompanion<ProductData> {
     Value<bool>? isActive,
     Value<DateTime?>? expiryDate,
     Value<DateTime>? createdAt,
+    Value<String?>? createdBy,
+    Value<String?>? createdByName,
     Value<int>? rowid,
   }) {
     return ProductCompanion(
@@ -1983,6 +2298,8 @@ class ProductCompanion extends UpdateCompanion<ProductData> {
       isActive: isActive ?? this.isActive,
       expiryDate: expiryDate ?? this.expiryDate,
       createdAt: createdAt ?? this.createdAt,
+      createdBy: createdBy ?? this.createdBy,
+      createdByName: createdByName ?? this.createdByName,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2023,6 +2340,12 @@ class ProductCompanion extends UpdateCompanion<ProductData> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (createdByName.present) {
+      map['created_by_name'] = Variable<String>(createdByName.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2043,6 +2366,8 @@ class ProductCompanion extends UpdateCompanion<ProductData> {
           ..write('isActive: $isActive, ')
           ..write('expiryDate: $expiryDate, ')
           ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdByName: $createdByName, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2566,12 +2891,12 @@ class $SaleTable extends Sale with TableInfo<$SaleTable, SaleData> {
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
-  static const VerificationMeta _operatorIdMeta = const VerificationMeta(
-    'operatorId',
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
   );
   @override
-  late final GeneratedColumn<String> operatorId = GeneratedColumn<String>(
-    'operator_id',
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
     aliasedName,
     false,
     type: DriftSqlType.string,
@@ -2627,7 +2952,7 @@ class $SaleTable extends Sale with TableInfo<$SaleTable, SaleData> {
     id,
     refNo,
     createdAt,
-    operatorId,
+    createdBy,
     totalAmount,
     saleStatus,
     voidedAt,
@@ -2664,13 +2989,13 @@ class $SaleTable extends Sale with TableInfo<$SaleTable, SaleData> {
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
     }
-    if (data.containsKey('operator_id')) {
+    if (data.containsKey('created_by')) {
       context.handle(
-        _operatorIdMeta,
-        operatorId.isAcceptableOrUnknown(data['operator_id']!, _operatorIdMeta),
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
       );
     } else if (isInserting) {
-      context.missing(_operatorIdMeta);
+      context.missing(_createdByMeta);
     }
     if (data.containsKey('total_amount')) {
       context.handle(
@@ -2722,9 +3047,9 @@ class $SaleTable extends Sale with TableInfo<$SaleTable, SaleData> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
-      operatorId: attachedDatabase.typeMapping.read(
+      createdBy: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}operator_id'],
+        data['${effectivePrefix}created_by'],
       )!,
       totalAmount: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -2755,7 +3080,7 @@ class SaleData extends DataClass implements Insertable<SaleData> {
   final String id;
   final String refNo;
   final DateTime createdAt;
-  final String operatorId;
+  final String createdBy;
   final int totalAmount;
   final String saleStatus;
   final DateTime? voidedAt;
@@ -2764,7 +3089,7 @@ class SaleData extends DataClass implements Insertable<SaleData> {
     required this.id,
     required this.refNo,
     required this.createdAt,
-    required this.operatorId,
+    required this.createdBy,
     required this.totalAmount,
     required this.saleStatus,
     this.voidedAt,
@@ -2776,7 +3101,7 @@ class SaleData extends DataClass implements Insertable<SaleData> {
     map['id'] = Variable<String>(id);
     map['ref_no'] = Variable<String>(refNo);
     map['created_at'] = Variable<DateTime>(createdAt);
-    map['operator_id'] = Variable<String>(operatorId);
+    map['created_by'] = Variable<String>(createdBy);
     map['total_amount'] = Variable<int>(totalAmount);
     map['sale_status'] = Variable<String>(saleStatus);
     if (!nullToAbsent || voidedAt != null) {
@@ -2793,7 +3118,7 @@ class SaleData extends DataClass implements Insertable<SaleData> {
       id: Value(id),
       refNo: Value(refNo),
       createdAt: Value(createdAt),
-      operatorId: Value(operatorId),
+      createdBy: Value(createdBy),
       totalAmount: Value(totalAmount),
       saleStatus: Value(saleStatus),
       voidedAt: voidedAt == null && nullToAbsent
@@ -2814,7 +3139,7 @@ class SaleData extends DataClass implements Insertable<SaleData> {
       id: serializer.fromJson<String>(json['id']),
       refNo: serializer.fromJson<String>(json['refNo']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      operatorId: serializer.fromJson<String>(json['operatorId']),
+      createdBy: serializer.fromJson<String>(json['createdBy']),
       totalAmount: serializer.fromJson<int>(json['totalAmount']),
       saleStatus: serializer.fromJson<String>(json['saleStatus']),
       voidedAt: serializer.fromJson<DateTime?>(json['voidedAt']),
@@ -2828,7 +3153,7 @@ class SaleData extends DataClass implements Insertable<SaleData> {
       'id': serializer.toJson<String>(id),
       'refNo': serializer.toJson<String>(refNo),
       'createdAt': serializer.toJson<DateTime>(createdAt),
-      'operatorId': serializer.toJson<String>(operatorId),
+      'createdBy': serializer.toJson<String>(createdBy),
       'totalAmount': serializer.toJson<int>(totalAmount),
       'saleStatus': serializer.toJson<String>(saleStatus),
       'voidedAt': serializer.toJson<DateTime?>(voidedAt),
@@ -2840,7 +3165,7 @@ class SaleData extends DataClass implements Insertable<SaleData> {
     String? id,
     String? refNo,
     DateTime? createdAt,
-    String? operatorId,
+    String? createdBy,
     int? totalAmount,
     String? saleStatus,
     Value<DateTime?> voidedAt = const Value.absent(),
@@ -2849,7 +3174,7 @@ class SaleData extends DataClass implements Insertable<SaleData> {
     id: id ?? this.id,
     refNo: refNo ?? this.refNo,
     createdAt: createdAt ?? this.createdAt,
-    operatorId: operatorId ?? this.operatorId,
+    createdBy: createdBy ?? this.createdBy,
     totalAmount: totalAmount ?? this.totalAmount,
     saleStatus: saleStatus ?? this.saleStatus,
     voidedAt: voidedAt.present ? voidedAt.value : this.voidedAt,
@@ -2860,9 +3185,7 @@ class SaleData extends DataClass implements Insertable<SaleData> {
       id: data.id.present ? data.id.value : this.id,
       refNo: data.refNo.present ? data.refNo.value : this.refNo,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      operatorId: data.operatorId.present
-          ? data.operatorId.value
-          : this.operatorId,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
       totalAmount: data.totalAmount.present
           ? data.totalAmount.value
           : this.totalAmount,
@@ -2882,7 +3205,7 @@ class SaleData extends DataClass implements Insertable<SaleData> {
           ..write('id: $id, ')
           ..write('refNo: $refNo, ')
           ..write('createdAt: $createdAt, ')
-          ..write('operatorId: $operatorId, ')
+          ..write('createdBy: $createdBy, ')
           ..write('totalAmount: $totalAmount, ')
           ..write('saleStatus: $saleStatus, ')
           ..write('voidedAt: $voidedAt, ')
@@ -2896,7 +3219,7 @@ class SaleData extends DataClass implements Insertable<SaleData> {
     id,
     refNo,
     createdAt,
-    operatorId,
+    createdBy,
     totalAmount,
     saleStatus,
     voidedAt,
@@ -2909,7 +3232,7 @@ class SaleData extends DataClass implements Insertable<SaleData> {
           other.id == this.id &&
           other.refNo == this.refNo &&
           other.createdAt == this.createdAt &&
-          other.operatorId == this.operatorId &&
+          other.createdBy == this.createdBy &&
           other.totalAmount == this.totalAmount &&
           other.saleStatus == this.saleStatus &&
           other.voidedAt == this.voidedAt &&
@@ -2920,7 +3243,7 @@ class SaleCompanion extends UpdateCompanion<SaleData> {
   final Value<String> id;
   final Value<String> refNo;
   final Value<DateTime> createdAt;
-  final Value<String> operatorId;
+  final Value<String> createdBy;
   final Value<int> totalAmount;
   final Value<String> saleStatus;
   final Value<DateTime?> voidedAt;
@@ -2930,7 +3253,7 @@ class SaleCompanion extends UpdateCompanion<SaleData> {
     this.id = const Value.absent(),
     this.refNo = const Value.absent(),
     this.createdAt = const Value.absent(),
-    this.operatorId = const Value.absent(),
+    this.createdBy = const Value.absent(),
     this.totalAmount = const Value.absent(),
     this.saleStatus = const Value.absent(),
     this.voidedAt = const Value.absent(),
@@ -2941,7 +3264,7 @@ class SaleCompanion extends UpdateCompanion<SaleData> {
     required String id,
     required String refNo,
     this.createdAt = const Value.absent(),
-    required String operatorId,
+    required String createdBy,
     required int totalAmount,
     this.saleStatus = const Value.absent(),
     this.voidedAt = const Value.absent(),
@@ -2949,13 +3272,13 @@ class SaleCompanion extends UpdateCompanion<SaleData> {
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        refNo = Value(refNo),
-       operatorId = Value(operatorId),
+       createdBy = Value(createdBy),
        totalAmount = Value(totalAmount);
   static Insertable<SaleData> custom({
     Expression<String>? id,
     Expression<String>? refNo,
     Expression<DateTime>? createdAt,
-    Expression<String>? operatorId,
+    Expression<String>? createdBy,
     Expression<int>? totalAmount,
     Expression<String>? saleStatus,
     Expression<DateTime>? voidedAt,
@@ -2966,7 +3289,7 @@ class SaleCompanion extends UpdateCompanion<SaleData> {
       if (id != null) 'id': id,
       if (refNo != null) 'ref_no': refNo,
       if (createdAt != null) 'created_at': createdAt,
-      if (operatorId != null) 'operator_id': operatorId,
+      if (createdBy != null) 'created_by': createdBy,
       if (totalAmount != null) 'total_amount': totalAmount,
       if (saleStatus != null) 'sale_status': saleStatus,
       if (voidedAt != null) 'voided_at': voidedAt,
@@ -2979,7 +3302,7 @@ class SaleCompanion extends UpdateCompanion<SaleData> {
     Value<String>? id,
     Value<String>? refNo,
     Value<DateTime>? createdAt,
-    Value<String>? operatorId,
+    Value<String>? createdBy,
     Value<int>? totalAmount,
     Value<String>? saleStatus,
     Value<DateTime?>? voidedAt,
@@ -2990,7 +3313,7 @@ class SaleCompanion extends UpdateCompanion<SaleData> {
       id: id ?? this.id,
       refNo: refNo ?? this.refNo,
       createdAt: createdAt ?? this.createdAt,
-      operatorId: operatorId ?? this.operatorId,
+      createdBy: createdBy ?? this.createdBy,
       totalAmount: totalAmount ?? this.totalAmount,
       saleStatus: saleStatus ?? this.saleStatus,
       voidedAt: voidedAt ?? this.voidedAt,
@@ -3011,8 +3334,8 @@ class SaleCompanion extends UpdateCompanion<SaleData> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
-    if (operatorId.present) {
-      map['operator_id'] = Variable<String>(operatorId.value);
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
     }
     if (totalAmount.present) {
       map['total_amount'] = Variable<int>(totalAmount.value);
@@ -3038,7 +3361,7 @@ class SaleCompanion extends UpdateCompanion<SaleData> {
           ..write('id: $id, ')
           ..write('refNo: $refNo, ')
           ..write('createdAt: $createdAt, ')
-          ..write('operatorId: $operatorId, ')
+          ..write('createdBy: $createdBy, ')
           ..write('totalAmount: $totalAmount, ')
           ..write('saleStatus: $saleStatus, ')
           ..write('voidedAt: $voidedAt, ')
@@ -3799,12 +4122,12 @@ class $ReceivingTable extends Receiving
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _operatorIdMeta = const VerificationMeta(
-    'operatorId',
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
   );
   @override
-  late final GeneratedColumn<String> operatorId = GeneratedColumn<String>(
-    'operator_id',
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
     aliasedName,
     false,
     type: DriftSqlType.string,
@@ -3836,7 +4159,7 @@ class $ReceivingTable extends Receiving
     refNo,
     createdAt,
     receiptDate,
-    operatorId,
+    createdBy,
     notes,
     supplierId,
   ];
@@ -3880,13 +4203,13 @@ class $ReceivingTable extends Receiving
         ),
       );
     }
-    if (data.containsKey('operator_id')) {
+    if (data.containsKey('created_by')) {
       context.handle(
-        _operatorIdMeta,
-        operatorId.isAcceptableOrUnknown(data['operator_id']!, _operatorIdMeta),
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
       );
     } else if (isInserting) {
-      context.missing(_operatorIdMeta);
+      context.missing(_createdByMeta);
     }
     if (data.containsKey('notes')) {
       context.handle(
@@ -3925,9 +4248,9 @@ class $ReceivingTable extends Receiving
         DriftSqlType.dateTime,
         data['${effectivePrefix}receipt_date'],
       ),
-      operatorId: attachedDatabase.typeMapping.read(
+      createdBy: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}operator_id'],
+        data['${effectivePrefix}created_by'],
       )!,
       notes: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -3951,7 +4274,7 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
   final String refNo;
   final DateTime createdAt;
   final DateTime? receiptDate;
-  final String operatorId;
+  final String createdBy;
   final String? notes;
   final String? supplierId;
   const ReceivingData({
@@ -3959,7 +4282,7 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
     required this.refNo,
     required this.createdAt,
     this.receiptDate,
-    required this.operatorId,
+    required this.createdBy,
     this.notes,
     this.supplierId,
   });
@@ -3972,7 +4295,7 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
     if (!nullToAbsent || receiptDate != null) {
       map['receipt_date'] = Variable<DateTime>(receiptDate);
     }
-    map['operator_id'] = Variable<String>(operatorId);
+    map['created_by'] = Variable<String>(createdBy);
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
     }
@@ -3990,7 +4313,7 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
       receiptDate: receiptDate == null && nullToAbsent
           ? const Value.absent()
           : Value(receiptDate),
-      operatorId: Value(operatorId),
+      createdBy: Value(createdBy),
       notes: notes == null && nullToAbsent
           ? const Value.absent()
           : Value(notes),
@@ -4010,7 +4333,7 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
       refNo: serializer.fromJson<String>(json['refNo']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       receiptDate: serializer.fromJson<DateTime?>(json['receiptDate']),
-      operatorId: serializer.fromJson<String>(json['operatorId']),
+      createdBy: serializer.fromJson<String>(json['createdBy']),
       notes: serializer.fromJson<String?>(json['notes']),
       supplierId: serializer.fromJson<String?>(json['supplierId']),
     );
@@ -4023,7 +4346,7 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
       'refNo': serializer.toJson<String>(refNo),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'receiptDate': serializer.toJson<DateTime?>(receiptDate),
-      'operatorId': serializer.toJson<String>(operatorId),
+      'createdBy': serializer.toJson<String>(createdBy),
       'notes': serializer.toJson<String?>(notes),
       'supplierId': serializer.toJson<String?>(supplierId),
     };
@@ -4034,7 +4357,7 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
     String? refNo,
     DateTime? createdAt,
     Value<DateTime?> receiptDate = const Value.absent(),
-    String? operatorId,
+    String? createdBy,
     Value<String?> notes = const Value.absent(),
     Value<String?> supplierId = const Value.absent(),
   }) => ReceivingData(
@@ -4042,7 +4365,7 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
     refNo: refNo ?? this.refNo,
     createdAt: createdAt ?? this.createdAt,
     receiptDate: receiptDate.present ? receiptDate.value : this.receiptDate,
-    operatorId: operatorId ?? this.operatorId,
+    createdBy: createdBy ?? this.createdBy,
     notes: notes.present ? notes.value : this.notes,
     supplierId: supplierId.present ? supplierId.value : this.supplierId,
   );
@@ -4054,9 +4377,7 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
       receiptDate: data.receiptDate.present
           ? data.receiptDate.value
           : this.receiptDate,
-      operatorId: data.operatorId.present
-          ? data.operatorId.value
-          : this.operatorId,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
       notes: data.notes.present ? data.notes.value : this.notes,
       supplierId: data.supplierId.present
           ? data.supplierId.value
@@ -4071,7 +4392,7 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
           ..write('refNo: $refNo, ')
           ..write('createdAt: $createdAt, ')
           ..write('receiptDate: $receiptDate, ')
-          ..write('operatorId: $operatorId, ')
+          ..write('createdBy: $createdBy, ')
           ..write('notes: $notes, ')
           ..write('supplierId: $supplierId')
           ..write(')'))
@@ -4084,7 +4405,7 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
     refNo,
     createdAt,
     receiptDate,
-    operatorId,
+    createdBy,
     notes,
     supplierId,
   );
@@ -4096,7 +4417,7 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
           other.refNo == this.refNo &&
           other.createdAt == this.createdAt &&
           other.receiptDate == this.receiptDate &&
-          other.operatorId == this.operatorId &&
+          other.createdBy == this.createdBy &&
           other.notes == this.notes &&
           other.supplierId == this.supplierId);
 }
@@ -4106,7 +4427,7 @@ class ReceivingCompanion extends UpdateCompanion<ReceivingData> {
   final Value<String> refNo;
   final Value<DateTime> createdAt;
   final Value<DateTime?> receiptDate;
-  final Value<String> operatorId;
+  final Value<String> createdBy;
   final Value<String?> notes;
   final Value<String?> supplierId;
   final Value<int> rowid;
@@ -4115,7 +4436,7 @@ class ReceivingCompanion extends UpdateCompanion<ReceivingData> {
     this.refNo = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.receiptDate = const Value.absent(),
-    this.operatorId = const Value.absent(),
+    this.createdBy = const Value.absent(),
     this.notes = const Value.absent(),
     this.supplierId = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -4125,19 +4446,19 @@ class ReceivingCompanion extends UpdateCompanion<ReceivingData> {
     required String refNo,
     this.createdAt = const Value.absent(),
     this.receiptDate = const Value.absent(),
-    required String operatorId,
+    required String createdBy,
     this.notes = const Value.absent(),
     this.supplierId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        refNo = Value(refNo),
-       operatorId = Value(operatorId);
+       createdBy = Value(createdBy);
   static Insertable<ReceivingData> custom({
     Expression<String>? id,
     Expression<String>? refNo,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? receiptDate,
-    Expression<String>? operatorId,
+    Expression<String>? createdBy,
     Expression<String>? notes,
     Expression<String>? supplierId,
     Expression<int>? rowid,
@@ -4147,7 +4468,7 @@ class ReceivingCompanion extends UpdateCompanion<ReceivingData> {
       if (refNo != null) 'ref_no': refNo,
       if (createdAt != null) 'created_at': createdAt,
       if (receiptDate != null) 'receipt_date': receiptDate,
-      if (operatorId != null) 'operator_id': operatorId,
+      if (createdBy != null) 'created_by': createdBy,
       if (notes != null) 'notes': notes,
       if (supplierId != null) 'supplier_id': supplierId,
       if (rowid != null) 'rowid': rowid,
@@ -4159,7 +4480,7 @@ class ReceivingCompanion extends UpdateCompanion<ReceivingData> {
     Value<String>? refNo,
     Value<DateTime>? createdAt,
     Value<DateTime?>? receiptDate,
-    Value<String>? operatorId,
+    Value<String>? createdBy,
     Value<String?>? notes,
     Value<String?>? supplierId,
     Value<int>? rowid,
@@ -4169,7 +4490,7 @@ class ReceivingCompanion extends UpdateCompanion<ReceivingData> {
       refNo: refNo ?? this.refNo,
       createdAt: createdAt ?? this.createdAt,
       receiptDate: receiptDate ?? this.receiptDate,
-      operatorId: operatorId ?? this.operatorId,
+      createdBy: createdBy ?? this.createdBy,
       notes: notes ?? this.notes,
       supplierId: supplierId ?? this.supplierId,
       rowid: rowid ?? this.rowid,
@@ -4191,8 +4512,8 @@ class ReceivingCompanion extends UpdateCompanion<ReceivingData> {
     if (receiptDate.present) {
       map['receipt_date'] = Variable<DateTime>(receiptDate.value);
     }
-    if (operatorId.present) {
-      map['operator_id'] = Variable<String>(operatorId.value);
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
     }
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
@@ -4213,7 +4534,7 @@ class ReceivingCompanion extends UpdateCompanion<ReceivingData> {
           ..write('refNo: $refNo, ')
           ..write('createdAt: $createdAt, ')
           ..write('receiptDate: $receiptDate, ')
-          ..write('operatorId: $operatorId, ')
+          ..write('createdBy: $createdBy, ')
           ..write('notes: $notes, ')
           ..write('supplierId: $supplierId, ')
           ..write('rowid: $rowid')
@@ -4829,8 +5150,36 @@ class $SupplierTable extends Supplier
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, name, createdAt];
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdByNameMeta = const VerificationMeta(
+    'createdByName',
+  );
+  @override
+  late final GeneratedColumn<String> createdByName = GeneratedColumn<String>(
+    'created_by_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    createdAt,
+    createdBy,
+    createdByName,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -4862,6 +5211,21 @@ class $SupplierTable extends Supplier
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
     }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    }
+    if (data.containsKey('created_by_name')) {
+      context.handle(
+        _createdByNameMeta,
+        createdByName.isAcceptableOrUnknown(
+          data['created_by_name']!,
+          _createdByNameMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4883,6 +5247,14 @@ class $SupplierTable extends Supplier
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      ),
+      createdByName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by_name'],
+      ),
     );
   }
 
@@ -4896,10 +5268,14 @@ class SupplierData extends DataClass implements Insertable<SupplierData> {
   final String id;
   final String name;
   final DateTime createdAt;
+  final String? createdBy;
+  final String? createdByName;
   const SupplierData({
     required this.id,
     required this.name,
     required this.createdAt,
+    this.createdBy,
+    this.createdByName,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4907,6 +5283,12 @@ class SupplierData extends DataClass implements Insertable<SupplierData> {
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || createdBy != null) {
+      map['created_by'] = Variable<String>(createdBy);
+    }
+    if (!nullToAbsent || createdByName != null) {
+      map['created_by_name'] = Variable<String>(createdByName);
+    }
     return map;
   }
 
@@ -4915,6 +5297,12 @@ class SupplierData extends DataClass implements Insertable<SupplierData> {
       id: Value(id),
       name: Value(name),
       createdAt: Value(createdAt),
+      createdBy: createdBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdBy),
+      createdByName: createdByName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdByName),
     );
   }
 
@@ -4927,6 +5315,8 @@ class SupplierData extends DataClass implements Insertable<SupplierData> {
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      createdBy: serializer.fromJson<String?>(json['createdBy']),
+      createdByName: serializer.fromJson<String?>(json['createdByName']),
     );
   }
   @override
@@ -4936,20 +5326,35 @@ class SupplierData extends DataClass implements Insertable<SupplierData> {
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'createdBy': serializer.toJson<String?>(createdBy),
+      'createdByName': serializer.toJson<String?>(createdByName),
     };
   }
 
-  SupplierData copyWith({String? id, String? name, DateTime? createdAt}) =>
-      SupplierData(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        createdAt: createdAt ?? this.createdAt,
-      );
+  SupplierData copyWith({
+    String? id,
+    String? name,
+    DateTime? createdAt,
+    Value<String?> createdBy = const Value.absent(),
+    Value<String?> createdByName = const Value.absent(),
+  }) => SupplierData(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    createdAt: createdAt ?? this.createdAt,
+    createdBy: createdBy.present ? createdBy.value : this.createdBy,
+    createdByName: createdByName.present
+        ? createdByName.value
+        : this.createdByName,
+  );
   SupplierData copyWithCompanion(SupplierCompanion data) {
     return SupplierData(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      createdByName: data.createdByName.present
+          ? data.createdByName.value
+          : this.createdByName,
     );
   }
 
@@ -4958,37 +5363,48 @@ class SupplierData extends DataClass implements Insertable<SupplierData> {
     return (StringBuffer('SupplierData(')
           ..write('id: $id, ')
           ..write('name: $name, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdByName: $createdByName')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, createdAt);
+  int get hashCode =>
+      Object.hash(id, name, createdAt, createdBy, createdByName);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is SupplierData &&
           other.id == this.id &&
           other.name == this.name &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.createdBy == this.createdBy &&
+          other.createdByName == this.createdByName);
 }
 
 class SupplierCompanion extends UpdateCompanion<SupplierData> {
   final Value<String> id;
   final Value<String> name;
   final Value<DateTime> createdAt;
+  final Value<String?> createdBy;
+  final Value<String?> createdByName;
   final Value<int> rowid;
   const SupplierCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.createdByName = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SupplierCompanion.insert({
     required String id,
     required String name,
     this.createdAt = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.createdByName = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name);
@@ -4996,12 +5412,16 @@ class SupplierCompanion extends UpdateCompanion<SupplierData> {
     Expression<String>? id,
     Expression<String>? name,
     Expression<DateTime>? createdAt,
+    Expression<String>? createdBy,
+    Expression<String>? createdByName,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (createdAt != null) 'created_at': createdAt,
+      if (createdBy != null) 'created_by': createdBy,
+      if (createdByName != null) 'created_by_name': createdByName,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5010,12 +5430,16 @@ class SupplierCompanion extends UpdateCompanion<SupplierData> {
     Value<String>? id,
     Value<String>? name,
     Value<DateTime>? createdAt,
+    Value<String?>? createdBy,
+    Value<String?>? createdByName,
     Value<int>? rowid,
   }) {
     return SupplierCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
       createdAt: createdAt ?? this.createdAt,
+      createdBy: createdBy ?? this.createdBy,
+      createdByName: createdByName ?? this.createdByName,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5032,6 +5456,12 @@ class SupplierCompanion extends UpdateCompanion<SupplierData> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (createdByName.present) {
+      map['created_by_name'] = Variable<String>(createdByName.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5044,6 +5474,8 @@ class SupplierCompanion extends UpdateCompanion<SupplierData> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdByName: $createdByName, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5086,8 +5518,36 @@ class $CustomerTable extends Customer
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, name, createdAt];
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdByNameMeta = const VerificationMeta(
+    'createdByName',
+  );
+  @override
+  late final GeneratedColumn<String> createdByName = GeneratedColumn<String>(
+    'created_by_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    createdAt,
+    createdBy,
+    createdByName,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -5119,6 +5579,21 @@ class $CustomerTable extends Customer
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
     }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    }
+    if (data.containsKey('created_by_name')) {
+      context.handle(
+        _createdByNameMeta,
+        createdByName.isAcceptableOrUnknown(
+          data['created_by_name']!,
+          _createdByNameMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -5140,6 +5615,14 @@ class $CustomerTable extends Customer
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      ),
+      createdByName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by_name'],
+      ),
     );
   }
 
@@ -5153,10 +5636,14 @@ class CustomerData extends DataClass implements Insertable<CustomerData> {
   final String id;
   final String name;
   final DateTime createdAt;
+  final String? createdBy;
+  final String? createdByName;
   const CustomerData({
     required this.id,
     required this.name,
     required this.createdAt,
+    this.createdBy,
+    this.createdByName,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5164,6 +5651,12 @@ class CustomerData extends DataClass implements Insertable<CustomerData> {
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || createdBy != null) {
+      map['created_by'] = Variable<String>(createdBy);
+    }
+    if (!nullToAbsent || createdByName != null) {
+      map['created_by_name'] = Variable<String>(createdByName);
+    }
     return map;
   }
 
@@ -5172,6 +5665,12 @@ class CustomerData extends DataClass implements Insertable<CustomerData> {
       id: Value(id),
       name: Value(name),
       createdAt: Value(createdAt),
+      createdBy: createdBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdBy),
+      createdByName: createdByName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdByName),
     );
   }
 
@@ -5184,6 +5683,8 @@ class CustomerData extends DataClass implements Insertable<CustomerData> {
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      createdBy: serializer.fromJson<String?>(json['createdBy']),
+      createdByName: serializer.fromJson<String?>(json['createdByName']),
     );
   }
   @override
@@ -5193,20 +5694,35 @@ class CustomerData extends DataClass implements Insertable<CustomerData> {
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'createdBy': serializer.toJson<String?>(createdBy),
+      'createdByName': serializer.toJson<String?>(createdByName),
     };
   }
 
-  CustomerData copyWith({String? id, String? name, DateTime? createdAt}) =>
-      CustomerData(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        createdAt: createdAt ?? this.createdAt,
-      );
+  CustomerData copyWith({
+    String? id,
+    String? name,
+    DateTime? createdAt,
+    Value<String?> createdBy = const Value.absent(),
+    Value<String?> createdByName = const Value.absent(),
+  }) => CustomerData(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    createdAt: createdAt ?? this.createdAt,
+    createdBy: createdBy.present ? createdBy.value : this.createdBy,
+    createdByName: createdByName.present
+        ? createdByName.value
+        : this.createdByName,
+  );
   CustomerData copyWithCompanion(CustomerCompanion data) {
     return CustomerData(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      createdByName: data.createdByName.present
+          ? data.createdByName.value
+          : this.createdByName,
     );
   }
 
@@ -5215,37 +5731,48 @@ class CustomerData extends DataClass implements Insertable<CustomerData> {
     return (StringBuffer('CustomerData(')
           ..write('id: $id, ')
           ..write('name: $name, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdByName: $createdByName')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, createdAt);
+  int get hashCode =>
+      Object.hash(id, name, createdAt, createdBy, createdByName);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is CustomerData &&
           other.id == this.id &&
           other.name == this.name &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.createdBy == this.createdBy &&
+          other.createdByName == this.createdByName);
 }
 
 class CustomerCompanion extends UpdateCompanion<CustomerData> {
   final Value<String> id;
   final Value<String> name;
   final Value<DateTime> createdAt;
+  final Value<String?> createdBy;
+  final Value<String?> createdByName;
   final Value<int> rowid;
   const CustomerCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.createdByName = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CustomerCompanion.insert({
     required String id,
     required String name,
     this.createdAt = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.createdByName = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name);
@@ -5253,12 +5780,16 @@ class CustomerCompanion extends UpdateCompanion<CustomerData> {
     Expression<String>? id,
     Expression<String>? name,
     Expression<DateTime>? createdAt,
+    Expression<String>? createdBy,
+    Expression<String>? createdByName,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (createdAt != null) 'created_at': createdAt,
+      if (createdBy != null) 'created_by': createdBy,
+      if (createdByName != null) 'created_by_name': createdByName,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5267,12 +5798,16 @@ class CustomerCompanion extends UpdateCompanion<CustomerData> {
     Value<String>? id,
     Value<String>? name,
     Value<DateTime>? createdAt,
+    Value<String?>? createdBy,
+    Value<String?>? createdByName,
     Value<int>? rowid,
   }) {
     return CustomerCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
       createdAt: createdAt ?? this.createdAt,
+      createdBy: createdBy ?? this.createdBy,
+      createdByName: createdByName ?? this.createdByName,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5289,6 +5824,12 @@ class CustomerCompanion extends UpdateCompanion<CustomerData> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (createdByName.present) {
+      map['created_by_name'] = Variable<String>(createdByName.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5301,6 +5842,8 @@ class CustomerCompanion extends UpdateCompanion<CustomerData> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdByName: $createdByName, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6131,12 +6674,12 @@ class $StockAdjustmentTable extends StockAdjustment
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _operatorIdMeta = const VerificationMeta(
-    'operatorId',
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
   );
   @override
-  late final GeneratedColumn<String> operatorId = GeneratedColumn<String>(
-    'operator_id',
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
     aliasedName,
     false,
     type: DriftSqlType.string,
@@ -6163,7 +6706,7 @@ class $StockAdjustmentTable extends StockAdjustment
     newQuantity,
     quantityChange,
     reason,
-    operatorId,
+    createdBy,
     createdAt,
   ];
   @override
@@ -6240,13 +6783,13 @@ class $StockAdjustmentTable extends StockAdjustment
     } else if (isInserting) {
       context.missing(_reasonMeta);
     }
-    if (data.containsKey('operator_id')) {
+    if (data.containsKey('created_by')) {
       context.handle(
-        _operatorIdMeta,
-        operatorId.isAcceptableOrUnknown(data['operator_id']!, _operatorIdMeta),
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
       );
     } else if (isInserting) {
-      context.missing(_operatorIdMeta);
+      context.missing(_createdByMeta);
     }
     if (data.containsKey('created_at')) {
       context.handle(
@@ -6291,9 +6834,9 @@ class $StockAdjustmentTable extends StockAdjustment
         DriftSqlType.string,
         data['${effectivePrefix}reason'],
       )!,
-      operatorId: attachedDatabase.typeMapping.read(
+      createdBy: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}operator_id'],
+        data['${effectivePrefix}created_by'],
       )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
@@ -6317,7 +6860,7 @@ class StockAdjustmentData extends DataClass
   final double newQuantity;
   final double quantityChange;
   final String reason;
-  final String operatorId;
+  final String createdBy;
   final DateTime createdAt;
   const StockAdjustmentData({
     required this.id,
@@ -6327,7 +6870,7 @@ class StockAdjustmentData extends DataClass
     required this.newQuantity,
     required this.quantityChange,
     required this.reason,
-    required this.operatorId,
+    required this.createdBy,
     required this.createdAt,
   });
   @override
@@ -6340,7 +6883,7 @@ class StockAdjustmentData extends DataClass
     map['new_quantity'] = Variable<double>(newQuantity);
     map['quantity_change'] = Variable<double>(quantityChange);
     map['reason'] = Variable<String>(reason);
-    map['operator_id'] = Variable<String>(operatorId);
+    map['created_by'] = Variable<String>(createdBy);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -6354,7 +6897,7 @@ class StockAdjustmentData extends DataClass
       newQuantity: Value(newQuantity),
       quantityChange: Value(quantityChange),
       reason: Value(reason),
-      operatorId: Value(operatorId),
+      createdBy: Value(createdBy),
       createdAt: Value(createdAt),
     );
   }
@@ -6372,7 +6915,7 @@ class StockAdjustmentData extends DataClass
       newQuantity: serializer.fromJson<double>(json['newQuantity']),
       quantityChange: serializer.fromJson<double>(json['quantityChange']),
       reason: serializer.fromJson<String>(json['reason']),
-      operatorId: serializer.fromJson<String>(json['operatorId']),
+      createdBy: serializer.fromJson<String>(json['createdBy']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -6387,7 +6930,7 @@ class StockAdjustmentData extends DataClass
       'newQuantity': serializer.toJson<double>(newQuantity),
       'quantityChange': serializer.toJson<double>(quantityChange),
       'reason': serializer.toJson<String>(reason),
-      'operatorId': serializer.toJson<String>(operatorId),
+      'createdBy': serializer.toJson<String>(createdBy),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -6400,7 +6943,7 @@ class StockAdjustmentData extends DataClass
     double? newQuantity,
     double? quantityChange,
     String? reason,
-    String? operatorId,
+    String? createdBy,
     DateTime? createdAt,
   }) => StockAdjustmentData(
     id: id ?? this.id,
@@ -6410,7 +6953,7 @@ class StockAdjustmentData extends DataClass
     newQuantity: newQuantity ?? this.newQuantity,
     quantityChange: quantityChange ?? this.quantityChange,
     reason: reason ?? this.reason,
-    operatorId: operatorId ?? this.operatorId,
+    createdBy: createdBy ?? this.createdBy,
     createdAt: createdAt ?? this.createdAt,
   );
   StockAdjustmentData copyWithCompanion(StockAdjustmentCompanion data) {
@@ -6428,9 +6971,7 @@ class StockAdjustmentData extends DataClass
           ? data.quantityChange.value
           : this.quantityChange,
       reason: data.reason.present ? data.reason.value : this.reason,
-      operatorId: data.operatorId.present
-          ? data.operatorId.value
-          : this.operatorId,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -6445,7 +6986,7 @@ class StockAdjustmentData extends DataClass
           ..write('newQuantity: $newQuantity, ')
           ..write('quantityChange: $quantityChange, ')
           ..write('reason: $reason, ')
-          ..write('operatorId: $operatorId, ')
+          ..write('createdBy: $createdBy, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -6460,7 +7001,7 @@ class StockAdjustmentData extends DataClass
     newQuantity,
     quantityChange,
     reason,
-    operatorId,
+    createdBy,
     createdAt,
   );
   @override
@@ -6474,7 +7015,7 @@ class StockAdjustmentData extends DataClass
           other.newQuantity == this.newQuantity &&
           other.quantityChange == this.quantityChange &&
           other.reason == this.reason &&
-          other.operatorId == this.operatorId &&
+          other.createdBy == this.createdBy &&
           other.createdAt == this.createdAt);
 }
 
@@ -6486,7 +7027,7 @@ class StockAdjustmentCompanion extends UpdateCompanion<StockAdjustmentData> {
   final Value<double> newQuantity;
   final Value<double> quantityChange;
   final Value<String> reason;
-  final Value<String> operatorId;
+  final Value<String> createdBy;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const StockAdjustmentCompanion({
@@ -6497,7 +7038,7 @@ class StockAdjustmentCompanion extends UpdateCompanion<StockAdjustmentData> {
     this.newQuantity = const Value.absent(),
     this.quantityChange = const Value.absent(),
     this.reason = const Value.absent(),
-    this.operatorId = const Value.absent(),
+    this.createdBy = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -6509,7 +7050,7 @@ class StockAdjustmentCompanion extends UpdateCompanion<StockAdjustmentData> {
     required double newQuantity,
     required double quantityChange,
     required String reason,
-    required String operatorId,
+    required String createdBy,
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -6519,7 +7060,7 @@ class StockAdjustmentCompanion extends UpdateCompanion<StockAdjustmentData> {
        newQuantity = Value(newQuantity),
        quantityChange = Value(quantityChange),
        reason = Value(reason),
-       operatorId = Value(operatorId);
+       createdBy = Value(createdBy);
   static Insertable<StockAdjustmentData> custom({
     Expression<String>? id,
     Expression<String>? refNo,
@@ -6528,7 +7069,7 @@ class StockAdjustmentCompanion extends UpdateCompanion<StockAdjustmentData> {
     Expression<double>? newQuantity,
     Expression<double>? quantityChange,
     Expression<String>? reason,
-    Expression<String>? operatorId,
+    Expression<String>? createdBy,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -6540,7 +7081,7 @@ class StockAdjustmentCompanion extends UpdateCompanion<StockAdjustmentData> {
       if (newQuantity != null) 'new_quantity': newQuantity,
       if (quantityChange != null) 'quantity_change': quantityChange,
       if (reason != null) 'reason': reason,
-      if (operatorId != null) 'operator_id': operatorId,
+      if (createdBy != null) 'created_by': createdBy,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -6554,7 +7095,7 @@ class StockAdjustmentCompanion extends UpdateCompanion<StockAdjustmentData> {
     Value<double>? newQuantity,
     Value<double>? quantityChange,
     Value<String>? reason,
-    Value<String>? operatorId,
+    Value<String>? createdBy,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -6566,7 +7107,7 @@ class StockAdjustmentCompanion extends UpdateCompanion<StockAdjustmentData> {
       newQuantity: newQuantity ?? this.newQuantity,
       quantityChange: quantityChange ?? this.quantityChange,
       reason: reason ?? this.reason,
-      operatorId: operatorId ?? this.operatorId,
+      createdBy: createdBy ?? this.createdBy,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -6596,8 +7137,8 @@ class StockAdjustmentCompanion extends UpdateCompanion<StockAdjustmentData> {
     if (reason.present) {
       map['reason'] = Variable<String>(reason.value);
     }
-    if (operatorId.present) {
-      map['operator_id'] = Variable<String>(operatorId.value);
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -6618,7 +7159,7 @@ class StockAdjustmentCompanion extends UpdateCompanion<StockAdjustmentData> {
           ..write('newQuantity: $newQuantity, ')
           ..write('quantityChange: $quantityChange, ')
           ..write('reason: $reason, ')
-          ..write('operatorId: $operatorId, ')
+          ..write('createdBy: $createdBy, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -6685,6 +7226,16 @@ class $OutboxEventTable extends OutboxEvent
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -6704,6 +7255,7 @@ class $OutboxEventTable extends OutboxEvent
     aggregateType,
     aggregateId,
     payload,
+    status,
     createdAt,
   ];
   @override
@@ -6761,6 +7313,12 @@ class $OutboxEventTable extends OutboxEvent
     } else if (isInserting) {
       context.missing(_payloadMeta);
     }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -6796,6 +7354,10 @@ class $OutboxEventTable extends OutboxEvent
         DriftSqlType.string,
         data['${effectivePrefix}payload'],
       )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -6815,6 +7377,7 @@ class OutboxEventData extends DataClass implements Insertable<OutboxEventData> {
   final String aggregateType;
   final String aggregateId;
   final String payload;
+  final String status;
   final DateTime createdAt;
   const OutboxEventData({
     required this.id,
@@ -6822,6 +7385,7 @@ class OutboxEventData extends DataClass implements Insertable<OutboxEventData> {
     required this.aggregateType,
     required this.aggregateId,
     required this.payload,
+    required this.status,
     required this.createdAt,
   });
   @override
@@ -6832,6 +7396,7 @@ class OutboxEventData extends DataClass implements Insertable<OutboxEventData> {
     map['aggregate_type'] = Variable<String>(aggregateType);
     map['aggregate_id'] = Variable<String>(aggregateId);
     map['payload'] = Variable<String>(payload);
+    map['status'] = Variable<String>(status);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -6843,6 +7408,7 @@ class OutboxEventData extends DataClass implements Insertable<OutboxEventData> {
       aggregateType: Value(aggregateType),
       aggregateId: Value(aggregateId),
       payload: Value(payload),
+      status: Value(status),
       createdAt: Value(createdAt),
     );
   }
@@ -6858,6 +7424,7 @@ class OutboxEventData extends DataClass implements Insertable<OutboxEventData> {
       aggregateType: serializer.fromJson<String>(json['aggregateType']),
       aggregateId: serializer.fromJson<String>(json['aggregateId']),
       payload: serializer.fromJson<String>(json['payload']),
+      status: serializer.fromJson<String>(json['status']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -6870,6 +7437,7 @@ class OutboxEventData extends DataClass implements Insertable<OutboxEventData> {
       'aggregateType': serializer.toJson<String>(aggregateType),
       'aggregateId': serializer.toJson<String>(aggregateId),
       'payload': serializer.toJson<String>(payload),
+      'status': serializer.toJson<String>(status),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -6880,6 +7448,7 @@ class OutboxEventData extends DataClass implements Insertable<OutboxEventData> {
     String? aggregateType,
     String? aggregateId,
     String? payload,
+    String? status,
     DateTime? createdAt,
   }) => OutboxEventData(
     id: id ?? this.id,
@@ -6887,6 +7456,7 @@ class OutboxEventData extends DataClass implements Insertable<OutboxEventData> {
     aggregateType: aggregateType ?? this.aggregateType,
     aggregateId: aggregateId ?? this.aggregateId,
     payload: payload ?? this.payload,
+    status: status ?? this.status,
     createdAt: createdAt ?? this.createdAt,
   );
   OutboxEventData copyWithCompanion(OutboxEventCompanion data) {
@@ -6900,6 +7470,7 @@ class OutboxEventData extends DataClass implements Insertable<OutboxEventData> {
           ? data.aggregateId.value
           : this.aggregateId,
       payload: data.payload.present ? data.payload.value : this.payload,
+      status: data.status.present ? data.status.value : this.status,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -6912,6 +7483,7 @@ class OutboxEventData extends DataClass implements Insertable<OutboxEventData> {
           ..write('aggregateType: $aggregateType, ')
           ..write('aggregateId: $aggregateId, ')
           ..write('payload: $payload, ')
+          ..write('status: $status, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -6924,6 +7496,7 @@ class OutboxEventData extends DataClass implements Insertable<OutboxEventData> {
     aggregateType,
     aggregateId,
     payload,
+    status,
     createdAt,
   );
   @override
@@ -6935,6 +7508,7 @@ class OutboxEventData extends DataClass implements Insertable<OutboxEventData> {
           other.aggregateType == this.aggregateType &&
           other.aggregateId == this.aggregateId &&
           other.payload == this.payload &&
+          other.status == this.status &&
           other.createdAt == this.createdAt);
 }
 
@@ -6944,6 +7518,7 @@ class OutboxEventCompanion extends UpdateCompanion<OutboxEventData> {
   final Value<String> aggregateType;
   final Value<String> aggregateId;
   final Value<String> payload;
+  final Value<String> status;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const OutboxEventCompanion({
@@ -6952,6 +7527,7 @@ class OutboxEventCompanion extends UpdateCompanion<OutboxEventData> {
     this.aggregateType = const Value.absent(),
     this.aggregateId = const Value.absent(),
     this.payload = const Value.absent(),
+    this.status = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -6961,6 +7537,7 @@ class OutboxEventCompanion extends UpdateCompanion<OutboxEventData> {
     required String aggregateType,
     required String aggregateId,
     required String payload,
+    this.status = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -6974,6 +7551,7 @@ class OutboxEventCompanion extends UpdateCompanion<OutboxEventData> {
     Expression<String>? aggregateType,
     Expression<String>? aggregateId,
     Expression<String>? payload,
+    Expression<String>? status,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -6983,6 +7561,7 @@ class OutboxEventCompanion extends UpdateCompanion<OutboxEventData> {
       if (aggregateType != null) 'aggregate_type': aggregateType,
       if (aggregateId != null) 'aggregate_id': aggregateId,
       if (payload != null) 'payload': payload,
+      if (status != null) 'status': status,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -6994,6 +7573,7 @@ class OutboxEventCompanion extends UpdateCompanion<OutboxEventData> {
     Value<String>? aggregateType,
     Value<String>? aggregateId,
     Value<String>? payload,
+    Value<String>? status,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -7003,6 +7583,7 @@ class OutboxEventCompanion extends UpdateCompanion<OutboxEventData> {
       aggregateType: aggregateType ?? this.aggregateType,
       aggregateId: aggregateId ?? this.aggregateId,
       payload: payload ?? this.payload,
+      status: status ?? this.status,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -7026,6 +7607,9 @@ class OutboxEventCompanion extends UpdateCompanion<OutboxEventData> {
     if (payload.present) {
       map['payload'] = Variable<String>(payload.value);
     }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -7043,6 +7627,7 @@ class OutboxEventCompanion extends UpdateCompanion<OutboxEventData> {
           ..write('aggregateType: $aggregateType, ')
           ..write('aggregateId: $aggregateId, ')
           ..write('payload: $payload, ')
+          ..write('status: $status, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -7961,6 +8546,8 @@ typedef $$ProductCategoryTableCreateCompanionBuilder =
       required String name,
       Value<int> sortOrder,
       Value<DateTime> createdAt,
+      Value<String?> createdBy,
+      Value<String?> createdByName,
       Value<int> rowid,
     });
 typedef $$ProductCategoryTableUpdateCompanionBuilder =
@@ -7969,6 +8556,8 @@ typedef $$ProductCategoryTableUpdateCompanionBuilder =
       Value<String> name,
       Value<int> sortOrder,
       Value<DateTime> createdAt,
+      Value<String?> createdBy,
+      Value<String?> createdByName,
       Value<int> rowid,
     });
 
@@ -7998,6 +8587,16 @@ class $$ProductCategoryTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -8030,6 +8629,16 @@ class $$ProductCategoryTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ProductCategoryTableAnnotationComposer
@@ -8052,6 +8661,14 @@ class $$ProductCategoryTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
+    builder: (column) => column,
+  );
 }
 
 class $$ProductCategoryTableTableManager
@@ -8095,12 +8712,16 @@ class $$ProductCategoryTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                Value<String?> createdByName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProductCategoryCompanion(
                 id: id,
                 name: name,
                 sortOrder: sortOrder,
                 createdAt: createdAt,
+                createdBy: createdBy,
+                createdByName: createdByName,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8109,12 +8730,16 @@ class $$ProductCategoryTableTableManager
                 required String name,
                 Value<int> sortOrder = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                Value<String?> createdByName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProductCategoryCompanion.insert(
                 id: id,
                 name: name,
                 sortOrder: sortOrder,
                 createdAt: createdAt,
+                createdBy: createdBy,
+                createdByName: createdByName,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -8154,6 +8779,8 @@ typedef $$UnitTableCreateCompanionBuilder =
       Value<bool> allowsDecimals,
       Value<bool> isPreset,
       Value<DateTime> createdAt,
+      Value<String?> createdBy,
+      Value<String?> createdByName,
       Value<int> rowid,
     });
 typedef $$UnitTableUpdateCompanionBuilder =
@@ -8164,6 +8791,8 @@ typedef $$UnitTableUpdateCompanionBuilder =
       Value<bool> allowsDecimals,
       Value<bool> isPreset,
       Value<DateTime> createdAt,
+      Value<String?> createdBy,
+      Value<String?> createdByName,
       Value<int> rowid,
     });
 
@@ -8202,6 +8831,16 @@ class $$UnitTableFilterComposer extends Composer<_$AppDatabase, $UnitTable> {
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -8243,6 +8882,16 @@ class $$UnitTableOrderingComposer extends Composer<_$AppDatabase, $UnitTable> {
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$UnitTableAnnotationComposer
@@ -8273,6 +8922,14 @@ class $$UnitTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
+    builder: (column) => column,
+  );
 }
 
 class $$UnitTableTableManager
@@ -8309,6 +8966,8 @@ class $$UnitTableTableManager
                 Value<bool> allowsDecimals = const Value.absent(),
                 Value<bool> isPreset = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                Value<String?> createdByName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UnitCompanion(
                 id: id,
@@ -8317,6 +8976,8 @@ class $$UnitTableTableManager
                 allowsDecimals: allowsDecimals,
                 isPreset: isPreset,
                 createdAt: createdAt,
+                createdBy: createdBy,
+                createdByName: createdByName,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8327,6 +8988,8 @@ class $$UnitTableTableManager
                 Value<bool> allowsDecimals = const Value.absent(),
                 Value<bool> isPreset = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                Value<String?> createdByName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UnitCompanion.insert(
                 id: id,
@@ -8335,6 +8998,8 @@ class $$UnitTableTableManager
                 allowsDecimals: allowsDecimals,
                 isPreset: isPreset,
                 createdAt: createdAt,
+                createdBy: createdBy,
+                createdByName: createdByName,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -8372,6 +9037,8 @@ typedef $$ProductTableCreateCompanionBuilder =
       Value<bool> isActive,
       Value<DateTime?> expiryDate,
       Value<DateTime> createdAt,
+      Value<String?> createdBy,
+      Value<String?> createdByName,
       Value<int> rowid,
     });
 typedef $$ProductTableUpdateCompanionBuilder =
@@ -8387,6 +9054,8 @@ typedef $$ProductTableUpdateCompanionBuilder =
       Value<bool> isActive,
       Value<DateTime?> expiryDate,
       Value<DateTime> createdAt,
+      Value<String?> createdBy,
+      Value<String?> createdByName,
       Value<int> rowid,
     });
 
@@ -8451,6 +9120,16 @@ class $$ProductTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -8518,6 +9197,16 @@ class $$ProductTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ProductTableAnnotationComposer
@@ -8571,6 +9260,14 @@ class $$ProductTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
+    builder: (column) => column,
+  );
 }
 
 class $$ProductTableTableManager
@@ -8615,6 +9312,8 @@ class $$ProductTableTableManager
                 Value<bool> isActive = const Value.absent(),
                 Value<DateTime?> expiryDate = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                Value<String?> createdByName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProductCompanion(
                 id: id,
@@ -8628,6 +9327,8 @@ class $$ProductTableTableManager
                 isActive: isActive,
                 expiryDate: expiryDate,
                 createdAt: createdAt,
+                createdBy: createdBy,
+                createdByName: createdByName,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8643,6 +9344,8 @@ class $$ProductTableTableManager
                 Value<bool> isActive = const Value.absent(),
                 Value<DateTime?> expiryDate = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                Value<String?> createdByName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProductCompanion.insert(
                 id: id,
@@ -8656,6 +9359,8 @@ class $$ProductTableTableManager
                 isActive: isActive,
                 expiryDate: expiryDate,
                 createdAt: createdAt,
+                createdBy: createdBy,
+                createdByName: createdByName,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -8990,7 +9695,7 @@ typedef $$SaleTableCreateCompanionBuilder =
       required String id,
       required String refNo,
       Value<DateTime> createdAt,
-      required String operatorId,
+      required String createdBy,
       required int totalAmount,
       Value<String> saleStatus,
       Value<DateTime?> voidedAt,
@@ -9002,7 +9707,7 @@ typedef $$SaleTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> refNo,
       Value<DateTime> createdAt,
-      Value<String> operatorId,
+      Value<String> createdBy,
       Value<int> totalAmount,
       Value<String> saleStatus,
       Value<DateTime?> voidedAt,
@@ -9033,8 +9738,8 @@ class $$SaleTableFilterComposer extends Composer<_$AppDatabase, $SaleTable> {
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get operatorId => $composableBuilder(
-    column: $table.operatorId,
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9082,8 +9787,8 @@ class $$SaleTableOrderingComposer extends Composer<_$AppDatabase, $SaleTable> {
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get operatorId => $composableBuilder(
-    column: $table.operatorId,
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -9126,10 +9831,8 @@ class $$SaleTableAnnotationComposer
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
-  GeneratedColumn<String> get operatorId => $composableBuilder(
-    column: $table.operatorId,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
 
   GeneratedColumn<int> get totalAmount => $composableBuilder(
     column: $table.totalAmount,
@@ -9181,7 +9884,7 @@ class $$SaleTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> refNo = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
-                Value<String> operatorId = const Value.absent(),
+                Value<String> createdBy = const Value.absent(),
                 Value<int> totalAmount = const Value.absent(),
                 Value<String> saleStatus = const Value.absent(),
                 Value<DateTime?> voidedAt = const Value.absent(),
@@ -9191,7 +9894,7 @@ class $$SaleTableTableManager
                 id: id,
                 refNo: refNo,
                 createdAt: createdAt,
-                operatorId: operatorId,
+                createdBy: createdBy,
                 totalAmount: totalAmount,
                 saleStatus: saleStatus,
                 voidedAt: voidedAt,
@@ -9203,7 +9906,7 @@ class $$SaleTableTableManager
                 required String id,
                 required String refNo,
                 Value<DateTime> createdAt = const Value.absent(),
-                required String operatorId,
+                required String createdBy,
                 required int totalAmount,
                 Value<String> saleStatus = const Value.absent(),
                 Value<DateTime?> voidedAt = const Value.absent(),
@@ -9213,7 +9916,7 @@ class $$SaleTableTableManager
                 id: id,
                 refNo: refNo,
                 createdAt: createdAt,
-                operatorId: operatorId,
+                createdBy: createdBy,
                 totalAmount: totalAmount,
                 saleStatus: saleStatus,
                 voidedAt: voidedAt,
@@ -9585,7 +10288,7 @@ typedef $$ReceivingTableCreateCompanionBuilder =
       required String refNo,
       Value<DateTime> createdAt,
       Value<DateTime?> receiptDate,
-      required String operatorId,
+      required String createdBy,
       Value<String?> notes,
       Value<String?> supplierId,
       Value<int> rowid,
@@ -9596,7 +10299,7 @@ typedef $$ReceivingTableUpdateCompanionBuilder =
       Value<String> refNo,
       Value<DateTime> createdAt,
       Value<DateTime?> receiptDate,
-      Value<String> operatorId,
+      Value<String> createdBy,
       Value<String?> notes,
       Value<String?> supplierId,
       Value<int> rowid,
@@ -9631,8 +10334,8 @@ class $$ReceivingTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get operatorId => $composableBuilder(
-    column: $table.operatorId,
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9676,8 +10379,8 @@ class $$ReceivingTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get operatorId => $composableBuilder(
-    column: $table.operatorId,
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -9715,10 +10418,8 @@ class $$ReceivingTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get operatorId => $composableBuilder(
-    column: $table.operatorId,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
@@ -9764,7 +10465,7 @@ class $$ReceivingTableTableManager
                 Value<String> refNo = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> receiptDate = const Value.absent(),
-                Value<String> operatorId = const Value.absent(),
+                Value<String> createdBy = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<String?> supplierId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -9773,7 +10474,7 @@ class $$ReceivingTableTableManager
                 refNo: refNo,
                 createdAt: createdAt,
                 receiptDate: receiptDate,
-                operatorId: operatorId,
+                createdBy: createdBy,
                 notes: notes,
                 supplierId: supplierId,
                 rowid: rowid,
@@ -9784,7 +10485,7 @@ class $$ReceivingTableTableManager
                 required String refNo,
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> receiptDate = const Value.absent(),
-                required String operatorId,
+                required String createdBy,
                 Value<String?> notes = const Value.absent(),
                 Value<String?> supplierId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -9793,7 +10494,7 @@ class $$ReceivingTableTableManager
                 refNo: refNo,
                 createdAt: createdAt,
                 receiptDate: receiptDate,
-                operatorId: operatorId,
+                createdBy: createdBy,
                 notes: notes,
                 supplierId: supplierId,
                 rowid: rowid,
@@ -10114,6 +10815,8 @@ typedef $$SupplierTableCreateCompanionBuilder =
       required String id,
       required String name,
       Value<DateTime> createdAt,
+      Value<String?> createdBy,
+      Value<String?> createdByName,
       Value<int> rowid,
     });
 typedef $$SupplierTableUpdateCompanionBuilder =
@@ -10121,6 +10824,8 @@ typedef $$SupplierTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> name,
       Value<DateTime> createdAt,
+      Value<String?> createdBy,
+      Value<String?> createdByName,
       Value<int> rowid,
     });
 
@@ -10145,6 +10850,16 @@ class $$SupplierTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -10172,6 +10887,16 @@ class $$SupplierTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SupplierTableAnnotationComposer
@@ -10191,6 +10916,14 @@ class $$SupplierTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
+    builder: (column) => column,
+  );
 }
 
 class $$SupplierTableTableManager
@@ -10227,11 +10960,15 @@ class $$SupplierTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                Value<String?> createdByName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SupplierCompanion(
                 id: id,
                 name: name,
                 createdAt: createdAt,
+                createdBy: createdBy,
+                createdByName: createdByName,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -10239,11 +10976,15 @@ class $$SupplierTableTableManager
                 required String id,
                 required String name,
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                Value<String?> createdByName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SupplierCompanion.insert(
                 id: id,
                 name: name,
                 createdAt: createdAt,
+                createdBy: createdBy,
+                createdByName: createdByName,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -10276,6 +11017,8 @@ typedef $$CustomerTableCreateCompanionBuilder =
       required String id,
       required String name,
       Value<DateTime> createdAt,
+      Value<String?> createdBy,
+      Value<String?> createdByName,
       Value<int> rowid,
     });
 typedef $$CustomerTableUpdateCompanionBuilder =
@@ -10283,6 +11026,8 @@ typedef $$CustomerTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> name,
       Value<DateTime> createdAt,
+      Value<String?> createdBy,
+      Value<String?> createdByName,
       Value<int> rowid,
     });
 
@@ -10307,6 +11052,16 @@ class $$CustomerTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -10334,6 +11089,16 @@ class $$CustomerTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CustomerTableAnnotationComposer
@@ -10353,6 +11118,14 @@ class $$CustomerTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<String> get createdByName => $composableBuilder(
+    column: $table.createdByName,
+    builder: (column) => column,
+  );
 }
 
 class $$CustomerTableTableManager
@@ -10389,11 +11162,15 @@ class $$CustomerTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                Value<String?> createdByName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CustomerCompanion(
                 id: id,
                 name: name,
                 createdAt: createdAt,
+                createdBy: createdBy,
+                createdByName: createdByName,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -10401,11 +11178,15 @@ class $$CustomerTableTableManager
                 required String id,
                 required String name,
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                Value<String?> createdByName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CustomerCompanion.insert(
                 id: id,
                 name: name,
                 createdAt: createdAt,
+                createdBy: createdBy,
+                createdByName: createdByName,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -10847,7 +11628,7 @@ typedef $$StockAdjustmentTableCreateCompanionBuilder =
       required double newQuantity,
       required double quantityChange,
       required String reason,
-      required String operatorId,
+      required String createdBy,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -10860,7 +11641,7 @@ typedef $$StockAdjustmentTableUpdateCompanionBuilder =
       Value<double> newQuantity,
       Value<double> quantityChange,
       Value<String> reason,
-      Value<String> operatorId,
+      Value<String> createdBy,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -10909,8 +11690,8 @@ class $$StockAdjustmentTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get operatorId => $composableBuilder(
-    column: $table.operatorId,
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10964,8 +11745,8 @@ class $$StockAdjustmentTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get operatorId => $composableBuilder(
-    column: $table.operatorId,
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -11011,10 +11792,8 @@ class $$StockAdjustmentTableAnnotationComposer
   GeneratedColumn<String> get reason =>
       $composableBuilder(column: $table.reason, builder: (column) => column);
 
-  GeneratedColumn<String> get operatorId => $composableBuilder(
-    column: $table.operatorId,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -11064,7 +11843,7 @@ class $$StockAdjustmentTableTableManager
                 Value<double> newQuantity = const Value.absent(),
                 Value<double> quantityChange = const Value.absent(),
                 Value<String> reason = const Value.absent(),
-                Value<String> operatorId = const Value.absent(),
+                Value<String> createdBy = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => StockAdjustmentCompanion(
@@ -11075,7 +11854,7 @@ class $$StockAdjustmentTableTableManager
                 newQuantity: newQuantity,
                 quantityChange: quantityChange,
                 reason: reason,
-                operatorId: operatorId,
+                createdBy: createdBy,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -11088,7 +11867,7 @@ class $$StockAdjustmentTableTableManager
                 required double newQuantity,
                 required double quantityChange,
                 required String reason,
-                required String operatorId,
+                required String createdBy,
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => StockAdjustmentCompanion.insert(
@@ -11099,7 +11878,7 @@ class $$StockAdjustmentTableTableManager
                 newQuantity: newQuantity,
                 quantityChange: quantityChange,
                 reason: reason,
-                operatorId: operatorId,
+                createdBy: createdBy,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -11139,6 +11918,7 @@ typedef $$OutboxEventTableCreateCompanionBuilder =
       required String aggregateType,
       required String aggregateId,
       required String payload,
+      Value<String> status,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -11149,6 +11929,7 @@ typedef $$OutboxEventTableUpdateCompanionBuilder =
       Value<String> aggregateType,
       Value<String> aggregateId,
       Value<String> payload,
+      Value<String> status,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -11184,6 +11965,11 @@ class $$OutboxEventTableFilterComposer
 
   ColumnFilters<String> get payload => $composableBuilder(
     column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11227,6 +12013,11 @@ class $$OutboxEventTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -11260,6 +12051,9 @@ class $$OutboxEventTableAnnotationComposer
 
   GeneratedColumn<String> get payload =>
       $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -11301,6 +12095,7 @@ class $$OutboxEventTableTableManager
                 Value<String> aggregateType = const Value.absent(),
                 Value<String> aggregateId = const Value.absent(),
                 Value<String> payload = const Value.absent(),
+                Value<String> status = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => OutboxEventCompanion(
@@ -11309,6 +12104,7 @@ class $$OutboxEventTableTableManager
                 aggregateType: aggregateType,
                 aggregateId: aggregateId,
                 payload: payload,
+                status: status,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -11319,6 +12115,7 @@ class $$OutboxEventTableTableManager
                 required String aggregateType,
                 required String aggregateId,
                 required String payload,
+                Value<String> status = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => OutboxEventCompanion.insert(
@@ -11327,6 +12124,7 @@ class $$OutboxEventTableTableManager
                 aggregateType: aggregateType,
                 aggregateId: aggregateId,
                 payload: payload,
+                status: status,
                 createdAt: createdAt,
                 rowid: rowid,
               ),

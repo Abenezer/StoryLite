@@ -1299,6 +1299,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loading...'**
   String get loading;
+
+  /// No description provided for @activity.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get activity;
+
+  /// No description provided for @allEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allEvents;
+
+  /// No description provided for @eventSaleCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale created'**
+  String get eventSaleCreated;
+
+  /// No description provided for @eventSaleVoided.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale voided'**
+  String get eventSaleVoided;
+
+  /// No description provided for @eventReceivingCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Items received'**
+  String get eventReceivingCreated;
+
+  /// No description provided for @eventStockAdjusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock adjusted'**
+  String get eventStockAdjusted;
+
+  /// No description provided for @eventProductCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Product created'**
+  String get eventProductCreated;
+
+  /// No description provided for @eventProductUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Product updated'**
+  String get eventProductUpdated;
+
+  /// No description provided for @eventCategoryCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Category created'**
+  String get eventCategoryCreated;
+
+  /// No description provided for @eventUnitCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit created'**
+  String get eventUnitCreated;
+
+  /// No description provided for @eventUserCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'User created'**
+  String get eventUserCreated;
+
+  /// No description provided for @eventUserDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'User deleted'**
+  String get eventUserDeleted;
+
+  /// No description provided for @createdBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Created by {name}'**
+  String createdBy(String name);
+
+  /// No description provided for @noActivityYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No activity yet'**
+  String get noActivityYet;
+
+  /// No description provided for @noActivityMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No activity matches this filter'**
+  String get noActivityMatches;
+
+  /// No description provided for @deviceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Device {id}'**
+  String deviceLabel(int id);
 }
 
 class _AppLocalizationsDelegate

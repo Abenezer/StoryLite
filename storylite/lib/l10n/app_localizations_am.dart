@@ -690,4 +690,56 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get loading => 'በመጫን ላይ...';
+
+  @override
+  String get activity => 'እንቅስቃሴ';
+
+  @override
+  String get allEvents => 'ሁሉም';
+
+  @override
+  String get eventSaleCreated => 'ሽያጭ ተፈጠረ';
+
+  @override
+  String get eventSaleVoided => 'ሽያጭ ተሰርዟል';
+
+  @override
+  String get eventReceivingCreated => 'እቃዎች ተቀብለዋል';
+
+  @override
+  String get eventStockAdjusted => 'ክምችት ተስተካክሏል';
+
+  @override
+  String get eventProductCreated => 'ምርት ተፈጠረ';
+
+  @override
+  String get eventProductUpdated => 'ምርት ተሻሽሏል';
+
+  @override
+  String get eventCategoryCreated => 'ምድብ ተፈጠረ';
+
+  @override
+  String get eventUnitCreated => 'ክፍል ተፈጠረ';
+
+  @override
+  String get eventUserCreated => 'ተጠቃሚ ተፈጠረ';
+
+  @override
+  String get eventUserDeleted => 'ተጠቃሚ ተሰርዟል';
+
+  @override
+  String createdBy(String name) {
+    return 'በ$name የተፈጠረ';
+  }
+
+  @override
+  String get noActivityYet => 'እስካሁን እንቅስቃሴ የለም';
+
+  @override
+  String get noActivityMatches => 'ከዚህ ማጣሪያ ጋር የሚስማማ እንቅስቃሴ የለም';
+
+  @override
+  String deviceLabel(int id) {
+    return 'መሣሪያ $id';
+  }
 }

@@ -113,3 +113,20 @@ settings or users.
 **Device**:
 An installation of the app on a physical machine. Each device mints its own document
 references from a per-device sequence, so references are unique across devices.
+
+### Audit
+
+**Audit log**:
+The outbox in its record-keeping role: every business operation writes an in-transaction
+event carrying who did it, on which device, and what changed. Events are never deleted; a
+future sync marks them processed.
+_Avoid_: activity log (the owner screen), history
+
+**createdBy**:
+The creator stamp on a record — the user id and a name snapshot of the actor who created
+it. Nullable: null means a seed or system row. Not carried on child rows, whose actor
+derives from the parent document.
+
+**Activity log**:
+The owner-only screen that reads the outbox and lists audit events chronologically.
+_Avoid_: audit log (the record itself)

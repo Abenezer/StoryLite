@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
-import '../../../core/services/auth_service.dart';
 import '../../../core/services/counterparty_service.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../../core/services/session_provider.dart';
@@ -137,21 +136,10 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
     try {
       final db = context.read<AppDatabase>();
       final outboxService = OutboxService(db);
-      final productService = ProductService(db);
-      final saleService =
-          SaleService(db, outboxService, productService, AuthService(db));
-
-      final sessionOperator = session.userId;
-      String operatorId = (sessionOperator != null && sessionOperator.isNotEmpty)
-          ? sessionOperator
-          : '';
-      if (operatorId.isEmpty) {
-        final users = await db.select(db.user).get();
-        operatorId = users.isNotEmpty ? users.first.id : '';
-      }
+      final saleService = SaleService(db, outboxService);
 
       await saleService.createSale(
-        operatorId: operatorId,
+        createdBy: session.userId ?? '',
         items: items,
         customer: _customerController.text,
       );

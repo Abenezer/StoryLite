@@ -22,6 +22,7 @@ import '../features/inventory/presentation/stock_list.dart';
 import '../features/inventory/presentation/stock_adjustment.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/settings/presentation/user_management.dart';
+import '../features/settings/presentation/activity_screen.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -253,7 +254,7 @@ GoRouter createRouter() {
           final session = Provider.of<SessionProvider>(context, listen: false);
           final l10n = AppLocalizations.of(context);
           if (session.userRole != 'owner') {
-            return MaterialPage(child: const Dashboard());
+            return MaterialPage(child: Scaffold(body: const Dashboard()));
           }
           return MaterialPage(
             child: ScaffoldWithSidebar(
@@ -264,12 +265,28 @@ GoRouter createRouter() {
         },
       ),
       GoRoute(
+        path: '/settings/activity',
+        pageBuilder: (context, state) {
+          final session = Provider.of<SessionProvider>(context, listen: false);
+          final l10n = AppLocalizations.of(context);
+          if (session.userRole != 'owner') {
+            return MaterialPage(child: Scaffold(body: const Dashboard()));
+          }
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: l10n.activity,
+              body: const ActivityScreen(),
+            ),
+          );
+        },
+      ),
+      GoRoute(
         path: '/settings/users',
         pageBuilder: (context, state) {
           final session = Provider.of<SessionProvider>(context, listen: false);
           final l10n = AppLocalizations.of(context);
           if (session.userRole != 'owner') {
-            return MaterialPage(child: const Dashboard());
+            return MaterialPage(child: Scaffold(body: const Dashboard()));
           }
           return MaterialPage(
             child: ScaffoldWithSidebar(

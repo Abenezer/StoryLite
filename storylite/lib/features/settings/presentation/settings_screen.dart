@@ -174,6 +174,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
         const SizedBox(height: 12),
         Card(
           child: ListTile(
+            leading: const Icon(Icons.history),
+            title: Text(l10n.activity),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/settings/activity'),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Card(
+          child: ListTile(
             leading: const Icon(Icons.people),
             title: Text(l10n.manageUsers),
             trailing: const Icon(Icons.chevron_right),

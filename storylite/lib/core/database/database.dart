@@ -44,7 +44,12 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
+
+  Future<bool> _hasColumn(String table, String column) async {
+    final cols = await customSelect('PRAGMA table_info($table)').get();
+    return cols.any((r) => r.read<String>('name') == column);
+  }
 
   @override
   MigrationStrategy get migration {
@@ -125,6 +130,47 @@ class AppDatabase extends _$AppDatabase {
                 [rest, receivingId],
               );
             }
+          }
+        }
+        if (from < 5) {
+          await m.renameColumn(sale, 'operator_id', sale.createdBy);
+          await m.renameColumn(receiving, 'operator_id', receiving.createdBy);
+          await m.renameColumn(stockAdjustment, 'operator_id', stockAdjustment.createdBy);
+
+          // supplier and customer are created fresh by the <4 block with the
+          // current (v5) schema when upgrading from v3, so guard every add.
+          if (!await _hasColumn('outbox_event', 'status')) {
+            await m.addColumn(outboxEvent, outboxEvent.status);
+          }
+          if (!await _hasColumn('product', 'created_by')) {
+            await m.addColumn(product, product.createdBy);
+          }
+          if (!await _hasColumn('product', 'created_by_name')) {
+            await m.addColumn(product, product.createdByName);
+          }
+          if (!await _hasColumn('product_category', 'created_by')) {
+            await m.addColumn(productCategory, productCategory.createdBy);
+          }
+          if (!await _hasColumn('product_category', 'created_by_name')) {
+            await m.addColumn(productCategory, productCategory.createdByName);
+          }
+          if (!await _hasColumn('unit', 'created_by')) {
+            await m.addColumn(unit, unit.createdBy);
+          }
+          if (!await _hasColumn('unit', 'created_by_name')) {
+            await m.addColumn(unit, unit.createdByName);
+          }
+          if (!await _hasColumn('supplier', 'created_by')) {
+            await m.addColumn(supplier, supplier.createdBy);
+          }
+          if (!await _hasColumn('supplier', 'created_by_name')) {
+            await m.addColumn(supplier, supplier.createdByName);
+          }
+          if (!await _hasColumn('customer', 'created_by')) {
+            await m.addColumn(customer, customer.createdBy);
+          }
+          if (!await _hasColumn('customer', 'created_by_name')) {
+            await m.addColumn(customer, customer.createdByName);
           }
         }
       },

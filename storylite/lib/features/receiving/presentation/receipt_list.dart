@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
-import '../../../core/services/auth_service.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
@@ -29,10 +28,9 @@ class _ReceiptListScreenState extends State<ReceiptListScreen> {
 
   Future<void> _loadReceipts() async {
     final db = context.read<AppDatabase>();
-    final productService = ProductService(db);
     final outboxService = OutboxService(db);
     final receivingService =
-        ReceivingService(db, outboxService, productService, AuthService(db));
+        ReceivingService(db, outboxService, ProductService(db));
 
     final receipts = await receivingService.getReceivings();
 

@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
-import '../../../core/services/auth_service.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
-import '../../products/application/product_service.dart';
 import '../application/sale_service.dart';
 
 class SaleListScreen extends StatefulWidget {
@@ -28,9 +26,8 @@ class _SaleListScreenState extends State<SaleListScreen> {
 
   Future<void> _loadSales() async {
     final db = context.read<AppDatabase>();
-    final productService = ProductService(db);
     final outboxService = OutboxService(db);
-    final saleService = SaleService(db, outboxService, productService, AuthService(db));
+    final saleService = SaleService(db, outboxService);
     final sales = await saleService.getSales();
     if (mounted) setState(() { _sales = sales; _loading = false; });
   }

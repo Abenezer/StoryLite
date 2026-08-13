@@ -293,5 +293,31 @@
   "ok": "OK",
   "error": "Error",
   "success": "Success",
-  "loading": "Loading..."
+  "loading": "Loading...",
+  "activity": "Activity",
+  "allEvents": "All",
+  "eventSaleCreated": "Sale created",
+  "eventSaleVoided": "Sale voided",
+  "eventReceivingCreated": "Items received",
+  "eventStockAdjusted": "Stock adjusted",
+  "eventProductCreated": "Product created",
+  "eventProductUpdated": "Product updated",
+  "eventCategoryCreated": "Category created",
+  "eventUnitCreated": "Unit created",
+  "eventUserCreated": "User created",
+  "eventUserDeleted": "User deleted",
+  "createdBy": "Created by {name}",
+  "@createdBy": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "noActivityYet": "No activity yet",
+  "noActivityMatches": "No activity matches this filter",
+  "deviceLabel": "Device {id}",
+  "@deviceLabel": {
+    "placeholders": {
+      "id": {"type": "int"}
+    }
+  }
 }

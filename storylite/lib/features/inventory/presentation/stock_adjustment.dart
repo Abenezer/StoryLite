@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
-import '../../../core/services/auth_service.dart';
 import '../../../core/services/outbox_service.dart';
+import '../../../core/services/session_provider.dart';
 import '../../products/application/product_service.dart';
 import '../application/stock_service.dart';
 
@@ -42,8 +42,7 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
     final db = context.read<AppDatabase>();
     final productService = ProductService(db);
     final outboxService = OutboxService(db);
-    final authService = AuthService(db);
-    final stockService = StockService(db, outboxService, authService);
+    final stockService = StockService(db, outboxService);
 
     final product = await productService.getProduct(widget.productId);
     final stock = await stockService.getStock(widget.productId);
@@ -89,14 +88,11 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
     try {
       final db = context.read<AppDatabase>();
       final outboxService = OutboxService(db);
-      final authService = AuthService(db);
-      final stockService = StockService(db, outboxService, authService);
-
-      final users = await db.select(db.user).get();
-      final operatorId = users.isNotEmpty ? users.first.id : '';
+      final stockService = StockService(db, outboxService);
+      final session = context.read<SessionProvider>();
 
       await stockService.adjustStock(
-        operatorId: operatorId,
+        createdBy: session.userId ?? '',
         productId: widget.productId,
         quantityChange: qty,
         reason: reason,

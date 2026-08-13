@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/database/database.dart';
+import '../../../core/services/session_provider.dart';
 import '../application/product_service.dart';
 
 class UnitListScreen extends StatefulWidget {
@@ -76,6 +77,7 @@ class _UnitListScreenState extends State<UnitListScreen> {
         name: nameController.text.trim(),
         symbol: symbolController.text.trim(),
         allowsDecimals: allowsDecimals,
+        createdBy: context.read<SessionProvider>().userId ?? '',
       );
       _loadUnits();
     }

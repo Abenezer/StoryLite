@@ -1,13 +1,11 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/database/database.dart';
+import '../../../core/services/actor_resolver.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../../core/services/cost_layer_service.dart';
 import '../../../core/services/counterparty_service.dart';
 import '../../../core/utils/ref_no.dart';
-import '../../products/application/product_service.dart';
-import '../../../core/services/auth_service.dart';
-import '../../onboarding/application/onboarding_service.dart';
 
 const _uuid = Uuid();
 
@@ -33,13 +31,12 @@ class CreateSaleResult {
 class SaleService {
   final AppDatabase _db;
   final OutboxService _outboxService;
-  final ProductService _productService;
-  final AuthService _authService;
+  final ActorResolver _actors;
 
-  SaleService(this._db, this._outboxService, this._productService, this._authService);
+  SaleService(this._db, this._outboxService) : _actors = ActorResolver(_db);
 
   Future<CreateSaleResult> createSale({
-    required String operatorId,
+    required String createdBy,
     required List<SaleItemInput> items,
     String? customer,
   }) async {
@@ -48,8 +45,7 @@ class SaleService {
 
     await _db.transaction(() async {
       final costLayerService = CostLayerService(_db);
-      final onboardingService = OnboardingService(_db, _authService);
-      final deviceId = await onboardingService.getDeviceId();
+      final deviceId = await _actors.deviceId();
       final refNo = await generateRefNo(_db, deviceId, 'sale');
 
       int totalAmount = 0;
@@ -107,13 +103,13 @@ class SaleService {
 
       String? customerId;
       if (customer != null && customer.trim().isNotEmpty) {
-        customerId = (await CounterpartyService(_db).resolveOrCreateCustomer(customer)).id;
+        customerId = (await CounterpartyService(_db).resolveOrCreateCustomer(customer, createdBy: createdBy)).id;
       }
 
       await _db.into(_db.sale).insert(SaleCompanion.insert(
         id: saleId,
         refNo: refNo,
-        operatorId: operatorId,
+        createdBy: createdBy,
         totalAmount: totalAmount,
         customerId: Value(customerId),
       ));
@@ -146,6 +142,10 @@ class SaleService {
         aggregateType: 'sale',
         aggregateId: saleId,
         payload: {'refNo': refNo},
+        actorId: createdBy,
+        actorName: await _actors.actorName(createdBy),
+        deviceId: deviceId,
+        detail: {'totalAmount': totalAmount},
       ));
 
       final sale = await ((_db.select(_db.sale)..where((s) => s.id.equals(saleId)))).getSingle();
@@ -159,9 +159,10 @@ class SaleService {
     return result!;
   }
 
-  Future<void> voidSale(String saleId) async {
+  Future<void> voidSale(String saleId, {required String createdBy}) async {
     await _db.transaction(() async {
       final costLayerService = CostLayerService(_db);
+      final deviceId = await _actors.deviceId();
 
       final sale = await (_db.select(_db.sale)
         ..where((s) => s.id.equals(saleId)))
@@ -211,6 +212,10 @@ class SaleService {
         aggregateType: 'sale',
         aggregateId: saleId,
         payload: {'refNo': sale.refNo},
+        actorId: createdBy,
+        actorName: await _actors.actorName(createdBy),
+        deviceId: deviceId,
+        detail: {'totalAmount': sale.totalAmount},
       ));
     });
   }

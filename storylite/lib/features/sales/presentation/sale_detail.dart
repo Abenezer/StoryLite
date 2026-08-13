@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/database/database.dart';
-import '../../../core/services/auth_service.dart';
+import '../../../core/services/activity_service.dart';
 import '../../../core/services/counterparty_service.dart';
 import '../../../core/services/outbox_service.dart';
+import '../../../core/services/session_provider.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/quantity.dart';
-import '../../products/application/product_service.dart';
+import '../../../l10n/app_localizations.dart';
 import '../application/sale_service.dart';
 
 class SaleDetailScreen extends StatefulWidget {
@@ -23,6 +24,7 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
   SaleData? _sale;
   List<SaleItemData> _items = [];
   String? _customerName;
+  String? _creatorName;
   bool _loading = true;
   bool _isVoiding = false;
 
@@ -34,9 +36,8 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
 
   Future<void> _loadSale() async {
     final db = context.read<AppDatabase>();
-    final productService = ProductService(db);
     final outboxService = OutboxService(db);
-    final saleService = SaleService(db, outboxService, productService, AuthService(db));
+    final saleService = SaleService(db, outboxService);
 
     final sale = await saleService.getSale(widget.saleId);
     final items = await saleService.getSaleItems(widget.saleId);
@@ -44,11 +45,18 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
     final customerName = customerId == null
         ? null
         : await CounterpartyService(db).getCustomer(customerId);
+    final creatorName = sale == null
+        ? null
+        : await ActivityService(db).creatorNameFor(
+            aggregateType: 'sale',
+            aggregateId: sale.id,
+          );
 
     if (mounted) setState(() {
       _sale = sale;
       _items = items;
       _customerName = customerName?.name;
+      _creatorName = creatorName;
       _loading = false;
     });
   }
@@ -75,11 +83,11 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
 
     try {
       final db = context.read<AppDatabase>();
-      final productService = ProductService(db);
       final outboxService = OutboxService(db);
-      final saleService = SaleService(db, outboxService, productService, AuthService(db));
+      final saleService = SaleService(db, outboxService);
+      final session = context.read<SessionProvider>();
 
-      await saleService.voidSale(widget.saleId);
+      await saleService.voidSale(widget.saleId, createdBy: session.userId ?? '');
       await _loadSale();
 
       if (mounted) {
@@ -155,6 +163,15 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
                       ),
                     ),
                   ],
+                ),
+              ],
+              if (_creatorName != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  AppLocalizations.of(context).createdBy(_creatorName!),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
               const SizedBox(height: 8),

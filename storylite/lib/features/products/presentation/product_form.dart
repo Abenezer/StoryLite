@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
+import '../../../core/services/session_provider.dart';
 import '../../../core/utils/money.dart';
+import '../../../l10n/app_localizations.dart';
 import '../application/product_service.dart';
 
 class ProductFormScreen extends StatefulWidget {
@@ -85,6 +87,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     try {
       final db = context.read<AppDatabase>();
       final productService = ProductService(db);
+      final createdBy = context.read<SessionProvider>().userId ?? '';
 
       final name = _nameController.text.trim();
       final costPrice = toMinorUnits(double.tryParse(_costPriceController.text) ?? 0);
@@ -104,6 +107,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           allowPriceOverride: _allowPriceOverride,
           lowStockThreshold: lowStockThreshold,
           expiryDate: _expiryDate,
+          createdBy: createdBy,
         );
       } else {
         await productService.createProduct(
@@ -115,6 +119,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           allowPriceOverride: _allowPriceOverride,
           lowStockThreshold: lowStockThreshold,
           expiryDate: _expiryDate,
+          createdBy: createdBy,
         );
       }
 
@@ -135,7 +140,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     final db = context.read<AppDatabase>();
     final productService = ProductService(db);
     final newState = !_existingProduct!.isActive;
-    await productService.toggleActive(_existingProduct!.id, newState);
+    await productService.toggleActive(_existingProduct!.id, newState,
+        createdBy: context.read<SessionProvider>().userId ?? '');
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(newState ? 'Product activated' : 'Product deactivated')),
@@ -159,12 +165,22 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     if (_isLoading) return const Center(child: CircularProgressIndicator());
 
     final isEditing = widget.productId != null;
+    final creatorName = _existingProduct?.createdByName;
 
     return Form(
       key: _formKey,
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (isEditing && creatorName != null) ...[
+            Text(
+              AppLocalizations.of(context).createdBy(creatorName),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+            ),
+            const SizedBox(height: 8),
+          ],
           TextFormField(
             controller: _nameController,
             decoration: const InputDecoration(labelText: 'Product Name'),

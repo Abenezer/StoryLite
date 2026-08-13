@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/database/database.dart';
-import '../../../core/services/auth_service.dart';
+import '../../../core/services/activity_service.dart';
 import '../../../core/services/counterparty_service.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/quantity.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../products/application/product_service.dart';
 import '../application/receiving_service.dart';
 
@@ -23,6 +24,7 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
   ReceivingData? _receipt;
   List<ReceivingItemData> _items = [];
   String? _supplierName;
+  String? _creatorName;
   bool _loading = true;
 
   @override
@@ -33,10 +35,9 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
 
   Future<void> _loadReceipt() async {
     final db = context.read<AppDatabase>();
-    final productService = ProductService(db);
     final outboxService = OutboxService(db);
     final receivingService =
-        ReceivingService(db, outboxService, productService, AuthService(db));
+        ReceivingService(db, outboxService, ProductService(db));
 
     final items = await receivingService.getReceivingItems(widget.receiptId);
     final header = await receivingService.getReceiving(widget.receiptId);
@@ -44,12 +45,19 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
     final supplierName = supplierId == null
         ? null
         : await CounterpartyService(db).getSupplier(supplierId);
+    final creatorName = header == null
+        ? null
+        : await ActivityService(db).creatorNameFor(
+            aggregateType: 'receiving',
+            aggregateId: header.id,
+          );
 
     if (mounted) {
       setState(() {
         _receipt = header;
         _items = items;
         _supplierName = supplierName?.name;
+        _creatorName = creatorName;
         _loading = false;
       });
     }
@@ -110,6 +118,15 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                           ),
                     ),
                   ],
+                ),
+              ],
+              if (_creatorName != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  AppLocalizations.of(context).createdBy(_creatorName!),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                 ),
               ],
               const SizedBox(height: 12),

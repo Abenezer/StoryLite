@@ -1,6 +1,5 @@
 import '../../../core/database/database.dart';
 import '../../../core/utils/money.dart';
-import '../../../core/services/auth_service.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../inventory/application/stock_service.dart';
 import '../../products/application/product_service.dart';
@@ -107,23 +106,13 @@ class ActivitySummaryService {
 
   ActivitySummaryService(AppDatabase db)
       : _productService = ProductService(db),
-        _saleService = SaleService(
-          db,
-          OutboxService(db),
-          ProductService(db),
-          AuthService(db),
-        ),
+        _saleService = SaleService(db, OutboxService(db)),
         _receivingService = ReceivingService(
           db,
           OutboxService(db),
           ProductService(db),
-          AuthService(db),
         ),
-        _stockService = StockService(
-          db,
-          OutboxService(db),
-          AuthService(db),
-        );
+        _stockService = StockService(db, OutboxService(db));
 
   Future<StoreActivitySummary> getSummary({
     required DateTime startDate,

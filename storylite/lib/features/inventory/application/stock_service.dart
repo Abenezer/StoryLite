@@ -1,23 +1,22 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/database/database.dart';
+import '../../../core/services/actor_resolver.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../../core/services/cost_layer_service.dart';
 import '../../../core/utils/ref_no.dart';
-import '../../onboarding/application/onboarding_service.dart';
-import '../../../core/services/auth_service.dart';
 
 const _uuid = Uuid();
 
 class StockService {
   final AppDatabase _db;
   final OutboxService _outboxService;
-  final AuthService _authService;
+  final ActorResolver _actors;
 
-  StockService(this._db, this._outboxService, this._authService);
+  StockService(this._db, this._outboxService) : _actors = ActorResolver(_db);
 
   Future<StockAdjustmentData> adjustStock({
-    required String operatorId,
+    required String createdBy,
     required String productId,
     required double quantityChange,
     required String reason,
@@ -37,8 +36,7 @@ class StockService {
         throw Exception('Adjustment would result in negative stock');
       }
 
-      final onboardingService = OnboardingService(_db, _authService);
-      final deviceId = await onboardingService.getDeviceId();
+      final deviceId = await _actors.deviceId();
       final refNo = await generateRefNo(_db, deviceId, 'stock_adjustment');
 
       final adjustmentId = _uuid.v7();
@@ -51,7 +49,7 @@ class StockService {
         newQuantity: newQty,
         quantityChange: quantityChange,
         reason: reason,
-        operatorId: operatorId,
+        createdBy: createdBy,
       ));
 
       await (_db.update(_db.stock)..where((s) => s.productId.equals(productId)))
@@ -92,6 +90,14 @@ class StockService {
         aggregateType: 'stock_adjustment',
         aggregateId: adjustmentId,
         payload: {'refNo': refNo},
+        actorId: createdBy,
+        actorName: await _actors.actorName(createdBy),
+        deviceId: deviceId,
+        detail: {
+          'previousQuantity': previousQty,
+          'newQuantity': newQty,
+          'quantityChange': quantityChange,
+        },
       ));
 
       result = await (_db.select(_db.stockAdjustment)..where((sa) => sa.id.equals(adjustmentId))).getSingle();

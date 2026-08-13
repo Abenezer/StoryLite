@@ -1,13 +1,19 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/database/database.dart';
+import '../../../core/services/actor_resolver.dart';
+import '../../../core/services/outbox_service.dart';
 
 const _uuid = Uuid();
 
 class ProductService {
   final AppDatabase _db;
+  final OutboxService _outbox;
+  final ActorResolver _actors;
 
-  ProductService(this._db);
+  ProductService(this._db)
+      : _outbox = OutboxService(_db),
+        _actors = ActorResolver(_db);
 
   Future<ProductData> createProduct({
     required String name,
@@ -18,24 +24,39 @@ class ProductService {
     bool allowPriceOverride = false,
     int? lowStockThreshold,
     DateTime? expiryDate,
+    required String createdBy,
   }) async {
     final id = _uuid.v7();
-    await _db.into(_db.product).insert(ProductCompanion.insert(
-      id: id,
-      name: name,
-      categoryId: categoryId != null ? Value(categoryId) : const Value.absent(),
-      unitId: unitId,
-      costPrice: costPrice,
-      sellingPrice: sellingPrice,
-      allowPriceOverride: Value(allowPriceOverride),
-      lowStockThreshold: lowStockThreshold != null ? Value(lowStockThreshold) : const Value.absent(),
-      expiryDate: expiryDate != null ? Value(expiryDate) : const Value.absent(),
-    ));
+    await _db.transaction(() async {
+      await _db.into(_db.product).insert(ProductCompanion.insert(
+        id: id,
+        name: name,
+        categoryId: categoryId != null ? Value(categoryId) : const Value.absent(),
+        unitId: unitId,
+        costPrice: costPrice,
+        sellingPrice: sellingPrice,
+        allowPriceOverride: Value(allowPriceOverride),
+        lowStockThreshold: lowStockThreshold != null ? Value(lowStockThreshold) : const Value.absent(),
+        expiryDate: expiryDate != null ? Value(expiryDate) : const Value.absent(),
+        createdBy: createdBy.isEmpty ? const Value.absent() : Value(createdBy),
+        createdByName: await _actors.actorName(createdBy).then((n) => n != null ? Value(n) : const Value.absent()),
+      ));
 
-    await _db.into(_db.stock).insert(StockCompanion.insert(
-      productId: id,
-      quantityOnHand: 0,
-    ));
+      await _db.into(_db.stock).insert(StockCompanion.insert(
+        productId: id,
+        quantityOnHand: 0,
+      ));
+
+      await _db.into(_db.outboxEvent).insert(_outbox.createEvent(
+        eventType: 'product_created',
+        aggregateType: 'product',
+        aggregateId: id,
+        payload: {'name': name},
+        actorId: createdBy.isEmpty ? null : createdBy,
+        actorName: await _actors.actorName(createdBy),
+        deviceId: await _actors.deviceId(),
+      ));
+    });
 
     return (_db.select(_db.product)..where((p) => p.id.equals(id))).getSingle();
   }
@@ -50,19 +71,40 @@ class ProductService {
     required bool allowPriceOverride,
     int? lowStockThreshold,
     DateTime? expiryDate,
+    required String createdBy,
   }) async {
-    await (_db.update(_db.product)..where((p) => p.id.equals(id))).write(
-      ProductCompanion(
-        name: Value(name),
-        categoryId: categoryId != null ? Value(categoryId) : const Value.absent(),
-        unitId: Value(unitId),
-        costPrice: Value(costPrice),
-        sellingPrice: Value(sellingPrice),
-        allowPriceOverride: Value(allowPriceOverride),
-        lowStockThreshold: lowStockThreshold != null ? Value(lowStockThreshold) : const Value.absent(),
-        expiryDate: expiryDate != null ? Value(expiryDate) : const Value.absent(),
-      ),
-    );
+    await _db.transaction(() async {
+      final before = await (_db.select(_db.product)..where((p) => p.id.equals(id))).getSingleOrNull();
+      if (before == null) return;
+
+      await (_db.update(_db.product)..where((p) => p.id.equals(id))).write(
+        ProductCompanion(
+          name: Value(name),
+          categoryId: categoryId != null ? Value(categoryId) : const Value.absent(),
+          unitId: Value(unitId),
+          costPrice: Value(costPrice),
+          sellingPrice: Value(sellingPrice),
+          allowPriceOverride: Value(allowPriceOverride),
+          lowStockThreshold: lowStockThreshold != null ? Value(lowStockThreshold) : const Value.absent(),
+          expiryDate: expiryDate != null ? Value(expiryDate) : const Value.absent(),
+        ),
+      );
+
+      await _db.into(_db.outboxEvent).insert(_outbox.createEvent(
+        eventType: 'product_updated',
+        aggregateType: 'product',
+        aggregateId: id,
+        payload: {'name': name},
+        actorId: createdBy.isEmpty ? null : createdBy,
+        actorName: await _actors.actorName(createdBy),
+        deviceId: await _actors.deviceId(),
+        detail: {
+          'name': {'from': before.name, 'to': name},
+          'costPrice': {'from': before.costPrice, 'to': costPrice},
+          'sellingPrice': {'from': before.sellingPrice, 'to': sellingPrice},
+        },
+      ));
+    });
   }
 
   Future<ProductData?> getProduct(String id) async {
@@ -174,10 +216,28 @@ class ProductService {
     return result.take(limit).toList();
   }
 
-  Future<void> toggleActive(String productId, bool isActive) async {
-    await (_db.update(_db.product)..where((p) => p.id.equals(productId))).write(
-      ProductCompanion(isActive: Value(isActive)),
-    );
+  Future<void> toggleActive(String productId, bool isActive, {required String createdBy}) async {
+    await _db.transaction(() async {
+      final before = await (_db.select(_db.product)..where((p) => p.id.equals(productId))).getSingleOrNull();
+      if (before == null) return;
+
+      await (_db.update(_db.product)..where((p) => p.id.equals(productId))).write(
+        ProductCompanion(isActive: Value(isActive)),
+      );
+
+      await _db.into(_db.outboxEvent).insert(_outbox.createEvent(
+        eventType: 'product_updated',
+        aggregateType: 'product',
+        aggregateId: productId,
+        payload: {'name': before.name},
+        actorId: createdBy.isEmpty ? null : createdBy,
+        actorName: await _actors.actorName(createdBy),
+        deviceId: await _actors.deviceId(),
+        detail: {
+          'isActive': {'from': before.isActive, 'to': isActive},
+        },
+      ));
+    });
   }
 
   Future<List<UnitData>> getUnits() async {
@@ -192,15 +252,30 @@ class ProductService {
     required String name,
     required String symbol,
     required bool allowsDecimals,
+    required String createdBy,
   }) async {
     final id = _uuid.v7();
-    await _db.into(_db.unit).insert(UnitCompanion.insert(
-      id: id,
-      name: name,
-      symbol: symbol,
-      allowsDecimals: Value(allowsDecimals),
-      isPreset: const Value(false),
-    ));
+    await _db.transaction(() async {
+      await _db.into(_db.unit).insert(UnitCompanion.insert(
+        id: id,
+        name: name,
+        symbol: symbol,
+        allowsDecimals: Value(allowsDecimals),
+        isPreset: const Value(false),
+        createdBy: createdBy.isEmpty ? const Value.absent() : Value(createdBy),
+        createdByName: await _actors.actorName(createdBy).then((n) => n != null ? Value(n) : const Value.absent()),
+      ));
+
+      await _db.into(_db.outboxEvent).insert(_outbox.createEvent(
+        eventType: 'unit_created',
+        aggregateType: 'unit',
+        aggregateId: id,
+        payload: {'name': name, 'symbol': symbol},
+        actorId: createdBy.isEmpty ? null : createdBy,
+        actorName: await _actors.actorName(createdBy),
+        deviceId: await _actors.deviceId(),
+      ));
+    });
     return (_db.select(_db.unit)..where((u) => u.id.equals(id))).getSingle();
   }
 
@@ -208,18 +283,32 @@ class ProductService {
     return (_db.select(_db.productCategory)..orderBy([(c) => OrderingTerm(expression: c.sortOrder)])).get();
   }
 
-  Future<ProductCategoryData> createCategory(String name) async {
+  Future<ProductCategoryData> createCategory(String name, {required String createdBy}) async {
     final maxOrder = await (_db.select(_db.productCategory)..orderBy([(c) => OrderingTerm(expression: c.sortOrder, mode: OrderingMode.desc)])..limit(1)).getSingleOrNull();
     final id = _uuid.v7();
-    await _db.into(_db.productCategory).insert(ProductCategoryCompanion.insert(
-      id: id,
-      name: name,
-      sortOrder: Value((maxOrder?.sortOrder ?? 0) + 1),
-    ));
+    await _db.transaction(() async {
+      await _db.into(_db.productCategory).insert(ProductCategoryCompanion.insert(
+        id: id,
+        name: name,
+        sortOrder: Value((maxOrder?.sortOrder ?? 0) + 1),
+        createdBy: createdBy.isEmpty ? const Value.absent() : Value(createdBy),
+        createdByName: await _actors.actorName(createdBy).then((n) => n != null ? Value(n) : const Value.absent()),
+      ));
+
+      await _db.into(_db.outboxEvent).insert(_outbox.createEvent(
+        eventType: 'category_created',
+        aggregateType: 'product_category',
+        aggregateId: id,
+        payload: {'name': name},
+        actorId: createdBy.isEmpty ? null : createdBy,
+        actorName: await _actors.actorName(createdBy),
+        deviceId: await _actors.deviceId(),
+      ));
+    });
     return (_db.select(_db.productCategory)..where((c) => c.id.equals(id))).getSingle();
   }
 
-  Future<void> deleteCategory(String id) async {
+  Future<void> deleteCategory(String id, {required String createdBy}) async {
     await (_db.delete(_db.productCategory)..where((c) => c.id.equals(id))).go();
   }
 }
