@@ -24,6 +24,14 @@ import '../features/inventory/presentation/stock_adjustment.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/settings/presentation/user_management.dart';
 import '../features/settings/presentation/activity_screen.dart';
+import '../features/cash/presentation/book_cash_transaction.dart';
+import '../features/cash/presentation/cash_ledger.dart';
+import '../features/cash/presentation/cash_reconcile.dart';
+import '../features/cash/presentation/customer_balances.dart';
+import '../features/cash/presentation/customer_statement.dart';
+import '../features/inventory/presentation/stock_count_pick.dart';
+import '../features/inventory/presentation/stock_count_enter.dart';
+import '../features/inventory/presentation/stock_count_review.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -305,6 +313,113 @@ GoRouter createRouter() {
             child: ScaffoldWithSidebar(
               title: l10n.manageUsers,
               body: const UserManagementScreen(),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/cash/book',
+        pageBuilder: (context, state) {
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: 'Book Cash Transaction',
+              body: const BookCashTransactionScreen(),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/cash/ledger',
+        pageBuilder: (context, state) {
+          final session = Provider.of<SessionProvider>(context, listen: false);
+          if (session.userRole != 'owner') {
+            return MaterialPage(child: Scaffold(body: const Dashboard()));
+          }
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: 'Cash Ledger',
+              body: const CashLedgerScreen(),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/cash/reconcile',
+        pageBuilder: (context, state) {
+          final session = Provider.of<SessionProvider>(context, listen: false);
+          if (session.userRole != 'owner') {
+            return MaterialPage(child: Scaffold(body: const Dashboard()));
+          }
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: 'Reconcile Cash',
+              body: const CashReconcileScreen(),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/cash/balances',
+        pageBuilder: (context, state) {
+          final session = Provider.of<SessionProvider>(context, listen: false);
+          if (session.userRole != 'owner') {
+            return MaterialPage(child: Scaffold(body: const Dashboard()));
+          }
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: 'Customer Balances',
+              body: const CustomerBalancesScreen(),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/cash/statement/:id',
+        pageBuilder: (context, state) {
+          final id = state.pathParameters['id']!;
+          final session = Provider.of<SessionProvider>(context, listen: false);
+          if (session.userRole != 'owner') {
+            return MaterialPage(child: Scaffold(body: const Dashboard()));
+          }
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: 'Customer Statement',
+              body: CustomerStatementScreen(customerId: id),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/stock/count',
+        pageBuilder: (context, state) {
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: 'Count Stock',
+              body: const StockCountPickScreen(),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/stock/count/enter/:id',
+        pageBuilder: (context, state) {
+          final id = state.pathParameters['id']!;
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: 'Blind Count',
+              body: StockCountEnterScreen(stockCountId: id),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/stock/count/review/:id',
+        pageBuilder: (context, state) {
+          final id = state.pathParameters['id']!;
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: 'Review Count',
+              body: StockCountReviewScreen(stockCountId: id),
             ),
           );
         },

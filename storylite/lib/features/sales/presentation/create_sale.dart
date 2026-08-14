@@ -25,6 +25,7 @@ class CreateSaleScreen extends StatefulWidget {
 class _CreateSaleScreenState extends State<CreateSaleScreen> {
   final _cart = _CartController();
   final ValueNotifier<bool> _submitting = ValueNotifier(false);
+  final ValueNotifier<String> _paymentMethod = ValueNotifier('cash');
   final TextEditingController _customerController = TextEditingController();
   List<ProductWithStock> _allProducts = [];
   List<ProductWithStock> _frequent = [];
@@ -41,6 +42,7 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
   void dispose() {
     _cart.dispose();
     _submitting.dispose();
+    _paymentMethod.dispose();
     _customerController.dispose();
     super.dispose();
   }
@@ -131,6 +133,14 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
 
     if (items.isEmpty) return;
 
+    final customer = _customerController.text.trim();
+    if (_paymentMethod.value == 'credit' && customer.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Choose a customer for a credit sale')),
+      );
+      return;
+    }
+
     _submitting.value = true;
     final session = context.read<SessionProvider>();
     try {
@@ -141,7 +151,8 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
       final result = await saleService.createSale(
         createdBy: session.userId ?? '',
         items: items,
-        customer: _customerController.text,
+        customer: customer,
+        paymentMethod: _paymentMethod.value,
       );
 
       _cart.clear();
@@ -192,6 +203,7 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
           onComplete: _completeSale,
           customerController: _customerController,
           searchCustomers: _searchCustomers,
+          paymentMethod: _paymentMethod,
         );
       },
     );
@@ -1105,6 +1117,7 @@ class _CheckoutSheet extends StatelessWidget {
   final VoidCallback onComplete;
   final TextEditingController customerController;
   final Future<List<String>> Function(String query) searchCustomers;
+  final ValueNotifier<String> paymentMethod;
 
   const _CheckoutSheet({
     required this.cart,
@@ -1118,6 +1131,7 @@ class _CheckoutSheet extends StatelessWidget {
     required this.onComplete,
     required this.customerController,
     required this.searchCustomers,
+    required this.paymentMethod,
   });
 
   @override
@@ -1126,10 +1140,13 @@ class _CheckoutSheet extends StatelessWidget {
     return FractionallySizedBox(
       heightFactor: 0.9,
       child: ListenableBuilder(
-        listenable: cart,
+        listenable: Listenable.merge([cart, customerController, paymentMethod]),
         builder: (context, _) {
           final ids = cart.productIds;
           final grandTotalValue = grandTotal();
+          final method = paymentMethod.value;
+          final creditWithoutCustomer =
+              method == 'credit' && customerController.text.trim().isEmpty;
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1162,6 +1179,9 @@ class _CheckoutSheet extends StatelessWidget {
                     _AdditionalOptions(
                       customerController: customerController,
                       searchCustomers: searchCustomers,
+                      paymentMethod: method,
+                      onPaymentMethodChanged: (selected) =>
+                          paymentMethod.value = selected,
                     ),
                   ],
                 ),
@@ -1172,8 +1192,11 @@ class _CheckoutSheet extends StatelessWidget {
                   return Padding(
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
                     child: ElevatedButton.icon(
-                      onPressed:
-                          isSubmitting || ids.isEmpty ? null : onComplete,
+                      onPressed: isSubmitting ||
+                              ids.isEmpty ||
+                              creditWithoutCustomer
+                          ? null
+                          : onComplete,
                       icon: isSubmitting
                           ? const SizedBox(
                               width: 20,
@@ -1300,20 +1323,25 @@ class _SummaryRow extends StatelessWidget {
   }
 }
 
-/// Checkout extras: optional customer lookup. Payment method, discount, and
-/// notes are reserved for future versions.
+/// Checkout extras: payment method (cash | credit), customer lookup, and a
+/// note of future options. A credit sale requires a customer.
 class _AdditionalOptions extends StatelessWidget {
   final TextEditingController customerController;
   final Future<List<String>> Function(String query) searchCustomers;
+  final String paymentMethod;
+  final ValueChanged<String> onPaymentMethodChanged;
 
   const _AdditionalOptions({
     required this.customerController,
     required this.searchCustomers,
+    required this.paymentMethod,
+    required this.onPaymentMethodChanged,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isCredit = paymentMethod == 'credit';
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
       child: Column(
@@ -1325,16 +1353,41 @@ class _AdditionalOptions extends StatelessWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
+          SegmentedButton<String>(
+            segments: const [
+              ButtonSegment(
+                value: 'cash',
+                label: Text('Cash'),
+                icon: Icon(Icons.payments_outlined),
+              ),
+              ButtonSegment(
+                value: 'credit',
+                label: Text('Credit'),
+                icon: Icon(Icons.receipt_long_outlined),
+              ),
+            ],
+            selected: {paymentMethod},
+            onSelectionChanged: (selection) =>
+                onPaymentMethodChanged(selection.first),
+            showSelectedIcon: false,
+          ),
+          const SizedBox(height: 12),
           CounterpartyField(
             controller: customerController,
-            labelText: 'Customer (optional)',
+            labelText:
+                isCredit ? 'Customer (required)' : 'Customer (optional)',
             prefixIcon: Icons.person_outline,
             loadSuggestions: searchCustomers,
+            errorText: isCredit && customerController.text.trim().isEmpty
+                ? 'Pick a customer to record the credit'
+                : null,
           ),
           const SizedBox(height: 12),
           Text(
-            'Payment method, discount, and notes arrive soon.',
+            isCredit
+                ? 'The amount will be added to this customer\'s balance.'
+                : 'Discount and notes arrive soon.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),

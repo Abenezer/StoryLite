@@ -37,6 +37,39 @@ The per-unit purchase cost kept on the product record, updated to the latest rec
 A convenience copy — not used for COGS or inventory valuation.
 _Avoid_: unit cost (when talking about the product record)
 
+**Payment method**:
+Whether a sale settles the drawer (`cash`) or defers it as a customer obligation
+(`credit`). A cash sale books a cash receipt; a credit sale books no cash row and instead
+adds to the customer's credit balance.
+
+**Cash transaction**:
+One append-only movement in the cash ledger — a direction (`in` or `out`), a positive
+amount, a type, and the sale or party it touches. Written only through `CashService`.
+_Avoid_: cash movement, entry (when meaning the ledger row)
+
+**Credit balance**:
+A customer's outstanding obligation, always derived as `Σ active credit sales − Σ customer
+payments + Σ manual refunds`. Never stored.
+
+**Expected cash**:
+What the ledger says the drawer should hold: the net flow (`in − out`) over a count
+window — from the previous cash count's date (or the store's first movement) up to the
+current count.
+
+**Cash count**:
+An informative snapshot of the drawer: expected cash, physically counted cash, and their
+difference. A count never writes a ledger row; reconciling a difference is a deliberate,
+explanatory owner movement.
+
+**Stock count**:
+An informative reconciliation of on hand against a physical count: it captures each
+product's system quantity, records what was physically counted, and applies every
+difference as a signed stock adjustment in one transaction.
+
+**Drawer balance**:
+The derived net of the cash ledger (`Σ in − Σ out`). The authority on how much cash the
+store holds.
+
 ### Cost accounting
 
 **Stock batch**:

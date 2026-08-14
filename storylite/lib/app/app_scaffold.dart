@@ -83,7 +83,55 @@ class ScaffoldWithSidebar extends StatelessWidget {
               context.push('/products');
             },
           ),
-  
+          _DrawerItem(
+            icon: Icons.playlist_add_check,
+            title: 'Count Stock',
+            selected: currentRoute.startsWith('/stock/count'),
+            onTap: () {
+              Navigator.pop(context);
+              context.push('/stock/count');
+            },
+          ),
+          _DrawerItem(
+            icon: Icons.payments,
+            title: 'Book Cash Transaction',
+            selected: currentRoute.startsWith('/cash/book'),
+            onTap: () {
+              Navigator.pop(context);
+              context.push('/cash/book');
+            },
+          ),
+          if (session.userRole == 'owner') ...[
+            const Divider(),
+            _DrawerItem(
+              icon: Icons.receipt_long_outlined,
+              title: 'Cash Ledger',
+              selected: currentRoute.startsWith('/cash/ledger'),
+              onTap: () {
+                Navigator.pop(context);
+                context.push('/cash/ledger');
+              },
+            ),
+            _DrawerItem(
+              icon: Icons.fact_check_outlined,
+              title: 'Reconcile Cash',
+              selected: currentRoute.startsWith('/cash/reconcile'),
+              onTap: () {
+                Navigator.pop(context);
+                context.push('/cash/reconcile');
+              },
+            ),
+            _DrawerItem(
+              icon: Icons.people_outline,
+              title: 'Customer Balances',
+              selected: currentRoute.startsWith('/cash/balances'),
+              onTap: () {
+                Navigator.pop(context);
+                context.push('/cash/balances');
+              },
+            ),
+          ],
+
           if (session.userRole == 'owner') ...[
             const Divider(),
             _DrawerItem(

@@ -72,9 +72,9 @@ Database _openV3Database() {
   return sqlite;
 }
 
-/// The table names the v6 schema defines. Anything not in this list is legacy
+/// The table names the v7 schema defines. Anything not in this list is legacy
 /// and must be dropped by the wipe migration.
-const _v6Tables = {
+const _v7Tables = {
   'store',
   'user',
   'product_category',
@@ -93,10 +93,23 @@ const _v6Tables = {
   'outbox_event',
   'stock_batch',
   'sale_item_batch',
+  'cash_transaction',
+  'cash_count',
+  'stock_count',
+  'stock_count_item',
+};
+
+/// The tables introduced by the v6→v7 bump. Each must exist after an upgrade
+/// from any older version.
+const _v7NewTables = {
+  'cash_transaction',
+  'cash_count',
+  'stock_count',
+  'stock_count_item',
 };
 
 void main() {
-  group('schema v5 to v6 migration', () {
+  group('schema v5 to v7 migration', () {
     test('discards all data and recreates the current schema', () async {
       final sqlite = _openV5Database();
 
@@ -120,7 +133,7 @@ void main() {
 
       final db = AppDatabase.forTesting(NativeDatabase.opened(sqlite));
 
-      expect(db.schemaVersion, 6);
+      expect(db.schemaVersion, 7);
 
       // Legacy tables are gone.
       final legacyTables = await db.customSelect(
@@ -135,7 +148,10 @@ void main() {
         "AND name NOT LIKE 'sqlite_%' AND name != 'drift_versions'",
       ).get();
       final names = allTables.map((r) => r.read<String>('name')).toSet();
-      expect(names.difference(_v6Tables), isEmpty);
+      expect(names.difference(_v7Tables), isEmpty);
+
+      // The new cash/count tables all landed under the single v7 bump.
+      expect(names.containsAll(_v7NewTables), isTrue);
 
       // Legacy data was discarded, not migrated.
       final products = await (db.select(db.product)).get();
@@ -155,7 +171,7 @@ void main() {
     });
   });
 
-  group('schema v3 to v6 migration', () {
+  group('schema v3 to v7 migration', () {
     test('old versions are wiped and recreated, not migrated', () async {
       final sqlite = _openV3Database();
 
@@ -167,7 +183,7 @@ void main() {
 
       final db = AppDatabase.forTesting(NativeDatabase.opened(sqlite));
 
-      expect(db.schemaVersion, 6);
+      expect(db.schemaVersion, 7);
 
       // receiving survived with the current (post-rename) columns but no rows.
       final columns = await db.customSelect('PRAGMA table_info(receiving)').get();
@@ -180,6 +196,64 @@ void main() {
 
       final suppliers = await (db.select(db.supplier)).get();
       expect(suppliers, isEmpty);
+
+      await db.close();
+    });
+  });
+
+  group('v7 schema details', () {
+    test('sale has the payment_method column and the new tables are usable',
+        () async {
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+
+      final saleColumns = await db.customSelect('PRAGMA table_info(sale)').get();
+      final saleColNames =
+          saleColumns.map((r) => r.read<String>('name')).toSet();
+      expect(saleColNames, contains('payment_method'));
+
+      // A sale defaults to cash.
+      await db.into(db.sale).insert(SaleCompanion.insert(
+            id: 's1',
+            refNo: 'SALE-1-1',
+            createdBy: 'u1',
+            totalAmount: 5000,
+          ));
+      final sale = await (db.select(db.sale)..where((s) => s.id.equals('s1')))
+          .getSingle();
+      expect(sale.paymentMethod, 'cash');
+
+      await db.into(db.cashTransaction).insert(CashTransactionCompanion.insert(
+            id: 'ct1',
+            refNo: 'CASH-1-1',
+            direction: 'in',
+            type: 'sale',
+            amount: 5000,
+            createdBy: 'u1',
+          ));
+      await db.into(db.cashCount).insert(CashCountCompanion.insert(
+            id: 'cc1',
+            refNo: 'COUNT-1-1',
+            expectedCash: 5000,
+            actualCash: 5000,
+            difference: 0,
+            countedBy: 'u1',
+          ));
+      await db.into(db.stockCount).insert(StockCountCompanion.insert(
+            id: 'sc1',
+            refNo: 'SCOUNT-1-1',
+            countedBy: 'u1',
+          ));
+      await db.into(db.stockCountItem).insert(StockCountItemCompanion.insert(
+            id: 'sci1',
+            stockCountId: 'sc1',
+            productId: 'p1',
+            systemQtySnapshot: 10,
+            countedQty: 7,
+            difference: -3,
+          ));
+
+      final counts = await (db.select(db.cashCount)).get();
+      expect(counts, hasLength(1));
 
       await db.close();
     });

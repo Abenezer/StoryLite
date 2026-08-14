@@ -27,6 +27,10 @@ part 'database.g.dart';
   OutboxEvent,
   StockBatch,
   SaleItemBatch,
+  CashTransaction,
+  CashCount,
+  StockCount,
+  StockCountItem,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
@@ -40,7 +44,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration {
@@ -50,9 +54,10 @@ class AppDatabase extends _$AppDatabase {
       },
       onUpgrade: (m, from, to) async {
         // v6 introduced the batch model (StockBatch replacing Stock and
-        // InventoryCostLayer, per-batch expiry). Early development: discard all
-        // existing data and recreate the current schema from scratch.
-        if (from < 6) {
+        // InventoryCostLayer, per-batch expiry). v7 adds the cash ledger and
+        // the count tables. Early development: discard all existing data and
+        // recreate the current schema from scratch.
+        if (from < 7) {
           final rows = await customSelect(
             "SELECT name FROM sqlite_master "
             "WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",

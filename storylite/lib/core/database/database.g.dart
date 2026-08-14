@@ -2950,6 +2950,18 @@ class $SaleTable extends Sale with TableInfo<$SaleTable, SaleData> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _paymentMethodMeta = const VerificationMeta(
+    'paymentMethod',
+  );
+  @override
+  late final GeneratedColumn<String> paymentMethod = GeneratedColumn<String>(
+    'payment_method',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('cash'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2960,6 +2972,7 @@ class $SaleTable extends Sale with TableInfo<$SaleTable, SaleData> {
     saleStatus,
     voidedAt,
     customerId,
+    paymentMethod,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3029,6 +3042,15 @@ class $SaleTable extends Sale with TableInfo<$SaleTable, SaleData> {
         customerId.isAcceptableOrUnknown(data['customer_id']!, _customerIdMeta),
       );
     }
+    if (data.containsKey('payment_method')) {
+      context.handle(
+        _paymentMethodMeta,
+        paymentMethod.isAcceptableOrUnknown(
+          data['payment_method']!,
+          _paymentMethodMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -3070,6 +3092,10 @@ class $SaleTable extends Sale with TableInfo<$SaleTable, SaleData> {
         DriftSqlType.string,
         data['${effectivePrefix}customer_id'],
       ),
+      paymentMethod: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payment_method'],
+      )!,
     );
   }
 
@@ -3088,6 +3114,7 @@ class SaleData extends DataClass implements Insertable<SaleData> {
   final String saleStatus;
   final DateTime? voidedAt;
   final String? customerId;
+  final String paymentMethod;
   const SaleData({
     required this.id,
     required this.refNo,
@@ -3097,6 +3124,7 @@ class SaleData extends DataClass implements Insertable<SaleData> {
     required this.saleStatus,
     this.voidedAt,
     this.customerId,
+    required this.paymentMethod,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3113,6 +3141,7 @@ class SaleData extends DataClass implements Insertable<SaleData> {
     if (!nullToAbsent || customerId != null) {
       map['customer_id'] = Variable<String>(customerId);
     }
+    map['payment_method'] = Variable<String>(paymentMethod);
     return map;
   }
 
@@ -3130,6 +3159,7 @@ class SaleData extends DataClass implements Insertable<SaleData> {
       customerId: customerId == null && nullToAbsent
           ? const Value.absent()
           : Value(customerId),
+      paymentMethod: Value(paymentMethod),
     );
   }
 
@@ -3147,6 +3177,7 @@ class SaleData extends DataClass implements Insertable<SaleData> {
       saleStatus: serializer.fromJson<String>(json['saleStatus']),
       voidedAt: serializer.fromJson<DateTime?>(json['voidedAt']),
       customerId: serializer.fromJson<String?>(json['customerId']),
+      paymentMethod: serializer.fromJson<String>(json['paymentMethod']),
     );
   }
   @override
@@ -3161,6 +3192,7 @@ class SaleData extends DataClass implements Insertable<SaleData> {
       'saleStatus': serializer.toJson<String>(saleStatus),
       'voidedAt': serializer.toJson<DateTime?>(voidedAt),
       'customerId': serializer.toJson<String?>(customerId),
+      'paymentMethod': serializer.toJson<String>(paymentMethod),
     };
   }
 
@@ -3173,6 +3205,7 @@ class SaleData extends DataClass implements Insertable<SaleData> {
     String? saleStatus,
     Value<DateTime?> voidedAt = const Value.absent(),
     Value<String?> customerId = const Value.absent(),
+    String? paymentMethod,
   }) => SaleData(
     id: id ?? this.id,
     refNo: refNo ?? this.refNo,
@@ -3182,6 +3215,7 @@ class SaleData extends DataClass implements Insertable<SaleData> {
     saleStatus: saleStatus ?? this.saleStatus,
     voidedAt: voidedAt.present ? voidedAt.value : this.voidedAt,
     customerId: customerId.present ? customerId.value : this.customerId,
+    paymentMethod: paymentMethod ?? this.paymentMethod,
   );
   SaleData copyWithCompanion(SaleCompanion data) {
     return SaleData(
@@ -3199,6 +3233,9 @@ class SaleData extends DataClass implements Insertable<SaleData> {
       customerId: data.customerId.present
           ? data.customerId.value
           : this.customerId,
+      paymentMethod: data.paymentMethod.present
+          ? data.paymentMethod.value
+          : this.paymentMethod,
     );
   }
 
@@ -3212,7 +3249,8 @@ class SaleData extends DataClass implements Insertable<SaleData> {
           ..write('totalAmount: $totalAmount, ')
           ..write('saleStatus: $saleStatus, ')
           ..write('voidedAt: $voidedAt, ')
-          ..write('customerId: $customerId')
+          ..write('customerId: $customerId, ')
+          ..write('paymentMethod: $paymentMethod')
           ..write(')'))
         .toString();
   }
@@ -3227,6 +3265,7 @@ class SaleData extends DataClass implements Insertable<SaleData> {
     saleStatus,
     voidedAt,
     customerId,
+    paymentMethod,
   );
   @override
   bool operator ==(Object other) =>
@@ -3239,7 +3278,8 @@ class SaleData extends DataClass implements Insertable<SaleData> {
           other.totalAmount == this.totalAmount &&
           other.saleStatus == this.saleStatus &&
           other.voidedAt == this.voidedAt &&
-          other.customerId == this.customerId);
+          other.customerId == this.customerId &&
+          other.paymentMethod == this.paymentMethod);
 }
 
 class SaleCompanion extends UpdateCompanion<SaleData> {
@@ -3251,6 +3291,7 @@ class SaleCompanion extends UpdateCompanion<SaleData> {
   final Value<String> saleStatus;
   final Value<DateTime?> voidedAt;
   final Value<String?> customerId;
+  final Value<String> paymentMethod;
   final Value<int> rowid;
   const SaleCompanion({
     this.id = const Value.absent(),
@@ -3261,6 +3302,7 @@ class SaleCompanion extends UpdateCompanion<SaleData> {
     this.saleStatus = const Value.absent(),
     this.voidedAt = const Value.absent(),
     this.customerId = const Value.absent(),
+    this.paymentMethod = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SaleCompanion.insert({
@@ -3272,6 +3314,7 @@ class SaleCompanion extends UpdateCompanion<SaleData> {
     this.saleStatus = const Value.absent(),
     this.voidedAt = const Value.absent(),
     this.customerId = const Value.absent(),
+    this.paymentMethod = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        refNo = Value(refNo),
@@ -3286,6 +3329,7 @@ class SaleCompanion extends UpdateCompanion<SaleData> {
     Expression<String>? saleStatus,
     Expression<DateTime>? voidedAt,
     Expression<String>? customerId,
+    Expression<String>? paymentMethod,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3297,6 +3341,7 @@ class SaleCompanion extends UpdateCompanion<SaleData> {
       if (saleStatus != null) 'sale_status': saleStatus,
       if (voidedAt != null) 'voided_at': voidedAt,
       if (customerId != null) 'customer_id': customerId,
+      if (paymentMethod != null) 'payment_method': paymentMethod,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3310,6 +3355,7 @@ class SaleCompanion extends UpdateCompanion<SaleData> {
     Value<String>? saleStatus,
     Value<DateTime?>? voidedAt,
     Value<String?>? customerId,
+    Value<String>? paymentMethod,
     Value<int>? rowid,
   }) {
     return SaleCompanion(
@@ -3321,6 +3367,7 @@ class SaleCompanion extends UpdateCompanion<SaleData> {
       saleStatus: saleStatus ?? this.saleStatus,
       voidedAt: voidedAt ?? this.voidedAt,
       customerId: customerId ?? this.customerId,
+      paymentMethod: paymentMethod ?? this.paymentMethod,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3352,6 +3399,9 @@ class SaleCompanion extends UpdateCompanion<SaleData> {
     if (customerId.present) {
       map['customer_id'] = Variable<String>(customerId.value);
     }
+    if (paymentMethod.present) {
+      map['payment_method'] = Variable<String>(paymentMethod.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3369,6 +3419,7 @@ class SaleCompanion extends UpdateCompanion<SaleData> {
           ..write('saleStatus: $saleStatus, ')
           ..write('voidedAt: $voidedAt, ')
           ..write('customerId: $customerId, ')
+          ..write('paymentMethod: $paymentMethod, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -8348,6 +8399,2047 @@ class SaleItemBatchCompanion extends UpdateCompanion<SaleItemBatchData> {
   }
 }
 
+class $CashTransactionTable extends CashTransaction
+    with TableInfo<$CashTransactionTable, CashTransactionData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CashTransactionTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _refNoMeta = const VerificationMeta('refNo');
+  @override
+  late final GeneratedColumn<String> refNo = GeneratedColumn<String>(
+    'ref_no',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _directionMeta = const VerificationMeta(
+    'direction',
+  );
+  @override
+  late final GeneratedColumn<String> direction = GeneratedColumn<String>(
+    'direction',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<int> amount = GeneratedColumn<int>(
+    'amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _saleIdMeta = const VerificationMeta('saleId');
+  @override
+  late final GeneratedColumn<String> saleId = GeneratedColumn<String>(
+    'sale_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _customerIdMeta = const VerificationMeta(
+    'customerId',
+  );
+  @override
+  late final GeneratedColumn<String> customerId = GeneratedColumn<String>(
+    'customer_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    refNo,
+    direction,
+    type,
+    amount,
+    saleId,
+    customerId,
+    note,
+    createdBy,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cash_transaction';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CashTransactionData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('ref_no')) {
+      context.handle(
+        _refNoMeta,
+        refNo.isAcceptableOrUnknown(data['ref_no']!, _refNoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_refNoMeta);
+    }
+    if (data.containsKey('direction')) {
+      context.handle(
+        _directionMeta,
+        direction.isAcceptableOrUnknown(data['direction']!, _directionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_directionMeta);
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMeta);
+    }
+    if (data.containsKey('sale_id')) {
+      context.handle(
+        _saleIdMeta,
+        saleId.isAcceptableOrUnknown(data['sale_id']!, _saleIdMeta),
+      );
+    }
+    if (data.containsKey('customer_id')) {
+      context.handle(
+        _customerIdMeta,
+        customerId.isAcceptableOrUnknown(data['customer_id']!, _customerIdMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdByMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => const {};
+  @override
+  CashTransactionData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CashTransactionData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      refNo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ref_no'],
+      )!,
+      direction: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}direction'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount'],
+      )!,
+      saleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sale_id'],
+      ),
+      customerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}customer_id'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CashTransactionTable createAlias(String alias) {
+    return $CashTransactionTable(attachedDatabase, alias);
+  }
+}
+
+class CashTransactionData extends DataClass
+    implements Insertable<CashTransactionData> {
+  final String id;
+  final String refNo;
+  final String direction;
+  final String type;
+  final int amount;
+  final String? saleId;
+  final String? customerId;
+  final String? note;
+  final String createdBy;
+  final DateTime createdAt;
+  const CashTransactionData({
+    required this.id,
+    required this.refNo,
+    required this.direction,
+    required this.type,
+    required this.amount,
+    this.saleId,
+    this.customerId,
+    this.note,
+    required this.createdBy,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['ref_no'] = Variable<String>(refNo);
+    map['direction'] = Variable<String>(direction);
+    map['type'] = Variable<String>(type);
+    map['amount'] = Variable<int>(amount);
+    if (!nullToAbsent || saleId != null) {
+      map['sale_id'] = Variable<String>(saleId);
+    }
+    if (!nullToAbsent || customerId != null) {
+      map['customer_id'] = Variable<String>(customerId);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['created_by'] = Variable<String>(createdBy);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  CashTransactionCompanion toCompanion(bool nullToAbsent) {
+    return CashTransactionCompanion(
+      id: Value(id),
+      refNo: Value(refNo),
+      direction: Value(direction),
+      type: Value(type),
+      amount: Value(amount),
+      saleId: saleId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(saleId),
+      customerId: customerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(customerId),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      createdBy: Value(createdBy),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory CashTransactionData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CashTransactionData(
+      id: serializer.fromJson<String>(json['id']),
+      refNo: serializer.fromJson<String>(json['refNo']),
+      direction: serializer.fromJson<String>(json['direction']),
+      type: serializer.fromJson<String>(json['type']),
+      amount: serializer.fromJson<int>(json['amount']),
+      saleId: serializer.fromJson<String?>(json['saleId']),
+      customerId: serializer.fromJson<String?>(json['customerId']),
+      note: serializer.fromJson<String?>(json['note']),
+      createdBy: serializer.fromJson<String>(json['createdBy']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'refNo': serializer.toJson<String>(refNo),
+      'direction': serializer.toJson<String>(direction),
+      'type': serializer.toJson<String>(type),
+      'amount': serializer.toJson<int>(amount),
+      'saleId': serializer.toJson<String?>(saleId),
+      'customerId': serializer.toJson<String?>(customerId),
+      'note': serializer.toJson<String?>(note),
+      'createdBy': serializer.toJson<String>(createdBy),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  CashTransactionData copyWith({
+    String? id,
+    String? refNo,
+    String? direction,
+    String? type,
+    int? amount,
+    Value<String?> saleId = const Value.absent(),
+    Value<String?> customerId = const Value.absent(),
+    Value<String?> note = const Value.absent(),
+    String? createdBy,
+    DateTime? createdAt,
+  }) => CashTransactionData(
+    id: id ?? this.id,
+    refNo: refNo ?? this.refNo,
+    direction: direction ?? this.direction,
+    type: type ?? this.type,
+    amount: amount ?? this.amount,
+    saleId: saleId.present ? saleId.value : this.saleId,
+    customerId: customerId.present ? customerId.value : this.customerId,
+    note: note.present ? note.value : this.note,
+    createdBy: createdBy ?? this.createdBy,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  CashTransactionData copyWithCompanion(CashTransactionCompanion data) {
+    return CashTransactionData(
+      id: data.id.present ? data.id.value : this.id,
+      refNo: data.refNo.present ? data.refNo.value : this.refNo,
+      direction: data.direction.present ? data.direction.value : this.direction,
+      type: data.type.present ? data.type.value : this.type,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      saleId: data.saleId.present ? data.saleId.value : this.saleId,
+      customerId: data.customerId.present
+          ? data.customerId.value
+          : this.customerId,
+      note: data.note.present ? data.note.value : this.note,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CashTransactionData(')
+          ..write('id: $id, ')
+          ..write('refNo: $refNo, ')
+          ..write('direction: $direction, ')
+          ..write('type: $type, ')
+          ..write('amount: $amount, ')
+          ..write('saleId: $saleId, ')
+          ..write('customerId: $customerId, ')
+          ..write('note: $note, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    refNo,
+    direction,
+    type,
+    amount,
+    saleId,
+    customerId,
+    note,
+    createdBy,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CashTransactionData &&
+          other.id == this.id &&
+          other.refNo == this.refNo &&
+          other.direction == this.direction &&
+          other.type == this.type &&
+          other.amount == this.amount &&
+          other.saleId == this.saleId &&
+          other.customerId == this.customerId &&
+          other.note == this.note &&
+          other.createdBy == this.createdBy &&
+          other.createdAt == this.createdAt);
+}
+
+class CashTransactionCompanion extends UpdateCompanion<CashTransactionData> {
+  final Value<String> id;
+  final Value<String> refNo;
+  final Value<String> direction;
+  final Value<String> type;
+  final Value<int> amount;
+  final Value<String?> saleId;
+  final Value<String?> customerId;
+  final Value<String?> note;
+  final Value<String> createdBy;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const CashTransactionCompanion({
+    this.id = const Value.absent(),
+    this.refNo = const Value.absent(),
+    this.direction = const Value.absent(),
+    this.type = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.saleId = const Value.absent(),
+    this.customerId = const Value.absent(),
+    this.note = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CashTransactionCompanion.insert({
+    required String id,
+    required String refNo,
+    required String direction,
+    required String type,
+    required int amount,
+    this.saleId = const Value.absent(),
+    this.customerId = const Value.absent(),
+    this.note = const Value.absent(),
+    required String createdBy,
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       refNo = Value(refNo),
+       direction = Value(direction),
+       type = Value(type),
+       amount = Value(amount),
+       createdBy = Value(createdBy);
+  static Insertable<CashTransactionData> custom({
+    Expression<String>? id,
+    Expression<String>? refNo,
+    Expression<String>? direction,
+    Expression<String>? type,
+    Expression<int>? amount,
+    Expression<String>? saleId,
+    Expression<String>? customerId,
+    Expression<String>? note,
+    Expression<String>? createdBy,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (refNo != null) 'ref_no': refNo,
+      if (direction != null) 'direction': direction,
+      if (type != null) 'type': type,
+      if (amount != null) 'amount': amount,
+      if (saleId != null) 'sale_id': saleId,
+      if (customerId != null) 'customer_id': customerId,
+      if (note != null) 'note': note,
+      if (createdBy != null) 'created_by': createdBy,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CashTransactionCompanion copyWith({
+    Value<String>? id,
+    Value<String>? refNo,
+    Value<String>? direction,
+    Value<String>? type,
+    Value<int>? amount,
+    Value<String?>? saleId,
+    Value<String?>? customerId,
+    Value<String?>? note,
+    Value<String>? createdBy,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return CashTransactionCompanion(
+      id: id ?? this.id,
+      refNo: refNo ?? this.refNo,
+      direction: direction ?? this.direction,
+      type: type ?? this.type,
+      amount: amount ?? this.amount,
+      saleId: saleId ?? this.saleId,
+      customerId: customerId ?? this.customerId,
+      note: note ?? this.note,
+      createdBy: createdBy ?? this.createdBy,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (refNo.present) {
+      map['ref_no'] = Variable<String>(refNo.value);
+    }
+    if (direction.present) {
+      map['direction'] = Variable<String>(direction.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<int>(amount.value);
+    }
+    if (saleId.present) {
+      map['sale_id'] = Variable<String>(saleId.value);
+    }
+    if (customerId.present) {
+      map['customer_id'] = Variable<String>(customerId.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CashTransactionCompanion(')
+          ..write('id: $id, ')
+          ..write('refNo: $refNo, ')
+          ..write('direction: $direction, ')
+          ..write('type: $type, ')
+          ..write('amount: $amount, ')
+          ..write('saleId: $saleId, ')
+          ..write('customerId: $customerId, ')
+          ..write('note: $note, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CashCountTable extends CashCount
+    with TableInfo<$CashCountTable, CashCountData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CashCountTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _refNoMeta = const VerificationMeta('refNo');
+  @override
+  late final GeneratedColumn<String> refNo = GeneratedColumn<String>(
+    'ref_no',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _countDateMeta = const VerificationMeta(
+    'countDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> countDate = GeneratedColumn<DateTime>(
+    'count_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _expectedCashMeta = const VerificationMeta(
+    'expectedCash',
+  );
+  @override
+  late final GeneratedColumn<int> expectedCash = GeneratedColumn<int>(
+    'expected_cash',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _actualCashMeta = const VerificationMeta(
+    'actualCash',
+  );
+  @override
+  late final GeneratedColumn<int> actualCash = GeneratedColumn<int>(
+    'actual_cash',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _differenceMeta = const VerificationMeta(
+    'difference',
+  );
+  @override
+  late final GeneratedColumn<int> difference = GeneratedColumn<int>(
+    'difference',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _countedByMeta = const VerificationMeta(
+    'countedBy',
+  );
+  @override
+  late final GeneratedColumn<String> countedBy = GeneratedColumn<String>(
+    'counted_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _countedAtMeta = const VerificationMeta(
+    'countedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> countedAt = GeneratedColumn<DateTime>(
+    'counted_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    refNo,
+    countDate,
+    expectedCash,
+    actualCash,
+    difference,
+    note,
+    countedBy,
+    countedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cash_count';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CashCountData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('ref_no')) {
+      context.handle(
+        _refNoMeta,
+        refNo.isAcceptableOrUnknown(data['ref_no']!, _refNoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_refNoMeta);
+    }
+    if (data.containsKey('count_date')) {
+      context.handle(
+        _countDateMeta,
+        countDate.isAcceptableOrUnknown(data['count_date']!, _countDateMeta),
+      );
+    }
+    if (data.containsKey('expected_cash')) {
+      context.handle(
+        _expectedCashMeta,
+        expectedCash.isAcceptableOrUnknown(
+          data['expected_cash']!,
+          _expectedCashMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_expectedCashMeta);
+    }
+    if (data.containsKey('actual_cash')) {
+      context.handle(
+        _actualCashMeta,
+        actualCash.isAcceptableOrUnknown(data['actual_cash']!, _actualCashMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_actualCashMeta);
+    }
+    if (data.containsKey('difference')) {
+      context.handle(
+        _differenceMeta,
+        difference.isAcceptableOrUnknown(data['difference']!, _differenceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_differenceMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('counted_by')) {
+      context.handle(
+        _countedByMeta,
+        countedBy.isAcceptableOrUnknown(data['counted_by']!, _countedByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_countedByMeta);
+    }
+    if (data.containsKey('counted_at')) {
+      context.handle(
+        _countedAtMeta,
+        countedAt.isAcceptableOrUnknown(data['counted_at']!, _countedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => const {};
+  @override
+  CashCountData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CashCountData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      refNo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ref_no'],
+      )!,
+      countDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}count_date'],
+      )!,
+      expectedCash: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}expected_cash'],
+      )!,
+      actualCash: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}actual_cash'],
+      )!,
+      difference: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}difference'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      countedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}counted_by'],
+      )!,
+      countedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}counted_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CashCountTable createAlias(String alias) {
+    return $CashCountTable(attachedDatabase, alias);
+  }
+}
+
+class CashCountData extends DataClass implements Insertable<CashCountData> {
+  final String id;
+  final String refNo;
+  final DateTime countDate;
+  final int expectedCash;
+  final int actualCash;
+  final int difference;
+  final String? note;
+  final String countedBy;
+  final DateTime countedAt;
+  const CashCountData({
+    required this.id,
+    required this.refNo,
+    required this.countDate,
+    required this.expectedCash,
+    required this.actualCash,
+    required this.difference,
+    this.note,
+    required this.countedBy,
+    required this.countedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['ref_no'] = Variable<String>(refNo);
+    map['count_date'] = Variable<DateTime>(countDate);
+    map['expected_cash'] = Variable<int>(expectedCash);
+    map['actual_cash'] = Variable<int>(actualCash);
+    map['difference'] = Variable<int>(difference);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['counted_by'] = Variable<String>(countedBy);
+    map['counted_at'] = Variable<DateTime>(countedAt);
+    return map;
+  }
+
+  CashCountCompanion toCompanion(bool nullToAbsent) {
+    return CashCountCompanion(
+      id: Value(id),
+      refNo: Value(refNo),
+      countDate: Value(countDate),
+      expectedCash: Value(expectedCash),
+      actualCash: Value(actualCash),
+      difference: Value(difference),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      countedBy: Value(countedBy),
+      countedAt: Value(countedAt),
+    );
+  }
+
+  factory CashCountData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CashCountData(
+      id: serializer.fromJson<String>(json['id']),
+      refNo: serializer.fromJson<String>(json['refNo']),
+      countDate: serializer.fromJson<DateTime>(json['countDate']),
+      expectedCash: serializer.fromJson<int>(json['expectedCash']),
+      actualCash: serializer.fromJson<int>(json['actualCash']),
+      difference: serializer.fromJson<int>(json['difference']),
+      note: serializer.fromJson<String?>(json['note']),
+      countedBy: serializer.fromJson<String>(json['countedBy']),
+      countedAt: serializer.fromJson<DateTime>(json['countedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'refNo': serializer.toJson<String>(refNo),
+      'countDate': serializer.toJson<DateTime>(countDate),
+      'expectedCash': serializer.toJson<int>(expectedCash),
+      'actualCash': serializer.toJson<int>(actualCash),
+      'difference': serializer.toJson<int>(difference),
+      'note': serializer.toJson<String?>(note),
+      'countedBy': serializer.toJson<String>(countedBy),
+      'countedAt': serializer.toJson<DateTime>(countedAt),
+    };
+  }
+
+  CashCountData copyWith({
+    String? id,
+    String? refNo,
+    DateTime? countDate,
+    int? expectedCash,
+    int? actualCash,
+    int? difference,
+    Value<String?> note = const Value.absent(),
+    String? countedBy,
+    DateTime? countedAt,
+  }) => CashCountData(
+    id: id ?? this.id,
+    refNo: refNo ?? this.refNo,
+    countDate: countDate ?? this.countDate,
+    expectedCash: expectedCash ?? this.expectedCash,
+    actualCash: actualCash ?? this.actualCash,
+    difference: difference ?? this.difference,
+    note: note.present ? note.value : this.note,
+    countedBy: countedBy ?? this.countedBy,
+    countedAt: countedAt ?? this.countedAt,
+  );
+  CashCountData copyWithCompanion(CashCountCompanion data) {
+    return CashCountData(
+      id: data.id.present ? data.id.value : this.id,
+      refNo: data.refNo.present ? data.refNo.value : this.refNo,
+      countDate: data.countDate.present ? data.countDate.value : this.countDate,
+      expectedCash: data.expectedCash.present
+          ? data.expectedCash.value
+          : this.expectedCash,
+      actualCash: data.actualCash.present
+          ? data.actualCash.value
+          : this.actualCash,
+      difference: data.difference.present
+          ? data.difference.value
+          : this.difference,
+      note: data.note.present ? data.note.value : this.note,
+      countedBy: data.countedBy.present ? data.countedBy.value : this.countedBy,
+      countedAt: data.countedAt.present ? data.countedAt.value : this.countedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CashCountData(')
+          ..write('id: $id, ')
+          ..write('refNo: $refNo, ')
+          ..write('countDate: $countDate, ')
+          ..write('expectedCash: $expectedCash, ')
+          ..write('actualCash: $actualCash, ')
+          ..write('difference: $difference, ')
+          ..write('note: $note, ')
+          ..write('countedBy: $countedBy, ')
+          ..write('countedAt: $countedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    refNo,
+    countDate,
+    expectedCash,
+    actualCash,
+    difference,
+    note,
+    countedBy,
+    countedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CashCountData &&
+          other.id == this.id &&
+          other.refNo == this.refNo &&
+          other.countDate == this.countDate &&
+          other.expectedCash == this.expectedCash &&
+          other.actualCash == this.actualCash &&
+          other.difference == this.difference &&
+          other.note == this.note &&
+          other.countedBy == this.countedBy &&
+          other.countedAt == this.countedAt);
+}
+
+class CashCountCompanion extends UpdateCompanion<CashCountData> {
+  final Value<String> id;
+  final Value<String> refNo;
+  final Value<DateTime> countDate;
+  final Value<int> expectedCash;
+  final Value<int> actualCash;
+  final Value<int> difference;
+  final Value<String?> note;
+  final Value<String> countedBy;
+  final Value<DateTime> countedAt;
+  final Value<int> rowid;
+  const CashCountCompanion({
+    this.id = const Value.absent(),
+    this.refNo = const Value.absent(),
+    this.countDate = const Value.absent(),
+    this.expectedCash = const Value.absent(),
+    this.actualCash = const Value.absent(),
+    this.difference = const Value.absent(),
+    this.note = const Value.absent(),
+    this.countedBy = const Value.absent(),
+    this.countedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CashCountCompanion.insert({
+    required String id,
+    required String refNo,
+    this.countDate = const Value.absent(),
+    required int expectedCash,
+    required int actualCash,
+    required int difference,
+    this.note = const Value.absent(),
+    required String countedBy,
+    this.countedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       refNo = Value(refNo),
+       expectedCash = Value(expectedCash),
+       actualCash = Value(actualCash),
+       difference = Value(difference),
+       countedBy = Value(countedBy);
+  static Insertable<CashCountData> custom({
+    Expression<String>? id,
+    Expression<String>? refNo,
+    Expression<DateTime>? countDate,
+    Expression<int>? expectedCash,
+    Expression<int>? actualCash,
+    Expression<int>? difference,
+    Expression<String>? note,
+    Expression<String>? countedBy,
+    Expression<DateTime>? countedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (refNo != null) 'ref_no': refNo,
+      if (countDate != null) 'count_date': countDate,
+      if (expectedCash != null) 'expected_cash': expectedCash,
+      if (actualCash != null) 'actual_cash': actualCash,
+      if (difference != null) 'difference': difference,
+      if (note != null) 'note': note,
+      if (countedBy != null) 'counted_by': countedBy,
+      if (countedAt != null) 'counted_at': countedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CashCountCompanion copyWith({
+    Value<String>? id,
+    Value<String>? refNo,
+    Value<DateTime>? countDate,
+    Value<int>? expectedCash,
+    Value<int>? actualCash,
+    Value<int>? difference,
+    Value<String?>? note,
+    Value<String>? countedBy,
+    Value<DateTime>? countedAt,
+    Value<int>? rowid,
+  }) {
+    return CashCountCompanion(
+      id: id ?? this.id,
+      refNo: refNo ?? this.refNo,
+      countDate: countDate ?? this.countDate,
+      expectedCash: expectedCash ?? this.expectedCash,
+      actualCash: actualCash ?? this.actualCash,
+      difference: difference ?? this.difference,
+      note: note ?? this.note,
+      countedBy: countedBy ?? this.countedBy,
+      countedAt: countedAt ?? this.countedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (refNo.present) {
+      map['ref_no'] = Variable<String>(refNo.value);
+    }
+    if (countDate.present) {
+      map['count_date'] = Variable<DateTime>(countDate.value);
+    }
+    if (expectedCash.present) {
+      map['expected_cash'] = Variable<int>(expectedCash.value);
+    }
+    if (actualCash.present) {
+      map['actual_cash'] = Variable<int>(actualCash.value);
+    }
+    if (difference.present) {
+      map['difference'] = Variable<int>(difference.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (countedBy.present) {
+      map['counted_by'] = Variable<String>(countedBy.value);
+    }
+    if (countedAt.present) {
+      map['counted_at'] = Variable<DateTime>(countedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CashCountCompanion(')
+          ..write('id: $id, ')
+          ..write('refNo: $refNo, ')
+          ..write('countDate: $countDate, ')
+          ..write('expectedCash: $expectedCash, ')
+          ..write('actualCash: $actualCash, ')
+          ..write('difference: $difference, ')
+          ..write('note: $note, ')
+          ..write('countedBy: $countedBy, ')
+          ..write('countedAt: $countedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StockCountTable extends StockCount
+    with TableInfo<$StockCountTable, StockCountData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StockCountTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _refNoMeta = const VerificationMeta('refNo');
+  @override
+  late final GeneratedColumn<String> refNo = GeneratedColumn<String>(
+    'ref_no',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _countDateMeta = const VerificationMeta(
+    'countDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> countDate = GeneratedColumn<DateTime>(
+    'count_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _countedByMeta = const VerificationMeta(
+    'countedBy',
+  );
+  @override
+  late final GeneratedColumn<String> countedBy = GeneratedColumn<String>(
+    'counted_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _appliedAtMeta = const VerificationMeta(
+    'appliedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> appliedAt = GeneratedColumn<DateTime>(
+    'applied_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    refNo,
+    countDate,
+    countedBy,
+    note,
+    appliedAt,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stock_count';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StockCountData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('ref_no')) {
+      context.handle(
+        _refNoMeta,
+        refNo.isAcceptableOrUnknown(data['ref_no']!, _refNoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_refNoMeta);
+    }
+    if (data.containsKey('count_date')) {
+      context.handle(
+        _countDateMeta,
+        countDate.isAcceptableOrUnknown(data['count_date']!, _countDateMeta),
+      );
+    }
+    if (data.containsKey('counted_by')) {
+      context.handle(
+        _countedByMeta,
+        countedBy.isAcceptableOrUnknown(data['counted_by']!, _countedByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_countedByMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('applied_at')) {
+      context.handle(
+        _appliedAtMeta,
+        appliedAt.isAcceptableOrUnknown(data['applied_at']!, _appliedAtMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => const {};
+  @override
+  StockCountData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StockCountData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      refNo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ref_no'],
+      )!,
+      countDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}count_date'],
+      )!,
+      countedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}counted_by'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      appliedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}applied_at'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $StockCountTable createAlias(String alias) {
+    return $StockCountTable(attachedDatabase, alias);
+  }
+}
+
+class StockCountData extends DataClass implements Insertable<StockCountData> {
+  final String id;
+  final String refNo;
+  final DateTime countDate;
+  final String countedBy;
+  final String? note;
+  final DateTime? appliedAt;
+  final DateTime createdAt;
+  const StockCountData({
+    required this.id,
+    required this.refNo,
+    required this.countDate,
+    required this.countedBy,
+    this.note,
+    this.appliedAt,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['ref_no'] = Variable<String>(refNo);
+    map['count_date'] = Variable<DateTime>(countDate);
+    map['counted_by'] = Variable<String>(countedBy);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    if (!nullToAbsent || appliedAt != null) {
+      map['applied_at'] = Variable<DateTime>(appliedAt);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  StockCountCompanion toCompanion(bool nullToAbsent) {
+    return StockCountCompanion(
+      id: Value(id),
+      refNo: Value(refNo),
+      countDate: Value(countDate),
+      countedBy: Value(countedBy),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      appliedAt: appliedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(appliedAt),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory StockCountData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StockCountData(
+      id: serializer.fromJson<String>(json['id']),
+      refNo: serializer.fromJson<String>(json['refNo']),
+      countDate: serializer.fromJson<DateTime>(json['countDate']),
+      countedBy: serializer.fromJson<String>(json['countedBy']),
+      note: serializer.fromJson<String?>(json['note']),
+      appliedAt: serializer.fromJson<DateTime?>(json['appliedAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'refNo': serializer.toJson<String>(refNo),
+      'countDate': serializer.toJson<DateTime>(countDate),
+      'countedBy': serializer.toJson<String>(countedBy),
+      'note': serializer.toJson<String?>(note),
+      'appliedAt': serializer.toJson<DateTime?>(appliedAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  StockCountData copyWith({
+    String? id,
+    String? refNo,
+    DateTime? countDate,
+    String? countedBy,
+    Value<String?> note = const Value.absent(),
+    Value<DateTime?> appliedAt = const Value.absent(),
+    DateTime? createdAt,
+  }) => StockCountData(
+    id: id ?? this.id,
+    refNo: refNo ?? this.refNo,
+    countDate: countDate ?? this.countDate,
+    countedBy: countedBy ?? this.countedBy,
+    note: note.present ? note.value : this.note,
+    appliedAt: appliedAt.present ? appliedAt.value : this.appliedAt,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  StockCountData copyWithCompanion(StockCountCompanion data) {
+    return StockCountData(
+      id: data.id.present ? data.id.value : this.id,
+      refNo: data.refNo.present ? data.refNo.value : this.refNo,
+      countDate: data.countDate.present ? data.countDate.value : this.countDate,
+      countedBy: data.countedBy.present ? data.countedBy.value : this.countedBy,
+      note: data.note.present ? data.note.value : this.note,
+      appliedAt: data.appliedAt.present ? data.appliedAt.value : this.appliedAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockCountData(')
+          ..write('id: $id, ')
+          ..write('refNo: $refNo, ')
+          ..write('countDate: $countDate, ')
+          ..write('countedBy: $countedBy, ')
+          ..write('note: $note, ')
+          ..write('appliedAt: $appliedAt, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, refNo, countDate, countedBy, note, appliedAt, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StockCountData &&
+          other.id == this.id &&
+          other.refNo == this.refNo &&
+          other.countDate == this.countDate &&
+          other.countedBy == this.countedBy &&
+          other.note == this.note &&
+          other.appliedAt == this.appliedAt &&
+          other.createdAt == this.createdAt);
+}
+
+class StockCountCompanion extends UpdateCompanion<StockCountData> {
+  final Value<String> id;
+  final Value<String> refNo;
+  final Value<DateTime> countDate;
+  final Value<String> countedBy;
+  final Value<String?> note;
+  final Value<DateTime?> appliedAt;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const StockCountCompanion({
+    this.id = const Value.absent(),
+    this.refNo = const Value.absent(),
+    this.countDate = const Value.absent(),
+    this.countedBy = const Value.absent(),
+    this.note = const Value.absent(),
+    this.appliedAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StockCountCompanion.insert({
+    required String id,
+    required String refNo,
+    this.countDate = const Value.absent(),
+    required String countedBy,
+    this.note = const Value.absent(),
+    this.appliedAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       refNo = Value(refNo),
+       countedBy = Value(countedBy);
+  static Insertable<StockCountData> custom({
+    Expression<String>? id,
+    Expression<String>? refNo,
+    Expression<DateTime>? countDate,
+    Expression<String>? countedBy,
+    Expression<String>? note,
+    Expression<DateTime>? appliedAt,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (refNo != null) 'ref_no': refNo,
+      if (countDate != null) 'count_date': countDate,
+      if (countedBy != null) 'counted_by': countedBy,
+      if (note != null) 'note': note,
+      if (appliedAt != null) 'applied_at': appliedAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StockCountCompanion copyWith({
+    Value<String>? id,
+    Value<String>? refNo,
+    Value<DateTime>? countDate,
+    Value<String>? countedBy,
+    Value<String?>? note,
+    Value<DateTime?>? appliedAt,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return StockCountCompanion(
+      id: id ?? this.id,
+      refNo: refNo ?? this.refNo,
+      countDate: countDate ?? this.countDate,
+      countedBy: countedBy ?? this.countedBy,
+      note: note ?? this.note,
+      appliedAt: appliedAt ?? this.appliedAt,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (refNo.present) {
+      map['ref_no'] = Variable<String>(refNo.value);
+    }
+    if (countDate.present) {
+      map['count_date'] = Variable<DateTime>(countDate.value);
+    }
+    if (countedBy.present) {
+      map['counted_by'] = Variable<String>(countedBy.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (appliedAt.present) {
+      map['applied_at'] = Variable<DateTime>(appliedAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockCountCompanion(')
+          ..write('id: $id, ')
+          ..write('refNo: $refNo, ')
+          ..write('countDate: $countDate, ')
+          ..write('countedBy: $countedBy, ')
+          ..write('note: $note, ')
+          ..write('appliedAt: $appliedAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StockCountItemTable extends StockCountItem
+    with TableInfo<$StockCountItemTable, StockCountItemData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StockCountItemTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stockCountIdMeta = const VerificationMeta(
+    'stockCountId',
+  );
+  @override
+  late final GeneratedColumn<String> stockCountId = GeneratedColumn<String>(
+    'stock_count_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _systemQtySnapshotMeta = const VerificationMeta(
+    'systemQtySnapshot',
+  );
+  @override
+  late final GeneratedColumn<double> systemQtySnapshot =
+      GeneratedColumn<double>(
+        'system_qty_snapshot',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _countedQtyMeta = const VerificationMeta(
+    'countedQty',
+  );
+  @override
+  late final GeneratedColumn<double> countedQty = GeneratedColumn<double>(
+    'counted_qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _differenceMeta = const VerificationMeta(
+    'difference',
+  );
+  @override
+  late final GeneratedColumn<double> difference = GeneratedColumn<double>(
+    'difference',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    stockCountId,
+    productId,
+    systemQtySnapshot,
+    countedQty,
+    difference,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stock_count_item';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StockCountItemData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('stock_count_id')) {
+      context.handle(
+        _stockCountIdMeta,
+        stockCountId.isAcceptableOrUnknown(
+          data['stock_count_id']!,
+          _stockCountIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_stockCountIdMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('system_qty_snapshot')) {
+      context.handle(
+        _systemQtySnapshotMeta,
+        systemQtySnapshot.isAcceptableOrUnknown(
+          data['system_qty_snapshot']!,
+          _systemQtySnapshotMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_systemQtySnapshotMeta);
+    }
+    if (data.containsKey('counted_qty')) {
+      context.handle(
+        _countedQtyMeta,
+        countedQty.isAcceptableOrUnknown(data['counted_qty']!, _countedQtyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_countedQtyMeta);
+    }
+    if (data.containsKey('difference')) {
+      context.handle(
+        _differenceMeta,
+        difference.isAcceptableOrUnknown(data['difference']!, _differenceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_differenceMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => const {};
+  @override
+  StockCountItemData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StockCountItemData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      stockCountId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}stock_count_id'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_id'],
+      )!,
+      systemQtySnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}system_qty_snapshot'],
+      )!,
+      countedQty: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}counted_qty'],
+      )!,
+      difference: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}difference'],
+      )!,
+    );
+  }
+
+  @override
+  $StockCountItemTable createAlias(String alias) {
+    return $StockCountItemTable(attachedDatabase, alias);
+  }
+}
+
+class StockCountItemData extends DataClass
+    implements Insertable<StockCountItemData> {
+  final String id;
+  final String stockCountId;
+  final String productId;
+  final double systemQtySnapshot;
+  final double countedQty;
+  final double difference;
+  const StockCountItemData({
+    required this.id,
+    required this.stockCountId,
+    required this.productId,
+    required this.systemQtySnapshot,
+    required this.countedQty,
+    required this.difference,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['stock_count_id'] = Variable<String>(stockCountId);
+    map['product_id'] = Variable<String>(productId);
+    map['system_qty_snapshot'] = Variable<double>(systemQtySnapshot);
+    map['counted_qty'] = Variable<double>(countedQty);
+    map['difference'] = Variable<double>(difference);
+    return map;
+  }
+
+  StockCountItemCompanion toCompanion(bool nullToAbsent) {
+    return StockCountItemCompanion(
+      id: Value(id),
+      stockCountId: Value(stockCountId),
+      productId: Value(productId),
+      systemQtySnapshot: Value(systemQtySnapshot),
+      countedQty: Value(countedQty),
+      difference: Value(difference),
+    );
+  }
+
+  factory StockCountItemData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StockCountItemData(
+      id: serializer.fromJson<String>(json['id']),
+      stockCountId: serializer.fromJson<String>(json['stockCountId']),
+      productId: serializer.fromJson<String>(json['productId']),
+      systemQtySnapshot: serializer.fromJson<double>(json['systemQtySnapshot']),
+      countedQty: serializer.fromJson<double>(json['countedQty']),
+      difference: serializer.fromJson<double>(json['difference']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'stockCountId': serializer.toJson<String>(stockCountId),
+      'productId': serializer.toJson<String>(productId),
+      'systemQtySnapshot': serializer.toJson<double>(systemQtySnapshot),
+      'countedQty': serializer.toJson<double>(countedQty),
+      'difference': serializer.toJson<double>(difference),
+    };
+  }
+
+  StockCountItemData copyWith({
+    String? id,
+    String? stockCountId,
+    String? productId,
+    double? systemQtySnapshot,
+    double? countedQty,
+    double? difference,
+  }) => StockCountItemData(
+    id: id ?? this.id,
+    stockCountId: stockCountId ?? this.stockCountId,
+    productId: productId ?? this.productId,
+    systemQtySnapshot: systemQtySnapshot ?? this.systemQtySnapshot,
+    countedQty: countedQty ?? this.countedQty,
+    difference: difference ?? this.difference,
+  );
+  StockCountItemData copyWithCompanion(StockCountItemCompanion data) {
+    return StockCountItemData(
+      id: data.id.present ? data.id.value : this.id,
+      stockCountId: data.stockCountId.present
+          ? data.stockCountId.value
+          : this.stockCountId,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      systemQtySnapshot: data.systemQtySnapshot.present
+          ? data.systemQtySnapshot.value
+          : this.systemQtySnapshot,
+      countedQty: data.countedQty.present
+          ? data.countedQty.value
+          : this.countedQty,
+      difference: data.difference.present
+          ? data.difference.value
+          : this.difference,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockCountItemData(')
+          ..write('id: $id, ')
+          ..write('stockCountId: $stockCountId, ')
+          ..write('productId: $productId, ')
+          ..write('systemQtySnapshot: $systemQtySnapshot, ')
+          ..write('countedQty: $countedQty, ')
+          ..write('difference: $difference')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    stockCountId,
+    productId,
+    systemQtySnapshot,
+    countedQty,
+    difference,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StockCountItemData &&
+          other.id == this.id &&
+          other.stockCountId == this.stockCountId &&
+          other.productId == this.productId &&
+          other.systemQtySnapshot == this.systemQtySnapshot &&
+          other.countedQty == this.countedQty &&
+          other.difference == this.difference);
+}
+
+class StockCountItemCompanion extends UpdateCompanion<StockCountItemData> {
+  final Value<String> id;
+  final Value<String> stockCountId;
+  final Value<String> productId;
+  final Value<double> systemQtySnapshot;
+  final Value<double> countedQty;
+  final Value<double> difference;
+  final Value<int> rowid;
+  const StockCountItemCompanion({
+    this.id = const Value.absent(),
+    this.stockCountId = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.systemQtySnapshot = const Value.absent(),
+    this.countedQty = const Value.absent(),
+    this.difference = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StockCountItemCompanion.insert({
+    required String id,
+    required String stockCountId,
+    required String productId,
+    required double systemQtySnapshot,
+    required double countedQty,
+    required double difference,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       stockCountId = Value(stockCountId),
+       productId = Value(productId),
+       systemQtySnapshot = Value(systemQtySnapshot),
+       countedQty = Value(countedQty),
+       difference = Value(difference);
+  static Insertable<StockCountItemData> custom({
+    Expression<String>? id,
+    Expression<String>? stockCountId,
+    Expression<String>? productId,
+    Expression<double>? systemQtySnapshot,
+    Expression<double>? countedQty,
+    Expression<double>? difference,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (stockCountId != null) 'stock_count_id': stockCountId,
+      if (productId != null) 'product_id': productId,
+      if (systemQtySnapshot != null) 'system_qty_snapshot': systemQtySnapshot,
+      if (countedQty != null) 'counted_qty': countedQty,
+      if (difference != null) 'difference': difference,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StockCountItemCompanion copyWith({
+    Value<String>? id,
+    Value<String>? stockCountId,
+    Value<String>? productId,
+    Value<double>? systemQtySnapshot,
+    Value<double>? countedQty,
+    Value<double>? difference,
+    Value<int>? rowid,
+  }) {
+    return StockCountItemCompanion(
+      id: id ?? this.id,
+      stockCountId: stockCountId ?? this.stockCountId,
+      productId: productId ?? this.productId,
+      systemQtySnapshot: systemQtySnapshot ?? this.systemQtySnapshot,
+      countedQty: countedQty ?? this.countedQty,
+      difference: difference ?? this.difference,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (stockCountId.present) {
+      map['stock_count_id'] = Variable<String>(stockCountId.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (systemQtySnapshot.present) {
+      map['system_qty_snapshot'] = Variable<double>(systemQtySnapshot.value);
+    }
+    if (countedQty.present) {
+      map['counted_qty'] = Variable<double>(countedQty.value);
+    }
+    if (difference.present) {
+      map['difference'] = Variable<double>(difference.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockCountItemCompanion(')
+          ..write('id: $id, ')
+          ..write('stockCountId: $stockCountId, ')
+          ..write('productId: $productId, ')
+          ..write('systemQtySnapshot: $systemQtySnapshot, ')
+          ..write('countedQty: $countedQty, ')
+          ..write('difference: $difference, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -8373,6 +10465,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $OutboxEventTable outboxEvent = $OutboxEventTable(this);
   late final $StockBatchTable stockBatch = $StockBatchTable(this);
   late final $SaleItemBatchTable saleItemBatch = $SaleItemBatchTable(this);
+  late final $CashTransactionTable cashTransaction = $CashTransactionTable(
+    this,
+  );
+  late final $CashCountTable cashCount = $CashCountTable(this);
+  late final $StockCountTable stockCount = $StockCountTable(this);
+  late final $StockCountItemTable stockCountItem = $StockCountItemTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -8396,6 +10494,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     outboxEvent,
     stockBatch,
     saleItemBatch,
+    cashTransaction,
+    cashCount,
+    stockCount,
+    stockCountItem,
   ];
 }
 
@@ -9925,6 +12027,7 @@ typedef $$SaleTableCreateCompanionBuilder =
       Value<String> saleStatus,
       Value<DateTime?> voidedAt,
       Value<String?> customerId,
+      Value<String> paymentMethod,
       Value<int> rowid,
     });
 typedef $$SaleTableUpdateCompanionBuilder =
@@ -9937,6 +12040,7 @@ typedef $$SaleTableUpdateCompanionBuilder =
       Value<String> saleStatus,
       Value<DateTime?> voidedAt,
       Value<String?> customerId,
+      Value<String> paymentMethod,
       Value<int> rowid,
     });
 
@@ -9985,6 +12089,11 @@ class $$SaleTableFilterComposer extends Composer<_$AppDatabase, $SaleTable> {
 
   ColumnFilters<String> get customerId => $composableBuilder(
     column: $table.customerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get paymentMethod => $composableBuilder(
+    column: $table.paymentMethod,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -10036,6 +12145,11 @@ class $$SaleTableOrderingComposer extends Composer<_$AppDatabase, $SaleTable> {
     column: $table.customerId,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get paymentMethod => $composableBuilder(
+    column: $table.paymentMethod,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SaleTableAnnotationComposer
@@ -10076,6 +12190,11 @@ class $$SaleTableAnnotationComposer
     column: $table.customerId,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get paymentMethod => $composableBuilder(
+    column: $table.paymentMethod,
+    builder: (column) => column,
+  );
 }
 
 class $$SaleTableTableManager
@@ -10114,6 +12233,7 @@ class $$SaleTableTableManager
                 Value<String> saleStatus = const Value.absent(),
                 Value<DateTime?> voidedAt = const Value.absent(),
                 Value<String?> customerId = const Value.absent(),
+                Value<String> paymentMethod = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SaleCompanion(
                 id: id,
@@ -10124,6 +12244,7 @@ class $$SaleTableTableManager
                 saleStatus: saleStatus,
                 voidedAt: voidedAt,
                 customerId: customerId,
+                paymentMethod: paymentMethod,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -10136,6 +12257,7 @@ class $$SaleTableTableManager
                 Value<String> saleStatus = const Value.absent(),
                 Value<DateTime?> voidedAt = const Value.absent(),
                 Value<String?> customerId = const Value.absent(),
+                Value<String> paymentMethod = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SaleCompanion.insert(
                 id: id,
@@ -10146,6 +12268,7 @@ class $$SaleTableTableManager
                 saleStatus: saleStatus,
                 voidedAt: voidedAt,
                 customerId: customerId,
+                paymentMethod: paymentMethod,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -12719,6 +14842,1066 @@ typedef $$SaleItemBatchTableProcessedTableManager =
       SaleItemBatchData,
       PrefetchHooks Function()
     >;
+typedef $$CashTransactionTableCreateCompanionBuilder =
+    CashTransactionCompanion Function({
+      required String id,
+      required String refNo,
+      required String direction,
+      required String type,
+      required int amount,
+      Value<String?> saleId,
+      Value<String?> customerId,
+      Value<String?> note,
+      required String createdBy,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+typedef $$CashTransactionTableUpdateCompanionBuilder =
+    CashTransactionCompanion Function({
+      Value<String> id,
+      Value<String> refNo,
+      Value<String> direction,
+      Value<String> type,
+      Value<int> amount,
+      Value<String?> saleId,
+      Value<String?> customerId,
+      Value<String?> note,
+      Value<String> createdBy,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$CashTransactionTableFilterComposer
+    extends Composer<_$AppDatabase, $CashTransactionTable> {
+  $$CashTransactionTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get refNo => $composableBuilder(
+    column: $table.refNo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get direction => $composableBuilder(
+    column: $table.direction,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get saleId => $composableBuilder(
+    column: $table.saleId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customerId => $composableBuilder(
+    column: $table.customerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CashTransactionTableOrderingComposer
+    extends Composer<_$AppDatabase, $CashTransactionTable> {
+  $$CashTransactionTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get refNo => $composableBuilder(
+    column: $table.refNo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get direction => $composableBuilder(
+    column: $table.direction,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get saleId => $composableBuilder(
+    column: $table.saleId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get customerId => $composableBuilder(
+    column: $table.customerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CashTransactionTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CashTransactionTable> {
+  $$CashTransactionTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get refNo =>
+      $composableBuilder(column: $table.refNo, builder: (column) => column);
+
+  GeneratedColumn<String> get direction =>
+      $composableBuilder(column: $table.direction, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<int> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<String> get saleId =>
+      $composableBuilder(column: $table.saleId, builder: (column) => column);
+
+  GeneratedColumn<String> get customerId => $composableBuilder(
+    column: $table.customerId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$CashTransactionTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CashTransactionTable,
+          CashTransactionData,
+          $$CashTransactionTableFilterComposer,
+          $$CashTransactionTableOrderingComposer,
+          $$CashTransactionTableAnnotationComposer,
+          $$CashTransactionTableCreateCompanionBuilder,
+          $$CashTransactionTableUpdateCompanionBuilder,
+          (
+            CashTransactionData,
+            BaseReferences<
+              _$AppDatabase,
+              $CashTransactionTable,
+              CashTransactionData
+            >,
+          ),
+          CashTransactionData,
+          PrefetchHooks Function()
+        > {
+  $$CashTransactionTableTableManager(
+    _$AppDatabase db,
+    $CashTransactionTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CashTransactionTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CashTransactionTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CashTransactionTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> refNo = const Value.absent(),
+                Value<String> direction = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<int> amount = const Value.absent(),
+                Value<String?> saleId = const Value.absent(),
+                Value<String?> customerId = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String> createdBy = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CashTransactionCompanion(
+                id: id,
+                refNo: refNo,
+                direction: direction,
+                type: type,
+                amount: amount,
+                saleId: saleId,
+                customerId: customerId,
+                note: note,
+                createdBy: createdBy,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String refNo,
+                required String direction,
+                required String type,
+                required int amount,
+                Value<String?> saleId = const Value.absent(),
+                Value<String?> customerId = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                required String createdBy,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CashTransactionCompanion.insert(
+                id: id,
+                refNo: refNo,
+                direction: direction,
+                type: type,
+                amount: amount,
+                saleId: saleId,
+                customerId: customerId,
+                note: note,
+                createdBy: createdBy,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CashTransactionTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CashTransactionTable,
+      CashTransactionData,
+      $$CashTransactionTableFilterComposer,
+      $$CashTransactionTableOrderingComposer,
+      $$CashTransactionTableAnnotationComposer,
+      $$CashTransactionTableCreateCompanionBuilder,
+      $$CashTransactionTableUpdateCompanionBuilder,
+      (
+        CashTransactionData,
+        BaseReferences<
+          _$AppDatabase,
+          $CashTransactionTable,
+          CashTransactionData
+        >,
+      ),
+      CashTransactionData,
+      PrefetchHooks Function()
+    >;
+typedef $$CashCountTableCreateCompanionBuilder =
+    CashCountCompanion Function({
+      required String id,
+      required String refNo,
+      Value<DateTime> countDate,
+      required int expectedCash,
+      required int actualCash,
+      required int difference,
+      Value<String?> note,
+      required String countedBy,
+      Value<DateTime> countedAt,
+      Value<int> rowid,
+    });
+typedef $$CashCountTableUpdateCompanionBuilder =
+    CashCountCompanion Function({
+      Value<String> id,
+      Value<String> refNo,
+      Value<DateTime> countDate,
+      Value<int> expectedCash,
+      Value<int> actualCash,
+      Value<int> difference,
+      Value<String?> note,
+      Value<String> countedBy,
+      Value<DateTime> countedAt,
+      Value<int> rowid,
+    });
+
+class $$CashCountTableFilterComposer
+    extends Composer<_$AppDatabase, $CashCountTable> {
+  $$CashCountTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get refNo => $composableBuilder(
+    column: $table.refNo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get countDate => $composableBuilder(
+    column: $table.countDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get expectedCash => $composableBuilder(
+    column: $table.expectedCash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get actualCash => $composableBuilder(
+    column: $table.actualCash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get difference => $composableBuilder(
+    column: $table.difference,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get countedBy => $composableBuilder(
+    column: $table.countedBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get countedAt => $composableBuilder(
+    column: $table.countedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CashCountTableOrderingComposer
+    extends Composer<_$AppDatabase, $CashCountTable> {
+  $$CashCountTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get refNo => $composableBuilder(
+    column: $table.refNo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get countDate => $composableBuilder(
+    column: $table.countDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get expectedCash => $composableBuilder(
+    column: $table.expectedCash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get actualCash => $composableBuilder(
+    column: $table.actualCash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get difference => $composableBuilder(
+    column: $table.difference,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get countedBy => $composableBuilder(
+    column: $table.countedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get countedAt => $composableBuilder(
+    column: $table.countedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CashCountTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CashCountTable> {
+  $$CashCountTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get refNo =>
+      $composableBuilder(column: $table.refNo, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get countDate =>
+      $composableBuilder(column: $table.countDate, builder: (column) => column);
+
+  GeneratedColumn<int> get expectedCash => $composableBuilder(
+    column: $table.expectedCash,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get actualCash => $composableBuilder(
+    column: $table.actualCash,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get difference => $composableBuilder(
+    column: $table.difference,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get countedBy =>
+      $composableBuilder(column: $table.countedBy, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get countedAt =>
+      $composableBuilder(column: $table.countedAt, builder: (column) => column);
+}
+
+class $$CashCountTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CashCountTable,
+          CashCountData,
+          $$CashCountTableFilterComposer,
+          $$CashCountTableOrderingComposer,
+          $$CashCountTableAnnotationComposer,
+          $$CashCountTableCreateCompanionBuilder,
+          $$CashCountTableUpdateCompanionBuilder,
+          (
+            CashCountData,
+            BaseReferences<_$AppDatabase, $CashCountTable, CashCountData>,
+          ),
+          CashCountData,
+          PrefetchHooks Function()
+        > {
+  $$CashCountTableTableManager(_$AppDatabase db, $CashCountTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CashCountTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CashCountTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CashCountTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> refNo = const Value.absent(),
+                Value<DateTime> countDate = const Value.absent(),
+                Value<int> expectedCash = const Value.absent(),
+                Value<int> actualCash = const Value.absent(),
+                Value<int> difference = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String> countedBy = const Value.absent(),
+                Value<DateTime> countedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CashCountCompanion(
+                id: id,
+                refNo: refNo,
+                countDate: countDate,
+                expectedCash: expectedCash,
+                actualCash: actualCash,
+                difference: difference,
+                note: note,
+                countedBy: countedBy,
+                countedAt: countedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String refNo,
+                Value<DateTime> countDate = const Value.absent(),
+                required int expectedCash,
+                required int actualCash,
+                required int difference,
+                Value<String?> note = const Value.absent(),
+                required String countedBy,
+                Value<DateTime> countedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CashCountCompanion.insert(
+                id: id,
+                refNo: refNo,
+                countDate: countDate,
+                expectedCash: expectedCash,
+                actualCash: actualCash,
+                difference: difference,
+                note: note,
+                countedBy: countedBy,
+                countedAt: countedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CashCountTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CashCountTable,
+      CashCountData,
+      $$CashCountTableFilterComposer,
+      $$CashCountTableOrderingComposer,
+      $$CashCountTableAnnotationComposer,
+      $$CashCountTableCreateCompanionBuilder,
+      $$CashCountTableUpdateCompanionBuilder,
+      (
+        CashCountData,
+        BaseReferences<_$AppDatabase, $CashCountTable, CashCountData>,
+      ),
+      CashCountData,
+      PrefetchHooks Function()
+    >;
+typedef $$StockCountTableCreateCompanionBuilder =
+    StockCountCompanion Function({
+      required String id,
+      required String refNo,
+      Value<DateTime> countDate,
+      required String countedBy,
+      Value<String?> note,
+      Value<DateTime?> appliedAt,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+typedef $$StockCountTableUpdateCompanionBuilder =
+    StockCountCompanion Function({
+      Value<String> id,
+      Value<String> refNo,
+      Value<DateTime> countDate,
+      Value<String> countedBy,
+      Value<String?> note,
+      Value<DateTime?> appliedAt,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$StockCountTableFilterComposer
+    extends Composer<_$AppDatabase, $StockCountTable> {
+  $$StockCountTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get refNo => $composableBuilder(
+    column: $table.refNo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get countDate => $composableBuilder(
+    column: $table.countDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get countedBy => $composableBuilder(
+    column: $table.countedBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get appliedAt => $composableBuilder(
+    column: $table.appliedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$StockCountTableOrderingComposer
+    extends Composer<_$AppDatabase, $StockCountTable> {
+  $$StockCountTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get refNo => $composableBuilder(
+    column: $table.refNo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get countDate => $composableBuilder(
+    column: $table.countDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get countedBy => $composableBuilder(
+    column: $table.countedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get appliedAt => $composableBuilder(
+    column: $table.appliedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$StockCountTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StockCountTable> {
+  $$StockCountTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get refNo =>
+      $composableBuilder(column: $table.refNo, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get countDate =>
+      $composableBuilder(column: $table.countDate, builder: (column) => column);
+
+  GeneratedColumn<String> get countedBy =>
+      $composableBuilder(column: $table.countedBy, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get appliedAt =>
+      $composableBuilder(column: $table.appliedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$StockCountTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StockCountTable,
+          StockCountData,
+          $$StockCountTableFilterComposer,
+          $$StockCountTableOrderingComposer,
+          $$StockCountTableAnnotationComposer,
+          $$StockCountTableCreateCompanionBuilder,
+          $$StockCountTableUpdateCompanionBuilder,
+          (
+            StockCountData,
+            BaseReferences<_$AppDatabase, $StockCountTable, StockCountData>,
+          ),
+          StockCountData,
+          PrefetchHooks Function()
+        > {
+  $$StockCountTableTableManager(_$AppDatabase db, $StockCountTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StockCountTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StockCountTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StockCountTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> refNo = const Value.absent(),
+                Value<DateTime> countDate = const Value.absent(),
+                Value<String> countedBy = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<DateTime?> appliedAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StockCountCompanion(
+                id: id,
+                refNo: refNo,
+                countDate: countDate,
+                countedBy: countedBy,
+                note: note,
+                appliedAt: appliedAt,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String refNo,
+                Value<DateTime> countDate = const Value.absent(),
+                required String countedBy,
+                Value<String?> note = const Value.absent(),
+                Value<DateTime?> appliedAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StockCountCompanion.insert(
+                id: id,
+                refNo: refNo,
+                countDate: countDate,
+                countedBy: countedBy,
+                note: note,
+                appliedAt: appliedAt,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$StockCountTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StockCountTable,
+      StockCountData,
+      $$StockCountTableFilterComposer,
+      $$StockCountTableOrderingComposer,
+      $$StockCountTableAnnotationComposer,
+      $$StockCountTableCreateCompanionBuilder,
+      $$StockCountTableUpdateCompanionBuilder,
+      (
+        StockCountData,
+        BaseReferences<_$AppDatabase, $StockCountTable, StockCountData>,
+      ),
+      StockCountData,
+      PrefetchHooks Function()
+    >;
+typedef $$StockCountItemTableCreateCompanionBuilder =
+    StockCountItemCompanion Function({
+      required String id,
+      required String stockCountId,
+      required String productId,
+      required double systemQtySnapshot,
+      required double countedQty,
+      required double difference,
+      Value<int> rowid,
+    });
+typedef $$StockCountItemTableUpdateCompanionBuilder =
+    StockCountItemCompanion Function({
+      Value<String> id,
+      Value<String> stockCountId,
+      Value<String> productId,
+      Value<double> systemQtySnapshot,
+      Value<double> countedQty,
+      Value<double> difference,
+      Value<int> rowid,
+    });
+
+class $$StockCountItemTableFilterComposer
+    extends Composer<_$AppDatabase, $StockCountItemTable> {
+  $$StockCountItemTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get stockCountId => $composableBuilder(
+    column: $table.stockCountId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get systemQtySnapshot => $composableBuilder(
+    column: $table.systemQtySnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get countedQty => $composableBuilder(
+    column: $table.countedQty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get difference => $composableBuilder(
+    column: $table.difference,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$StockCountItemTableOrderingComposer
+    extends Composer<_$AppDatabase, $StockCountItemTable> {
+  $$StockCountItemTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get stockCountId => $composableBuilder(
+    column: $table.stockCountId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get systemQtySnapshot => $composableBuilder(
+    column: $table.systemQtySnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get countedQty => $composableBuilder(
+    column: $table.countedQty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get difference => $composableBuilder(
+    column: $table.difference,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$StockCountItemTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StockCountItemTable> {
+  $$StockCountItemTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get stockCountId => $composableBuilder(
+    column: $table.stockCountId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => column);
+
+  GeneratedColumn<double> get systemQtySnapshot => $composableBuilder(
+    column: $table.systemQtySnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get countedQty => $composableBuilder(
+    column: $table.countedQty,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get difference => $composableBuilder(
+    column: $table.difference,
+    builder: (column) => column,
+  );
+}
+
+class $$StockCountItemTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StockCountItemTable,
+          StockCountItemData,
+          $$StockCountItemTableFilterComposer,
+          $$StockCountItemTableOrderingComposer,
+          $$StockCountItemTableAnnotationComposer,
+          $$StockCountItemTableCreateCompanionBuilder,
+          $$StockCountItemTableUpdateCompanionBuilder,
+          (
+            StockCountItemData,
+            BaseReferences<
+              _$AppDatabase,
+              $StockCountItemTable,
+              StockCountItemData
+            >,
+          ),
+          StockCountItemData,
+          PrefetchHooks Function()
+        > {
+  $$StockCountItemTableTableManager(
+    _$AppDatabase db,
+    $StockCountItemTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StockCountItemTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StockCountItemTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StockCountItemTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> stockCountId = const Value.absent(),
+                Value<String> productId = const Value.absent(),
+                Value<double> systemQtySnapshot = const Value.absent(),
+                Value<double> countedQty = const Value.absent(),
+                Value<double> difference = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StockCountItemCompanion(
+                id: id,
+                stockCountId: stockCountId,
+                productId: productId,
+                systemQtySnapshot: systemQtySnapshot,
+                countedQty: countedQty,
+                difference: difference,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String stockCountId,
+                required String productId,
+                required double systemQtySnapshot,
+                required double countedQty,
+                required double difference,
+                Value<int> rowid = const Value.absent(),
+              }) => StockCountItemCompanion.insert(
+                id: id,
+                stockCountId: stockCountId,
+                productId: productId,
+                systemQtySnapshot: systemQtySnapshot,
+                countedQty: countedQty,
+                difference: difference,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$StockCountItemTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StockCountItemTable,
+      StockCountItemData,
+      $$StockCountItemTableFilterComposer,
+      $$StockCountItemTableOrderingComposer,
+      $$StockCountItemTableAnnotationComposer,
+      $$StockCountItemTableCreateCompanionBuilder,
+      $$StockCountItemTableUpdateCompanionBuilder,
+      (
+        StockCountItemData,
+        BaseReferences<_$AppDatabase, $StockCountItemTable, StockCountItemData>,
+      ),
+      StockCountItemData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -12756,4 +15939,12 @@ class $AppDatabaseManager {
       $$StockBatchTableTableManager(_db, _db.stockBatch);
   $$SaleItemBatchTableTableManager get saleItemBatch =>
       $$SaleItemBatchTableTableManager(_db, _db.saleItemBatch);
+  $$CashTransactionTableTableManager get cashTransaction =>
+      $$CashTransactionTableTableManager(_db, _db.cashTransaction);
+  $$CashCountTableTableManager get cashCount =>
+      $$CashCountTableTableManager(_db, _db.cashCount);
+  $$StockCountTableTableManager get stockCount =>
+      $$StockCountTableTableManager(_db, _db.stockCount);
+  $$StockCountItemTableTableManager get stockCountItem =>
+      $$StockCountItemTableTableManager(_db, _db.stockCountItem);
 }

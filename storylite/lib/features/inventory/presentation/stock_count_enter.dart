@@ -1,0 +1,144 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:go_router/go_router.dart';
+import '../../../core/database/database.dart';
+import '../application/stock_count_service.dart';
+
+/// Step 2 of the stock count: the blind count. Only product name and unit are
+/// shown — the captured system snapshot stays hidden so the person counting
+/// records what is physically there, not what the system claims.
+class StockCountEnterScreen extends StatefulWidget {
+  final String stockCountId;
+
+  const StockCountEnterScreen({super.key, required this.stockCountId});
+
+  @override
+  State<StockCountEnterScreen> createState() => _StockCountEnterScreenState();
+}
+
+class _StockCountEnterScreenState extends State<StockCountEnterScreen> {
+  List<StockCountItemView> _items = [];
+  final Map<String, TextEditingController> _controllers = {};
+  bool _loading = true;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    for (final controller in _controllers.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final db = context.read<AppDatabase>();
+    final items = await StockCountService(
+      db,
+    ).getCountItems(widget.stockCountId);
+    if (mounted) {
+      setState(() {
+        _items = items;
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _continueToReview() async {
+    setState(() => _saving = true);
+    try {
+      final db = context.read<AppDatabase>();
+      final countsService = StockCountService(db);
+
+      for (final item in _items) {
+        final text = (_controllers[item.item.id]?.text ?? '').trim();
+        final counted = double.tryParse(text) ?? 0;
+        await countsService.recordCountedQty(
+          stockCountItemId: item.item.id,
+          countedQty: counted,
+        );
+      }
+
+      if (mounted) {
+        context.pushReplacement('/stock/count/review/${widget.stockCountId}');
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _saving = false);
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error: $e')));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) return const Center(child: CircularProgressIndicator());
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: Text(
+            'Count what is physically on the shelf. '
+            'The system quantity is hidden on purpose.',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+        Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: _items.length,
+            itemBuilder: (context, index) {
+              final item = _items[index];
+              final controller = _controllers.putIfAbsent(
+                item.item.id,
+                () => TextEditingController(),
+              );
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: TextFormField(
+                  controller: controller,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: item.productName,
+                    helperText: 'Counted quantity (${item.unitSymbol})',
+                    suffixText: item.unitSymbol,
+                    prefixIcon: const Icon(Icons.inventory_2_outlined),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: ElevatedButton.icon(
+              onPressed: _saving ? null : _continueToReview,
+              icon: _saving
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.visibility),
+              label: const Text('Review Differences'),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

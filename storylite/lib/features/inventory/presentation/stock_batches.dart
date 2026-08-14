@@ -5,6 +5,7 @@ import '../../../core/database/database.dart';
 import '../../../core/services/stock_batch_service.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
+import '../../../core/utils/qty_format.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// Batch breakdown for one product: every open stock batch with remaining
@@ -33,9 +34,9 @@ class _StockBatchesScreenState extends State<StockBatchesScreen> {
   Future<void> _load() async {
     final db = context.read<AppDatabase>();
     final batches = StockBatchService(db);
-    final product = await (db.select(db.product)
-          ..where((p) => p.id.equals(widget.productId)))
-        .getSingleOrNull();
+    final product = await (db.select(
+      db.product,
+    )..where((p) => p.id.equals(widget.productId))).getSingleOrNull();
     final openBatches = await batches.getOpenBatches(widget.productId);
     if (mounted) {
       setState(() {
@@ -45,9 +46,6 @@ class _StockBatchesScreenState extends State<StockBatchesScreen> {
       });
     }
   }
-
-  String _qty(double qty) =>
-      qty == qty.roundToDouble() ? qty.toStringAsFixed(0) : qty.toString();
 
   @override
   Widget build(BuildContext context) {
@@ -61,8 +59,10 @@ class _StockBatchesScreenState extends State<StockBatchesScreen> {
       return const Center(child: Text('Product not found'));
     }
 
-    final totalOnHand =
-        _batches.fold<double>(0, (sum, b) => sum + b.remainingQuantity);
+    final totalOnHand = _batches.fold<double>(
+      0,
+      (sum, b) => sum + b.remainingQuantity,
+    );
 
     return Column(
       children: [
@@ -71,10 +71,7 @@ class _StockBatchesScreenState extends State<StockBatchesScreen> {
           child: Row(
             children: [
               Expanded(
-                child: Text(
-                  _product!.name,
-                  style: theme.textTheme.titleLarge,
-                ),
+                child: Text(_product!.name, style: theme.textTheme.titleLarge),
               ),
               IconButton(
                 icon: const Icon(Icons.edit),
@@ -88,7 +85,7 @@ class _StockBatchesScreenState extends State<StockBatchesScreen> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
-            '${_qty(totalOnHand)} on hand across ${_batches.length} '
+            '${formatQty(totalOnHand)} on hand across ${_batches.length} '
             '${_batches.length == 1 ? 'batch' : 'batches'}',
             style: theme.textTheme.bodyMedium,
           ),
@@ -100,10 +97,13 @@ class _StockBatchesScreenState extends State<StockBatchesScreen> {
                   itemCount: _batches.length,
                   itemBuilder: (context, index) {
                     final batch = _batches[index];
-                    final isExpired = batch.expiryDate != null &&
+                    final isExpired =
+                        batch.expiryDate != null &&
                         !batch.expiryDate!.isAfter(DateTime.now());
                     return ListTile(
-                      title: Text('${_qty(batch.remainingQuantity)} remaining'),
+                      title: Text(
+                        '${formatQty(batch.remainingQuantity)} remaining',
+                      ),
                       subtitle: Text(
                         [
                           '${formatEtb(batch.unitCost)} / unit',

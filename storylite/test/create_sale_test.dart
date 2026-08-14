@@ -233,6 +233,76 @@ void main() {
     expect(customers, hasLength(1));
     expect(customers.single.name, 'Meklit');
   });
+
+  testWidgets('default cash sale books a cash receipt in the ledger',
+      (tester) async {
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.add).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('1 Item'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+        find.widgetWithText(ElevatedButton, 'Complete Sale (ETB 50.00)'));
+    await tester.pumpAndSettle();
+
+    final cash = await (db.select(db.cashTransaction)).get();
+    expect(cash, hasLength(1));
+    expect(cash.single.direction, 'in');
+    expect(cash.single.type, 'sale');
+    expect(cash.single.amount, 5000);
+    expect(cash.single.saleId, isNot(null));
+  });
+
+  testWidgets('credit sale requires a customer and books no cash row',
+      (tester) async {
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.add).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('1 Item'));
+    await tester.pumpAndSettle();
+
+    // Switch to Credit; the complete button is disabled without a customer.
+    await tester.tap(find.text('Credit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Customer (required)'), findsOneWidget);
+    expect(
+      find.widgetWithText(ElevatedButton, 'Complete Sale (ETB 50.00)'),
+      findsOneWidget,
+    );
+    final button = tester.widget<ElevatedButton>(
+      find.widgetWithText(ElevatedButton, 'Complete Sale (ETB 50.00)'),
+    );
+    expect(button.onPressed, null);
+
+    // Tapping does nothing: no sale, no cash row.
+    await tester.tap(
+        find.widgetWithText(ElevatedButton, 'Complete Sale (ETB 50.00)'),
+        warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(await (db.select(db.sale)).get(), isEmpty);
+
+    // Picking a customer enables completion and records a credit sale.
+    await tester.enterText(
+        find.widgetWithText(TextField, 'Customer (required)'), 'Tigist');
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+        find.widgetWithText(ElevatedButton, 'Complete Sale (ETB 50.00)'));
+    await tester.pumpAndSettle();
+
+    final sales = await (db.select(db.sale)).get();
+    expect(sales, hasLength(1));
+    expect(sales.single.paymentMethod, 'credit');
+    expect(sales.single.customerId, isNot(null));
+
+    // A credit sale must not touch the cash drawer.
+    expect(await (db.select(db.cashTransaction)).get(), isEmpty);
+  });
 }
 
 Future<void> _seed(AppDatabase db) async {

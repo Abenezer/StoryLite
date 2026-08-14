@@ -45,7 +45,9 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
     final stockService = StockService(db, outboxService);
 
     final product = await productService.getProduct(widget.productId);
-    final quantityOnHand = await stockService.getQuantityOnHand(widget.productId);
+    final quantityOnHand = await stockService.getQuantityOnHand(
+      widget.productId,
+    );
     final movements = await stockService.getMovements(widget.productId);
 
     if (mounted) {
@@ -61,25 +63,25 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
   Future<void> _submit() async {
     final qtyText = _quantityController.text.trim();
     if (qtyText.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a quantity change')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Enter a quantity change')));
       return;
     }
 
     final qty = double.tryParse(qtyText);
     if (qty == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a valid number')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Enter a valid number')));
       return;
     }
 
     final reason = _reasonController.text.trim();
     if (reason.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a reason')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Enter a reason')));
       return;
     }
 
@@ -99,16 +101,16 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
       );
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Stock adjusted')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Stock adjusted')));
         context.pop();
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error: $e')));
       }
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
@@ -128,13 +130,16 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(_product?.name ?? '', style: Theme.of(context).textTheme.titleLarge),
+                Text(
+                  _product?.name ?? '',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
                 const SizedBox(height: 4),
                 Text(
                   'Current stock: $_quantityOnHand',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                 ),
               ],
             ),
@@ -147,7 +152,10 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
             labelText: 'Quantity Change',
             hintText: 'e.g. +5 or -3',
           ),
-          keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+          keyboardType: const TextInputType.numberWithOptions(
+            decimal: true,
+            signed: true,
+          ),
         ),
         const SizedBox(height: 16),
         TextFormField(
@@ -162,11 +170,18 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
         ElevatedButton(
           onPressed: _isSubmitting ? null : _submit,
           child: _isSubmitting
-              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
               : const Text('Adjust Stock'),
         ),
         const SizedBox(height: 24),
-        Text('Movement History', style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          'Movement History',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         const SizedBox(height: 8),
         if (_movements.isEmpty)
           const Text('No movements yet')
@@ -178,7 +193,9 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
             return ListTile(
               dense: true,
               leading: Icon(
-                m.quantityChange >= 0 ? Icons.arrow_upward : Icons.arrow_downward,
+                m.quantityChange >= 0
+                    ? Icons.arrow_upward
+                    : Icons.arrow_downward,
                 color: color,
               ),
               title: Text('$sign${m.quantityChange} (${m.type})'),

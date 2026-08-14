@@ -9,6 +9,12 @@ String refNoPrefix(String entityType) {
       return 'REC';
     case 'stock_adjustment':
       return 'ADJ';
+    case 'cash_transaction':
+      return 'CASH';
+    case 'cash_count':
+      return 'COUNT';
+    case 'stock_count':
+      return 'SCOUNT';
     default:
       return 'UNK';
   }

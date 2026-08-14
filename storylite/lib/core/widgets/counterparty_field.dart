@@ -12,6 +12,7 @@ class CounterpartyField extends StatefulWidget {
   final String labelText;
   final IconData prefixIcon;
   final Future<List<String>> Function(String query) loadSuggestions;
+  final String? errorText;
 
   const CounterpartyField({
     super.key,
@@ -19,6 +20,7 @@ class CounterpartyField extends StatefulWidget {
     required this.labelText,
     required this.prefixIcon,
     required this.loadSuggestions,
+    this.errorText,
   });
 
   @override
@@ -62,6 +64,7 @@ class _CounterpartyFieldState extends State<CounterpartyField> {
           decoration: InputDecoration(
             labelText: widget.labelText,
             prefixIcon: Icon(widget.prefixIcon),
+            errorText: widget.errorText,
           ),
         ),
         if (_suggestions.isNotEmpty)

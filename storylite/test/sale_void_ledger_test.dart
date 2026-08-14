@@ -4,6 +4,7 @@ import 'package:drift/native.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:storylite/core/database/database.dart';
+import 'package:storylite/core/services/cash_service.dart';
 import 'package:storylite/core/services/outbox_service.dart';
 import 'package:storylite/core/services/stock_batch_service.dart';
 import 'package:storylite/features/sales/application/sale_service.dart';
@@ -149,6 +150,72 @@ void main() {
           .get();
       expect(all.first.remainingQuantity, 30);
       expect(all[1].remainingQuantity, 40);
+    });
+  });
+
+  group('Cash payment method', () {
+    test('cash sale books an (in, sale) receipt; void books (out, refund)',
+        () async {
+      await seedUser('owner1', 'Owner', 'owner');
+      await batches.createBatch(
+        productId: 'p2',
+        quantity: 100,
+        unitCost: 4000,
+        sourceTransactionId: 'rx-1',
+      );
+
+      final result = await saleService.createSale(
+        createdBy: 'owner1',
+        items: [SaleItemInput(productId: 'p2', quantity: 10)],
+      );
+
+      final rows = await (db.select(db.cashTransaction)).get();
+      expect(rows, hasLength(1));
+      expect(rows.single.direction, 'in');
+      expect(rows.single.type, 'sale');
+      expect(rows.single.saleId, result.sale.id);
+      expect(rows.single.amount, result.sale.totalAmount);
+      expect(rows.single.refNo, startsWith('CASH-'));
+
+      await saleService.voidSale(result.sale.id, createdBy: 'owner1');
+
+      final afterVoid = await (db.select(db.cashTransaction)
+            ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
+          .get();
+      expect(afterVoid, hasLength(2));
+      final reversal = afterVoid.last;
+      expect(reversal.direction, 'out');
+      expect(reversal.type, 'refund');
+      expect(reversal.saleId, result.sale.id);
+      expect(reversal.amount, result.sale.totalAmount);
+
+      // The pair self-cancels in the drawer.
+      expect(await CashService(db).getDrawerBalance(), 0);
+    });
+
+    test('credit sale books no cash row and a void writes none either',
+        () async {
+      await seedUser('owner1', 'Owner', 'owner');
+      await batches.createBatch(
+        productId: 'p2',
+        quantity: 100,
+        unitCost: 4000,
+        sourceTransactionId: 'rx-1',
+      );
+
+      final result = await saleService.createSale(
+        createdBy: 'owner1',
+        items: [SaleItemInput(productId: 'p2', quantity: 10)],
+        customer: 'Mulu',
+        paymentMethod: 'credit',
+      );
+
+      expect(await (db.select(db.cashTransaction)).get(), isEmpty);
+
+      await saleService.voidSale(result.sale.id, createdBy: 'owner1');
+
+      expect(await (db.select(db.cashTransaction)).get(), isEmpty);
+      expect(await CashService(db).getDrawerBalance(), 0);
     });
   });
 

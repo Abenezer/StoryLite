@@ -77,6 +77,7 @@ class Sale extends Table {
   TextColumn get saleStatus => text().withDefault(const Constant('active'))(); // active | voided
   DateTimeColumn get voidedAt => dateTime().nullable()();
   TextColumn get customerId => text().nullable()();
+  TextColumn get paymentMethod => text().withDefault(const Constant('cash'))(); // cash | credit
 }
 
 class Supplier extends Table {
@@ -187,4 +188,60 @@ class OutboxEvent extends Table {
   TextColumn get payload => text()();
   TextColumn get status => text().withDefault(const Constant('pending'))(); // pending | processed
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// The single cash authority (ADR-0011): one row per cash movement, append-only.
+/// `direction` carries the sign (`in` | `out`); `amount` is always positive.
+/// `type = refund` with `saleId` set is a sale-void reversal; with `saleId`
+/// null it is a manual refund to a customer.
+class CashTransaction extends Table {
+  TextColumn get id => text()();
+  TextColumn get refNo => text()();
+  TextColumn get direction => text()(); // in | out
+  TextColumn get type => text()(); // sale | customer_payment | expense | owner_withdrawal | owner_deposit | refund | other
+  IntColumn get amount => integer()(); // minor units, always positive
+  TextColumn get saleId => text().nullable()();
+  TextColumn get customerId => text().nullable()();
+  TextColumn get note => text().nullable()();
+  TextColumn get createdBy => text()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// An immutable drawer snapshot (ADR-0011): expected/actual/difference are
+/// frozen at count time. A count never writes a CashTransaction row.
+class CashCount extends Table {
+  TextColumn get id => text()();
+  TextColumn get refNo => text()();
+  DateTimeColumn get countDate => dateTime().withDefault(currentDateAndTime)();
+  IntColumn get expectedCash => integer()();
+  IntColumn get actualCash => integer()();
+  IntColumn get difference => integer()();
+  TextColumn get note => text().nullable()();
+  TextColumn get countedBy => text()();
+  DateTimeColumn get countedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// A stock-count session header. `appliedAt` guards against double-applying a
+/// reconciliation; the adjustments themselves live in the existing
+/// StockAdjustment rows created when the count is applied.
+class StockCount extends Table {
+  TextColumn get id => text()();
+  TextColumn get refNo => text()();
+  DateTimeColumn get countDate => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get countedBy => text()();
+  TextColumn get note => text().nullable()();
+  DateTimeColumn get appliedAt => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// One counted product on a stock count. `systemQtySnapshot` is captured at
+/// count time but hidden during the blind-count step; `difference` is the
+/// signed adjustment needed to make on hand match the physical count.
+class StockCountItem extends Table {
+  TextColumn get id => text()();
+  TextColumn get stockCountId => text()();
+  TextColumn get productId => text()();
+  RealColumn get systemQtySnapshot => real()();
+  RealColumn get countedQty => real()();
+  RealColumn get difference => real()();
 }
