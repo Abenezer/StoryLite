@@ -1,7 +1,14 @@
 # Supplier and Customer entities for V1
 
-**Status:** needs-triage
+**Status:** done
 **Type:** feature
+
+- [x] `Supplier` and `Customer` tables (name only) — `tables.dart`, ADR-0008
+- [x] Nullable FKs: `Receiving.supplierId`, `Sale.customerId` — legacy rows stay null
+- [x] Look-up-or-create in `CounterpartyService`, called in-transaction by `receiveItems` / `createSale`; UI is read-only autocomplete only
+- [x] Match = trimmed, case-insensitive exact; no DB unique constraint (v4→v6 migration used `COLLATE NOCASE`)
+- [x] Migration to v4 added tables + columns, backfilled suppliers from legacy `Supplier: <name>` notes lines and stripped them (now superseded by the v5/v6 dev wipes); `migration_test` covers it
+- [x] Terminology entered into `CONTEXT.md` (Supplier/Customer under Parties)
 
 Supplier (for receiving) and Customer (for sales) were meant to be part of V1 but were cut.
 Today the supplier is folded into a `"Supplier: <name>"` line inside `Receiving.notes`
