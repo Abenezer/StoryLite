@@ -26,12 +26,22 @@ class CustomerStatementEntry {
   final int signedAmount;
   final int runningBalance;
 
+  /// Id of the originating sale for `credit_sale` / `credit_sale_void`
+  /// entries; null otherwise. Used to open the sale detail / line items.
+  final String? saleId;
+
+  /// Id of the cash ledger row for `payment` / `refund` entries; null
+  /// otherwise. Used to open the cash-transaction detail.
+  final String? cashTransactionId;
+
   CustomerStatementEntry({
     required this.kind,
     required this.refNo,
     required this.date,
     required this.signedAmount,
     required this.runningBalance,
+    this.saleId,
+    this.cashTransactionId,
   });
 }
 
@@ -167,6 +177,7 @@ class CustomerBalanceService {
             refNo: sale.refNo,
             date: sale.createdAt,
             amount: sale.totalAmount,
+            saleId: sale.id,
           )
         else ...[
           // A voided credit sale keeps both halves of its lifecycle so the
@@ -176,12 +187,14 @@ class CustomerBalanceService {
             refNo: sale.refNo,
             date: sale.createdAt,
             amount: sale.totalAmount,
+            saleId: sale.id,
           ),
           _StatementRaw(
             kind: 'credit_sale_void',
             refNo: sale.refNo,
             date: sale.voidedAt ?? sale.createdAt,
             amount: -sale.totalAmount,
+            saleId: sale.id,
           ),
         ],
       for (final row in cashRows)
@@ -191,6 +204,7 @@ class CustomerBalanceService {
             refNo: row.refNo,
             date: row.createdAt,
             amount: -row.amount,
+            cashTransactionId: row.id,
           )
         else
           _StatementRaw(
@@ -198,6 +212,7 @@ class CustomerBalanceService {
             refNo: row.refNo,
             date: row.createdAt,
             amount: row.amount,
+            cashTransactionId: row.id,
           ),
     ];
 
@@ -225,6 +240,8 @@ class CustomerBalanceService {
             date: e.date,
             signedAmount: e.amount,
             runningBalance: running,
+            saleId: e.saleId,
+            cashTransactionId: e.cashTransactionId,
           );
         }(),
     ];
@@ -257,11 +274,15 @@ class _StatementRaw {
   final String refNo;
   final DateTime date;
   final int amount;
+  final String? saleId;
+  final String? cashTransactionId;
 
   _StatementRaw({
     required this.kind,
     required this.refNo,
     required this.date,
     required this.amount,
+    this.saleId,
+    this.cashTransactionId,
   });
 }

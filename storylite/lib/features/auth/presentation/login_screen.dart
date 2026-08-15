@@ -108,26 +108,26 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 40),
                 if (_users.length > 1) ...[
-                  DropdownButtonFormField<UserData>(
-                    initialValue: _selectedUser,
-                    decoration: const InputDecoration(
-                      labelText: 'User',
-                    ),
-                    items: _users.map((u) {
-                      return DropdownMenuItem(
-                        value: u,
-                        child: Text(u.name),
-                      );
-                    }).toList(),
-                    onChanged: (u) {
-                      setState(() {
-                        _selectedUser = u;
-                        _error = null;
-                        _pinController.clear();
-                      });
-                    },
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 16,
+                    runSpacing: 16,
+                    children: [
+                      for (final user in _users)
+                        _AccountTile(
+                          name: user.name,
+                          selected: _selectedUser?.id == user.id,
+                          onTap: () {
+                            setState(() {
+                              _selectedUser = user;
+                              _error = null;
+                              _pinController.clear();
+                            });
+                          },
+                        ),
+                    ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 24),
                 ] else ...[
                   Padding(
                     padding: const EdgeInsets.only(bottom: 16),
@@ -157,6 +157,79 @@ class _LoginScreenState extends State<LoginScreen> {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A Netflix-style account tile: an initial-based avatar with the user's name
+/// beneath it. Selected tiles are outlined so the active account is obvious.
+class _AccountTile extends StatelessWidget {
+  final String name;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _AccountTile({
+    required this.name,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final initial = name.isEmpty ? '?' : name[0].toUpperCase();
+    final radius = BorderRadius.circular(12);
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: radius,
+      child: Container(
+        width: 110,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          color: selected
+              ? theme.colorScheme.primaryContainer.withAlpha(80)
+              : theme.colorScheme.surfaceContainerHighest,
+          border: Border.all(
+            color: selected
+                ? theme.colorScheme.primary
+                : theme.colorScheme.outlineVariant,
+            width: selected ? 2 : 1,
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircleAvatar(
+              radius: 30,
+              backgroundColor: selected
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.surfaceContainerHighest,
+              child: Text(
+                initial,
+                style: TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.bold,
+                  color: selected
+                      ? theme.colorScheme.onPrimary
+                      : theme.colorScheme.primary,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              name,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontWeight: selected ? FontWeight.w600 : null,
+              ),
+            ),
+          ],
         ),
       ),
     );

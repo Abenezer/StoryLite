@@ -84,7 +84,7 @@ void main() {
 
     // Two items now (Sugar x2) => total ETB 100.00
     expect(find.text('2'), findsWidgets);
-    expect(find.text('2 Items'), findsOneWidget);
+    expect(find.textContaining('2 Items'), findsOneWidget);
     expect(find.text(formatEtb(10000)), findsWidgets);
   });
 
@@ -109,7 +109,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Cart now shows 4 of Sugar -> 4 items, ETB 200.00.
-    expect(find.text('4 Items'), findsOneWidget);
+    expect(find.textContaining('4 Items'), findsOneWidget);
     expect(find.text(formatEtb(20000)), findsWidgets);
   });
 
@@ -132,7 +132,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Setting a price adds the product to the cart (1 unit) at the override price.
-    expect(find.text('1 Item'), findsOneWidget);
+    expect(find.textContaining('1 Item'), findsOneWidget);
     expect(find.text(formatEtb(3000)), findsWidgets);
 
     // Open checkout: the line shows the overridden price.

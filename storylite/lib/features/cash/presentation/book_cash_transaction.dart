@@ -208,7 +208,7 @@ class _BookCashTransactionScreenState extends State<BookCashTransactionScreen> {
         ),
         const SizedBox(height: 16),
         Text(
-          'Every movement updates the cash ledger and the drawer balance. '
+          'Every movement updates the cash ledger and the cash balance. '
           'Credit payments and manual refunds also adjust the customer\'s '
           'outstanding balance.',
           style: theme.textTheme.bodySmall?.copyWith(

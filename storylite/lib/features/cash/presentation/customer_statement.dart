@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../core/database/database.dart';
+import '../../../core/services/cash_service.dart';
+import '../../../core/services/outbox_service.dart';
+import '../../../core/services/session_provider.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
+import '../../../core/utils/pdf_document.dart';
+import '../../../core/utils/qty_format.dart';
+import '../../../core/widgets/ref_no_link.dart';
 import '../../sales/application/customer_balance_service.dart';
+import '../../sales/application/sale_service.dart';
 
 /// Owner-only credit statement for one customer: every credit sale, void,
 /// payment, and manual refund in chronological order with a running balance.
@@ -20,8 +27,11 @@ class CustomerStatementScreen extends StatefulWidget {
 
 class _CustomerStatementScreenState extends State<CustomerStatementScreen> {
   List<CustomerStatementEntry> _entries = [];
+  Map<String, List<SaleItemData>> _saleItems = {};
+  final Set<String> _expanded = {};
   String _customerName = '';
   bool _loading = true;
+  bool _sharingPdf = false;
 
   static const _kindLabels = <String, String>{
     'credit_sale': 'Credit sale',
@@ -36,6 +46,8 @@ class _CustomerStatementScreenState extends State<CustomerStatementScreen> {
     _load();
   }
 
+  int get _balance => _entries.isEmpty ? 0 : _entries.last.runningBalance;
+
   Future<void> _load() async {
     final db = context.read<AppDatabase>();
     final service = CustomerBalanceService(db);
@@ -43,73 +55,151 @@ class _CustomerStatementScreenState extends State<CustomerStatementScreen> {
     final customers = await (db.select(
       db.customer,
     )..where((c) => c.id.equals(widget.customerId))).get();
+
+    // Prefetch line items for credit-sale entries so multi-item sales can
+    // expand inline to their items.
+    final saleService = SaleService(db, OutboxService(db));
+    final saleItems = <String, List<SaleItemData>>{};
+    for (final e in entries) {
+      if (e.saleId == null || saleItems.containsKey(e.saleId)) continue;
+      if (e.kind != 'credit_sale' && e.kind != 'credit_sale_void') continue;
+      saleItems[e.saleId!] = await saleService.getSaleItems(e.saleId!);
+    }
+
     if (mounted) {
       setState(() {
         _entries = entries;
+        _saleItems = saleItems;
         _customerName = customers.isEmpty ? '' : customers.first.name;
         _loading = false;
       });
     }
   }
 
-  String _exportText() {
-    final buffer = StringBuffer()
-      ..writeln('Credit statement')
-      ..writeln('Customer: $_customerName')
-      ..writeln()
-      ..writeln(
-        'Date                  Entry          Reference                '
-        'Amount      Balance',
-      )
-      ..writeln(
-        '─────────────────────────────────────────────────────────────',
-      );
-    for (final e in _entries) {
-      final kind = _kindLabels[e.kind] ?? e.kind;
-      buffer.writeln(
-        '${formatDateTime(e.date).padRight(20)} '
-        '${kind.padRight(16)} '
-        '${e.refNo.padRight(24)} '
-        '${formatEtb(e.signedAmount).padLeft(10)} '
-        '${formatEtb(e.runningBalance).padLeft(10)}',
-      );
+  void _openEntry(CustomerStatementEntry e) {
+    if (e.kind == 'credit_sale' || e.kind == 'credit_sale_void') {
+      if (e.saleId != null) context.push('/sales/${e.saleId}');
+    } else if (e.cashTransactionId != null) {
+      context.push('/cash/transactions/${e.cashTransactionId}');
     }
-    return buffer.toString();
   }
 
-  void _showExport() {
-    showDialog<void>(
+  bool _isExpandable(CustomerStatementEntry e) =>
+      e.kind == 'credit_sale' &&
+      e.saleId != null &&
+      (_saleItems[e.saleId]?.length ?? 0) > 1;
+
+  void _toggleExpand(CustomerStatementEntry e) {
+    final id = e.saleId;
+    if (id == null) return;
+    setState(() {
+      if (_expanded.contains(id)) {
+        _expanded.remove(id);
+      } else {
+        _expanded.add(id);
+      }
+    });
+  }
+
+  /// Opens the settle-balance sheet pre-filled with the outstanding amount.
+  /// The amount is editable so a partial settlement is possible.
+  Future<void> _settleBalance() async {
+    if (_balance <= 0) return;
+
+    final paid = await showModalBottomSheet<int>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Export statement'),
-        content: SingleChildScrollView(child: SelectableText(_exportText())),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Clipboard.setData(ClipboardData(text: _exportText()));
-              ScaffoldMessenger.of(dialogContext).showSnackBar(
-                const SnackBar(
-                  content: Text('Statement copied to clipboard'),
-                  duration: Duration(seconds: 2),
-                ),
-              );
-            },
-            child: const Text('Copy'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Close'),
-          ),
-        ],
+      isScrollControlled: true,
+      enableDrag: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      builder: (sheetContext) => _SettleBalanceSheet(
+        customerName: _customerName,
+        outstanding: _balance,
       ),
     );
+    if (paid == null || paid <= 0) return;
+    if (!mounted) return;
+
+    try {
+      final db = context.read<AppDatabase>();
+      final cashService = CashService(db);
+      final session = context.read<SessionProvider>();
+
+      await cashService.bookCashTransaction(
+        direction: 'in',
+        type: 'customer_payment',
+        amount: paid,
+        customerId: widget.customerId,
+        note: 'Settle balance — $_customerName',
+        createdBy: session.userId ?? '',
+      );
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Settled ${formatEtb(paid)}')),
+        );
+        _load();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e')),
+        );
+      }
+    }
+  }
+
+  PdfDocument _buildPdfDocument() {
+    return PdfDocument(
+      title: 'Customer Statement',
+      headerLines: [
+        'Customer: $_customerName',
+        'Generated: ${formatDateTime(DateTime.now())}',
+      ],
+      columns: const [
+        PdfColumn(header: 'Date', flex: 2.2),
+        PdfColumn(header: 'Entry', flex: 1.6),
+        PdfColumn(header: 'Reference', flex: 2.2),
+        PdfColumn(header: 'Amount', flex: 1.3, align: pdfAlignRight),
+        PdfColumn(header: 'Balance', flex: 1.3, align: pdfAlignRight),
+      ],      rows: [
+        for (final e in _entries)
+          [
+            formatDateTime(e.date),
+            _kindLabels[e.kind] ?? e.kind,
+            e.refNo,
+            '${e.signedAmount > 0 ? '+' : ''}${formatEtb(e.signedAmount)}',
+            formatEtb(e.runningBalance),
+          ],
+      ],
+      footerLines: ['Closing balance: ${formatEtb(_balance)}'],
+    );
+  }
+
+  Future<void> _sharePdf() async {
+    setState(() => _sharingPdf = true);
+    try {
+      final bytes = await buildPdfBytes(_buildPdfDocument());
+      await shareOrSavePdf(
+        bytes: bytes,
+        filename: 'statement-$_customerName.pdf',
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not share PDF: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _sharingPdf = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
 
-    final balance = _entries.isEmpty ? 0 : _entries.last.runningBalance;
     final theme = Theme.of(context);
 
     return Column(
@@ -120,12 +210,14 @@ class _CustomerStatementScreenState extends State<CustomerStatementScreen> {
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Text(
-                    _customerName,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
+                  Expanded(
+                    child: Text(
+                      _customerName,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                   Column(
@@ -133,12 +225,24 @@ class _CustomerStatementScreenState extends State<CustomerStatementScreen> {
                     children: [
                       const Text('Balance', style: TextStyle(fontSize: 12)),
                       Text(
-                        formatEtb(balance),
+                        formatEtb(_balance),
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: theme.colorScheme.primary,
                         ),
                       ),
+                      if (_balance > 0) ...[
+                        const SizedBox(height: 4),
+                        TextButton.icon(
+                          onPressed: _settleBalance,
+                          icon: const Icon(Icons.check_circle_outline, size: 16),
+                          label: const Text('Settle balance'),
+                          style: TextButton.styleFrom(
+                            visualDensity: VisualDensity.compact,
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ],
@@ -151,9 +255,15 @@ class _CustomerStatementScreenState extends State<CustomerStatementScreen> {
           child: Align(
             alignment: Alignment.centerRight,
             child: TextButton.icon(
-              onPressed: _showExport,
-              icon: const Icon(Icons.ios_share),
-              label: const Text('Export as text'),
+              onPressed: _sharingPdf ? null : _sharePdf,
+              icon: _sharingPdf
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.picture_as_pdf_outlined),
+              label: const Text('Share PDF'),
             ),
           ),
         ),
@@ -167,41 +277,244 @@ class _CustomerStatementScreenState extends State<CustomerStatementScreen> {
                     final isVoid = e.kind == 'credit_sale_void';
                     final color = e.signedAmount > 0
                         ? (isVoid
-                              ? Theme.of(context).colorScheme.onSurfaceVariant
+                              ? theme.colorScheme.onSurfaceVariant
                               : Colors.orange)
                         : Colors.green;
-                    return ListTile(
-                      dense: true,
-                      leading: Icon(
-                        e.kind == 'payment'
-                            ? Icons.arrow_downward
-                            : (e.kind == 'refund'
-                                  ? Icons.arrow_upward
-                                  : Icons.receipt_long),
-                        size: 20,
-                        color: color,
-                      ),
-                      title: Text(
-                        '${_kindLabels[e.kind] ?? e.kind} · ${e.refNo}',
-                        style: const TextStyle(fontSize: 14),
-                      ),
-                      subtitle: Text(
-                        formatDateTime(e.date),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                      trailing: Text(
-                        '${e.signedAmount > 0 ? '+' : ''}'
-                        '${formatEtb(e.signedAmount)}',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: color,
+                    final isExpandable = _isExpandable(e);
+                    final expanded = isExpandable &&
+                        _expanded.contains(e.saleId);
+
+                    return Column(
+                      children: [
+                        ListTile(
+                          dense: true,
+                          leading: Icon(
+                            e.kind == 'payment'
+                                ? Icons.arrow_downward
+                                : (e.kind == 'refund'
+                                      ? Icons.arrow_upward
+                                      : Icons.receipt_long),
+                            size: 20,
+                            color: color,
+                          ),
+                          title: Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  _kindLabels[e.kind] ?? e.kind,
+                                  style: const TextStyle(fontSize: 14),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: RefNoLink(
+                                  refNo: e.refNo,
+                                  onTap: () => _openEntry(e),
+                                ),
+                              ),
+                              if (isExpandable)
+                                Icon(
+                                  expanded
+                                      ? Icons.expand_less
+                                      : Icons.expand_more,
+                                  size: 18,
+                                  color: theme.colorScheme.primary,
+                                ),
+                            ],
+                          ),
+                          subtitle: Text(
+                            formatDateTime(e.date),
+                            style: theme.textTheme.bodySmall,
+                          ),
+                          trailing: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                '${e.signedAmount > 0 ? '+' : ''}'
+                                '${formatEtb(e.signedAmount)}',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: color,
+                                ),
+                              ),
+                              Text(
+                                formatEtb(e.runningBalance),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                          onTap: isExpandable
+                              ? () => _toggleExpand(e)
+                              : null,
                         ),
-                      ),
+                        if (expanded) _buildSaleItems(e.saleId!),
+                      ],
                     );
                   },
                 ),
         ),
       ],
+    );
+  }
+
+  Widget _buildSaleItems(String saleId) {
+    final theme = Theme.of(context);
+    final items = _saleItems[saleId] ?? const [];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 0, 16, 8),
+      child: Container(
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surfaceContainerHighest.withAlpha(70),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Column(
+          children: [
+            for (final item in items)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        item.productName,
+                        style: theme.textTheme.bodySmall,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Text(
+                      '${formatQty(item.quantity)} ${item.unitSymbol} × '
+                      '${formatEtb(item.unitPrice)}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      formatEtb(item.subtotal),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+/// Pull-up that pre-fills the customer's outstanding balance and lets it be
+/// changed to a partial amount. Returns the settled amount in minor units, or
+/// null when dismissed. Enforces zero/negative/over-amount validation.
+class _SettleBalanceSheet extends StatefulWidget {
+  final String customerName;
+  final int outstanding; // minor units
+
+  const _SettleBalanceSheet({
+    required this.customerName,
+    required this.outstanding,
+  });
+
+  @override
+  State<_SettleBalanceSheet> createState() => _SettleBalanceSheetState();
+}
+
+class _SettleBalanceSheetState extends State<_SettleBalanceSheet> {
+  late final TextEditingController _controller;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(
+      text: fromMinorUnits(widget.outstanding).toStringAsFixed(2),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final amount = double.tryParse(_controller.text.trim());
+    if (amount == null || amount <= 0) {
+      setState(() => _error = 'Enter an amount greater than zero');
+      return;
+    }
+    final minor = toMinorUnits(amount);
+    if (minor > widget.outstanding) {
+      setState(() => _error =
+          'Cannot settle more than the outstanding balance '
+          '(${formatEtb(widget.outstanding)})');
+      return;
+    }
+    Navigator.of(context).pop(minor);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: EdgeInsets.only(
+        left: 20,
+        right: 20,
+        bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Text(
+              'Settle balance',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Center(
+            child: Text(
+              '${widget.customerName} · Outstanding ${formatEtb(widget.outstanding)}',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          TextField(
+            controller: _controller,
+            autofocus: true,
+            textAlign: TextAlign.center,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            style: theme.textTheme.headlineMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+            decoration: InputDecoration(
+              labelText: 'Amount (ETB)',
+              prefixIcon: const Icon(Icons.attach_money),
+              errorText: _error,
+            ),
+            onSubmitted: (_) => _submit(),
+          ),
+          const SizedBox(height: 20),
+          ElevatedButton.icon(
+            onPressed: _submit,
+            icon: const Icon(Icons.check),
+            label: const Text('Confirm Payment'),
+          ),
+        ],
+      ),
     );
   }
 }

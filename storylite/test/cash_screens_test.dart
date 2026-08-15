@@ -224,7 +224,7 @@ void main() {
       expect(find.text(formatEtb(6000)), findsOneWidget);
 
       await tester.enterText(
-          find.widgetWithText(TextFormField, 'Cash physically counted (ETB)'),
+          find.widgetWithText(TextFormField, 'Cash Available (ETB)'),
           '58');
       await tester.pumpAndSettle();
       await tester.tap(find.text('Save Count'));
@@ -293,10 +293,11 @@ void main() {
       expect(find.textContaining('Credit sale'), findsWidgets);
       expect(find.textContaining('Payment'), findsOneWidget);
 
-      // Export produces a text statement.
-      await tester.tap(find.text('Export as text'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Credit statement'), findsOneWidget);
+      // The statement offers a Share PDF action (the copy-as-text dialog is
+      // gone) and shows a running balance column.
+      expect(find.text('Share PDF'), findsOneWidget);
+      expect(find.text('Export as text'), findsNothing);
+      expect(find.text('Balance'), findsOneWidget);
     });
   });
 }

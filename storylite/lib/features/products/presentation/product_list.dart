@@ -6,8 +6,20 @@ import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
 import '../application/product_service.dart';
 
+/// Canonical All / Active / Inactive status filter keys and their labels,
+/// shared by the AppBar title dropdown and the list's status summary.
+const productStatusLabels = <String, String>{
+  'all': 'All',
+  'active': 'Active',
+  'inactive': 'Inactive',
+};
+
 class ProductListScreen extends StatefulWidget {
-  const ProductListScreen({super.key});
+  /// Shared All / Active / Inactive filter, driven by the AppBar title menu.
+  /// When null the list defaults to active products only.
+  final ValueNotifier<String>? statusFilter;
+
+  const ProductListScreen({super.key, this.statusFilter});
 
   @override
   State<ProductListScreen> createState() => _ProductListScreenState();
@@ -18,12 +30,23 @@ class _ProductListScreenState extends State<ProductListScreen> {
   Map<String, DateTime> _soonestExpiry = {};
   bool _loading = true;
   String _search = '';
-  bool _showInactive = false;
   DateTime? _lastRefresh;
 
   @override
   void initState() {
     super.initState();
+    widget.statusFilter?.addListener(_onFilterChanged);
+    _loadProducts();
+  }
+
+  @override
+  void dispose() {
+    widget.statusFilter?.removeListener(_onFilterChanged);
+    super.dispose();
+  }
+
+  void _onFilterChanged() {
+    setState(() => _loading = true);
     _loadProducts();
   }
 
@@ -45,12 +68,16 @@ class _ProductListScreenState extends State<ProductListScreen> {
     await _loadProducts();
   }
 
+  bool get _showAll => widget.statusFilter?.value == 'all';
+  bool get _showOnlyInactive => widget.statusFilter?.value == 'inactive';
+
   Future<void> _loadProducts() async {
     final db = context.read<AppDatabase>();
     final productService = ProductService(db);
     final products = await productService.getProductsWithStock(
       search: _search.isEmpty ? null : _search,
-      showOnlyInactive: _showInactive,
+      showOnlyInactive: _showOnlyInactive,
+      showAll: _showAll,
     );
     final soonestExpiry = await productService.getSoonestOpenExpiryByProduct();
     if (mounted) {
@@ -60,6 +87,57 @@ class _ProductListScreenState extends State<ProductListScreen> {
         _loading = false;
       });
     }
+  }
+
+  String _titleCase(String value) {
+    final words = value
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .toList();
+    return words.map((w) {
+      final lower = w.toLowerCase();
+      return lower.isEmpty
+          ? lower
+          : lower[0].toUpperCase() + lower.substring(1);
+    }).join(' ');
+  }
+
+  void _addSearchedProduct() {
+    final name = _titleCase(_search.trim());
+    context.push('/products/new?name=${Uri.encodeQueryComponent(name)}');
+  }
+
+  Widget _buildEmptyState() {
+    final searching = _search.trim().isNotEmpty;
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            searching ? 'No products match "${_search.trim()}"' : 'No products yet',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            searching
+                ? 'Add a new product with this name'
+                : 'Products will appear after receiving items',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+          ),
+          if (searching) ...[
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: _addSearchedProduct,
+              icon: const Icon(Icons.add),
+              label: const Text('Add product'),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 
   @override
@@ -94,44 +172,21 @@ class _ProductListScreenState extends State<ProductListScreen> {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              FilterChip(
-                label: const Text('Inactive'),
-                selected: _showInactive,
-                onSelected: (v) {
-                  setState(() {
-                    _showInactive = v;
-                    _loading = true;
-                  });
-                  _loadProducts();
-                },
-              ),
-            ],
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'Status: ${productStatusLabels[widget.statusFilter?.value] ?? 'Active'}',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+            ),
           ),
         ),
         Expanded(
           child: _loading
               ? const Center(child: CircularProgressIndicator())
               : _products.isEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'No products yet',
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Products will appear after receiving items',
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                ),
-                          ),
-                        ],
-                      ),
-                    )
+                  ? _buildEmptyState()
                   : ListView.builder(
                       itemCount: _products.length,
                       itemBuilder: (context, index) {

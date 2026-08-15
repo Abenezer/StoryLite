@@ -1,0 +1,8 @@
+Droid Sans and Droid Sans Ethiopic are distributed under the
+Apache License, Version 2.0.
+
+  http://www.apache.org/licenses/LICENSE-2.0
+
+The fonts were sourced from the Google Droid Sans font family
+(https://fonts.google.com/noto/specimen/Droid+Sans) and are bundled here
+so generated PDFs can render both Latin and Ethiopic text offline.

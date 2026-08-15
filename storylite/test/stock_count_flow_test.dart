@@ -81,8 +81,8 @@ void main() {
     // Step 1: pick products (system quantities visible here for selection).
     expect(find.text('On hand: 10 kg'), findsOneWidget);
     expect(find.text('On hand: 5 kg'), findsOneWidget);
-    await tester.tap(find.byType(CheckboxListTile).first);
-    await tester.tap(find.byType(CheckboxListTile).at(1));
+    await tester.tap(find.text('Sugar'));
+    await tester.tap(find.text('Soap'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Start Counting (2)'));
     await tester.pumpAndSettle();
@@ -119,6 +119,48 @@ void main() {
     final types = events.map((e) => e.eventType).toList();
     expect(types, contains('stock_count_created'));
     expect(types, contains('stock_count_applied'));
+  });
+
+  testWidgets('blind count +/- steppers update the counted quantity',
+      (tester) async {
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Sugar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start Counting (1)'));
+    await tester.pumpAndSettle();
+
+    // Blind count row: plus taps step the value up from empty, minus goes down.
+    final plusButtons = find.byIcon(Icons.add);
+    final minusButtons = find.byIcon(Icons.remove);
+
+    await tester.tap(plusButtons.first);
+    await tester.tap(plusButtons.first);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextFormField, '2'), findsOneWidget);
+
+    await tester.tap(minusButtons.first);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextFormField, '1'), findsOneWidget);
+
+    // Manual typing still works alongside the steppers.
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Sugar'), '7');
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextFormField, '7'), findsOneWidget);
+
+    // Stepping down never goes below zero.
+    for (var i = 0; i < 10; i++) {
+      await tester.tap(minusButtons.first);
+    }
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextFormField, '0'), findsOneWidget);
+
+    // The saved counted quantity reflects the stepper updates.
+    await tester.tap(find.text('Review Differences'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Counted: 0'), findsOneWidget);
   });
 }
 

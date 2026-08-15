@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/cash_service.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
+import '../../../core/widgets/ref_no_link.dart';
 import 'cash_labels.dart';
 
 /// Owner-only cash ledger: every booked movement, newest first, with a derived
@@ -55,7 +57,7 @@ class _CashLedgerScreenState extends State<CashLedgerScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text(
-                    'Drawer balance',
+                    'Cash balance',
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   Text(
@@ -85,8 +87,19 @@ class _CashLedgerScreenState extends State<CashLedgerScreen> {
                         color: color,
                       ),
                       title: Text(cashTypeLabels[row.type] ?? row.type),
-                      subtitle: Text(
-                        '${formatDateTime(row.createdAt)}  ·  ${row.refNo}',
+                      subtitle: Row(
+                        children: [
+                          Text(
+                            formatDateTime(row.createdAt),
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                          const SizedBox(width: 8),
+                          RefNoLink(
+                            refNo: row.refNo,
+                            onTap: () =>
+                                context.push('/cash/transactions/${row.id}'),
+                          ),
+                        ],
                       ),
                       trailing: Text(
                         '${isIn ? '+' : '-'} ${formatEtb(row.amount)}',

@@ -9,8 +9,7 @@ import '../features/auth/presentation/login_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/dashboard/presentation/dashboard.dart';
 import '../features/products/presentation/product_list.dart';
-import '../features/products/presentation/product_form.dart';
-import '../features/products/presentation/category_list.dart';
+import '../features/products/presentation/product_form.dart';import '../features/products/presentation/category_list.dart';
 import '../features/products/presentation/unit_list.dart';
 import '../features/sales/presentation/create_sale.dart';
 import '../features/sales/presentation/sale_list.dart';
@@ -27,6 +26,7 @@ import '../features/settings/presentation/activity_screen.dart';
 import '../features/cash/presentation/book_cash_transaction.dart';
 import '../features/cash/presentation/cash_ledger.dart';
 import '../features/cash/presentation/cash_reconcile.dart';
+import '../features/cash/presentation/cash_transaction_detail.dart';
 import '../features/cash/presentation/customer_balances.dart';
 import '../features/cash/presentation/customer_statement.dart';
 import '../features/inventory/presentation/stock_count_pick.dart';
@@ -75,9 +75,10 @@ GoRouter createRouter() {
         path: '/products',
         pageBuilder: (context, state) {
           final l10n = AppLocalizations.of(context);
+          final statusFilter = ValueNotifier<String>('all');
           return MaterialPage(
             child: ScaffoldWithSidebar(
-              title: l10n.products,
+              titleWidget: _ProductsTitleFilter(filter: statusFilter),
               actions: [
                 IconButton(
                   icon: const Icon(Icons.add),
@@ -92,7 +93,12 @@ GoRouter createRouter() {
                   onPressed: () => context.push('/units'),
                 ),
               ],
-              body: const ProductListScreen(),
+              floatingActionButton: FloatingActionButton(
+                onPressed: () => context.push('/products/new'),
+                tooltip: l10n.newProduct,
+                child: const Icon(Icons.add),
+              ),
+              body: ProductListScreen(statusFilter: statusFilter),
             ),
           );
         },
@@ -101,10 +107,11 @@ GoRouter createRouter() {
         path: '/products/new',
         pageBuilder: (context, state) {
           final l10n = AppLocalizations.of(context);
+          final initialName = state.uri.queryParameters['name'];
           return MaterialPage(
             child: ScaffoldWithSidebar(
               title: l10n.newProduct,
-              body: const ProductFormScreen(),
+              body: ProductFormScreen(initialName: initialName),
             ),
           );
         },
@@ -344,6 +351,22 @@ GoRouter createRouter() {
         },
       ),
       GoRoute(
+        path: '/cash/transactions/:id',
+        pageBuilder: (context, state) {
+          final id = state.pathParameters['id']!;
+          final session = Provider.of<SessionProvider>(context, listen: false);
+          if (session.userRole != 'owner') {
+            return MaterialPage(child: Scaffold(body: const Dashboard()));
+          }
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: 'Cash Transaction',
+              body: CashTransactionDetailScreen(cashTransactionId: id),
+            ),
+          );
+        },
+      ),
+      GoRoute(
         path: '/cash/reconcile',
         pageBuilder: (context, state) {
           final session = Provider.of<SessionProvider>(context, listen: false);
@@ -426,4 +449,45 @@ GoRouter createRouter() {
       ),
     ],
   );
+}
+
+/// AppBar title that doubles as an All / Active / Inactive status filter for
+/// the product list. The selected value is shared with the list via [filter].
+class _ProductsTitleFilter extends StatelessWidget {
+  final ValueNotifier<String> filter;
+
+  const _ProductsTitleFilter({required this.filter});
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<String>(
+      valueListenable: filter,
+      builder: (context, value, _) {
+        return PopupMenuButton<String>(
+          initialValue: value,
+          onSelected: (v) => filter.value = v,
+          tooltip: 'Filter products',
+          itemBuilder: (context) => [
+            for (final entry in productStatusLabels.entries)
+              PopupMenuItem(
+                value: entry.key,
+                child: Text(entry.value),
+              ),
+          ],
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                productStatusLabels[value] ?? 'All',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+              ),
+              const Icon(Icons.arrow_drop_down),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }

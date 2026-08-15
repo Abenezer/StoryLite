@@ -7,6 +7,7 @@ import '../../../core/services/counterparty_service.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../../core/services/session_provider.dart';
 import '../../../core/utils/money.dart';
+import '../../../core/utils/quantity.dart';
 import '../../../core/widgets/counterparty_field.dart';
 import '../../products/application/product_service.dart';
 import '../application/sale_service.dart';
@@ -100,6 +101,14 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
       if (item != null) total += _lineTotal(item);
     }
     return total;
+  }
+
+  String _unitBreakdown() {
+    return formatUnitQuantities([
+      for (final id in _cart.productIds)
+        if (_productById(id) case final item? when _cart.quantityOf(id) > 0)
+          (item.unitSymbol, _cart.quantityOf(id).toDouble()),
+    ]);
   }
 
   bool _canIncrement(ProductWithStock item) {
@@ -279,6 +288,7 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
             if (cartHasItems)
               _StickyCartBar(
                 itemCount: _cart.itemCount,
+                unitBreakdown: _unitBreakdown(),
                 total: _grandTotal(),
                 onTap: _openCheckout,
               ),
@@ -1029,11 +1039,13 @@ class _PriceEditAndStepper extends StatelessWidget {
 /// Sticky bottom bar shown when the cart has at least one item.
 class _StickyCartBar extends StatelessWidget {
   final int itemCount;
+  final String unitBreakdown;
   final int total;
   final VoidCallback onTap;
 
   const _StickyCartBar({
     required this.itemCount,
+    required this.unitBreakdown,
     required this.total,
     required this.onTap,
   });
@@ -1057,7 +1069,8 @@ class _StickyCartBar extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '$itemCount Item${itemCount == 1 ? '' : 's'}',
+                        '$itemCount Item${itemCount == 1 ? '' : 's'}'
+                        '${unitBreakdown.isEmpty ? '' : ' · $unitBreakdown'}',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onPrimary.withValues(alpha: 0.9),
                         ),

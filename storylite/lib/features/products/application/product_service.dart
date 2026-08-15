@@ -4,6 +4,7 @@ import '../../../core/database/database.dart';
 import '../../../core/services/actor_resolver.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../../core/services/stock_batch_service.dart';
+import '../../inventory/application/stock_service.dart';
 
 const _uuid = Uuid();
 
@@ -27,6 +28,7 @@ class ProductService {
     bool allowPriceOverride = false,
     int? lowStockThreshold,
     bool hasExpiryDate = false,
+    double initialStock = 0,
     required String createdBy,
   }) async {
     final id = _uuid.v7();
@@ -54,9 +56,37 @@ class ProductService {
         actorName: await _actors.actorName(createdBy),
         deviceId: await _actors.deviceId(),
       ));
+
+      if (initialStock > 0) {
+        await _bookInitialStock(
+          productId: id,
+          quantity: initialStock,
+          unitCost: costPrice,
+          createdBy: createdBy,
+        );
+      }
     });
 
     return (_db.select(_db.product)..where((p) => p.id.equals(id))).getSingle();
+  }
+
+  /// Books the create-form "Initial Stock" as a stock adjustment in the same
+  /// transaction as the product insert. Reuses the single-writer adjustment
+  /// path ([StockService.adjustStock]) so the movement history, batch-at-cost,
+  /// refNo and outbox event all follow the same rules as a manual adjustment.
+  Future<void> _bookInitialStock({
+    required String productId,
+    required double quantity,
+    required int unitCost,
+    required String createdBy,
+  }) async {
+    await StockService(_db, _outbox).adjustStock(
+      createdBy: createdBy,
+      productId: productId,
+      quantityChange: quantity,
+      reason: 'Initial stock',
+      unitCost: unitCost,
+    );
   }
 
   Future<void> updateProduct({
@@ -109,10 +139,12 @@ class ProductService {
     return (_db.select(_db.product)..where((p) => p.id.equals(id))).getSingleOrNull();
   }
 
-  Future<List<ProductData>> getProducts({String? search, String? categoryId, bool showOnlyInactive = false}) async {
+  Future<List<ProductData>> getProducts({String? search, String? categoryId, bool showOnlyInactive = false, bool showAll = false}) async {
     var query = _db.select(_db.product);
 
-    query = query..where((p) => p.isActive.equals(!showOnlyInactive));
+    if (!showAll) {
+      query = query..where((p) => p.isActive.equals(!showOnlyInactive));
+    }
 
     if (search != null && search.isNotEmpty) {
       query = query..where((p) => p.name.lower().contains(search.toLowerCase()));
@@ -155,8 +187,8 @@ class ProductService {
     }).toList();
   }
 
-  Future<List<ProductWithStock>> getProductsWithStock({String? search, bool showOnlyInactive = false}) async {
-    final products = await getProducts(search: search, showOnlyInactive: showOnlyInactive);
+  Future<List<ProductWithStock>> getProductsWithStock({String? search, bool showOnlyInactive = false, bool showAll = false}) async {
+    final products = await getProducts(search: search, showOnlyInactive: showOnlyInactive, showAll: showAll);
     final onHand = await _batchService.getQuantityOnHandByProduct();
     final batchCounts = await _batchService.getOpenBatchCounts();
     final units = await _db.select(_db.unit).get();

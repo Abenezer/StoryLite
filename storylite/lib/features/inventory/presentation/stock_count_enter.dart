@@ -77,6 +77,17 @@ class _StockCountEnterScreenState extends State<StockCountEnterScreen> {
     }
   }
 
+  /// Increments/decrements a row's counted quantity by one whole unit,
+  /// clamped at zero. Manual typing writes to the same controller, so both
+  /// paths keep the single source of truth.
+  void _step(TextEditingController controller, int delta) {
+    final current = double.tryParse(controller.text.trim()) ?? 0;
+    final next = (current + delta).clamp(0, double.infinity);
+    controller.text = next == next.roundToDouble()
+        ? next.toInt().toString()
+        : next.toString();
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
@@ -105,17 +116,35 @@ class _StockCountEnterScreenState extends State<StockCountEnterScreen> {
               );
               return Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: TextFormField(
-                  controller: controller,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: InputDecoration(
-                    labelText: item.productName,
-                    helperText: 'Counted quantity (${item.unitSymbol})',
-                    suffixText: item.unitSymbol,
-                    prefixIcon: const Icon(Icons.inventory_2_outlined),
-                  ),
+                child: Row(
+                  children: [
+                    _StepButton(
+                      icon: Icons.remove,
+                      onPressed: () => _step(controller, -1),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextFormField(
+                        controller: controller,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration: InputDecoration(
+                          labelText: item.productName,
+                          helperText:
+                              'Counted quantity (${item.unitSymbol})',
+                          suffixText: item.unitSymbol,
+                          prefixIcon:
+                              const Icon(Icons.inventory_2_outlined),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    _StepButton(
+                      icon: Icons.add,
+                      onPressed: () => _step(controller, 1),
+                    ),
+                  ],
                 ),
               );
             },
@@ -139,6 +168,28 @@ class _StockCountEnterScreenState extends State<StockCountEnterScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// A 48px square +/- button beside each blind-count field.
+class _StepButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  const _StepButton({required this.icon, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SizedBox(
+      width: 48,
+      height: 48,
+      child: IconButton.filledTonal(
+        onPressed: onPressed,
+        icon: Icon(icon, size: 20),
+        color: theme.colorScheme.primary,
+      ),
     );
   }
 }

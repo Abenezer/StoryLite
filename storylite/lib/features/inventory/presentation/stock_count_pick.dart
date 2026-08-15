@@ -89,27 +89,26 @@ class _StockCountPickScreenState extends State<StockCountPickScreen> {
                     final item = visible[index];
                     final p = item.product;
                     final checked = _selected.contains(p.id);
-                    return CheckboxListTile(
-                      value: checked,
-                      onChanged: (value) => setState(() {
-                        if (value == true) {
-                          _selected.add(p.id);
-                        } else {
-                          _selected.remove(p.id);
-                        }
-                      }),
-                      title: Text(p.name),
-                      subtitle: Text(
-                        'On hand: ${formatQty(item.quantityOnHand)} ${item.unitSymbol}',
-                      ),
-                      secondary: Icon(
+                    return ListTile(
+                      leading: Icon(
                         checked
-                            ? Icons.check_circle
+                            ? Icons.radio_button_checked
                             : Icons.radio_button_unchecked,
                         color: checked
                             ? Theme.of(context).colorScheme.primary
                             : null,
                       ),
+                      title: Text(p.name),
+                      subtitle: Text(
+                        'On hand: ${formatQty(item.quantityOnHand)} ${item.unitSymbol}',
+                      ),
+                      onTap: () => setState(() {
+                        if (checked) {
+                          _selected.remove(p.id);
+                        } else {
+                          _selected.add(p.id);
+                        }
+                      }),
                     );
                   },
                 ),

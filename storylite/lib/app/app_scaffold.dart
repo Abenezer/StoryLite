@@ -7,23 +7,31 @@ import '../l10n/app_localizations.dart';
 class ScaffoldWithSidebar extends StatelessWidget {
   final Widget body;
   final String? title;
+  final Widget? titleWidget;
   final List<Widget>? actions;
+  final Widget? floatingActionButton;
 
   const ScaffoldWithSidebar({
     super.key,
     required this.body,
     this.title,
+    this.titleWidget,
     this.actions,
+    this.floatingActionButton,
   });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: title != null
-          ? AppBar(title: Text(title!), actions: actions)
+      appBar: title != null || titleWidget != null
+          ? AppBar(
+              title: titleWidget ?? Text(title!),
+              actions: actions,
+            )
           : null,
       drawer: _buildDrawer(context),
       body: body,
+      floatingActionButton: floatingActionButton,
     );
   }
 
@@ -68,7 +76,9 @@ class ScaffoldWithSidebar extends StatelessWidget {
           _DrawerItem(
             icon: Icons.inventory_2,
             title: l10n.stock,
-            selected: currentRoute.startsWith('/stock'),
+            selected: currentRoute == '/stock' ||
+                currentRoute.startsWith('/stock/adjust') ||
+                currentRoute.startsWith('/stock/batches'),
             onTap: () {
               Navigator.pop(context);
               context.push('/stock');
@@ -176,7 +186,9 @@ class ScaffoldWithSidebar extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    session.userName ?? '',
+                    session.userRole == 'owner'
+                        ? '${session.userName ?? ''} (Owner)'
+                        : '${session.userName ?? ''} (Operator)',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Theme.of(context).colorScheme.onPrimaryContainer.withAlpha(200),
                         ),

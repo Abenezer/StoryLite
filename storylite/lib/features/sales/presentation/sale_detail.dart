@@ -7,6 +7,7 @@ import '../../../core/services/outbox_service.dart';
 import '../../../core/services/session_provider.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
+import '../../../core/utils/pdf_document.dart';
 import '../../../core/utils/quantity.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/sale_service.dart';
@@ -27,6 +28,7 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
   String? _creatorName;
   bool _loading = true;
   bool _isVoiding = false;
+  bool _sharingPdf = false;
 
   @override
   void initState() {
@@ -108,6 +110,66 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
     }
   }
 
+  PdfDocument _buildReceiptPdf() {
+    final isVoided = _sale!.saleStatus == 'voided';
+    final totalCogs = _items.fold<int>(0, (sum, item) => sum + item.cogs);
+    final grossProfit = _sale!.totalAmount - totalCogs;
+    return PdfDocument(
+      title: isVoided ? 'Sale Receipt — VOIDED' : 'Sale Receipt',
+      headerLines: [
+        'Reference: ${_sale!.refNo}',
+        'Date: ${formatDateTime(_sale!.createdAt)}',
+        if (_customerName != null) 'Customer: $_customerName',
+        if (_creatorName != null) 'Created by: $_creatorName',
+      ],
+      columns: const [
+        PdfColumn(header: 'Item', flex: 2.4),
+        PdfColumn(header: 'Qty', flex: 0.8),
+        PdfColumn(header: 'Unit', flex: 0.8),
+        PdfColumn(header: 'Unit Price', flex: 1.2, align: pdfAlignRight),
+        PdfColumn(header: 'Line Total', flex: 1.2, align: pdfAlignRight),
+        PdfColumn(header: 'Cost', flex: 1, align: pdfAlignRight),
+      ],
+      rows: [
+        for (final item in _items)
+          [
+            item.productName,
+            '${item.quantity}',
+            item.unitSymbol,
+            formatEtb(item.unitPrice),
+            formatEtb(item.subtotal),
+            formatEtb(item.cogs),
+          ],
+      ],
+      footerLines: [
+        'Total: ${formatEtb(_sale!.totalAmount)}',
+        'COGS: ${formatEtb(totalCogs)}',
+        'Profit: ${formatEtb(grossProfit)}',
+        if (isVoided)
+          'VOIDED on ${formatDateTime(_sale!.voidedAt ?? _sale!.createdAt)}',
+      ],
+    );
+  }
+
+  Future<void> _shareReceipt() async {
+    setState(() => _sharingPdf = true);
+    try {
+      final bytes = await buildPdfBytes(_buildReceiptPdf());
+      await shareOrSavePdf(
+        bytes: bytes,
+        filename: 'receipt-${_sale!.refNo}.pdf',
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not share PDF: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _sharingPdf = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
@@ -184,14 +246,13 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
                     ),
               ),
               const SizedBox(height: 12),
-              Row(
+              Wrap(
+                spacing: 12,
+                runSpacing: 8,
                 children: [
-                  if (quantityTotal.isNotEmpty) ...[
+                  if (quantityTotal.isNotEmpty)
                     _buildMetricChip(context, 'Items', quantityTotal, Colors.blue, isDark),
-                    const SizedBox(width: 12),
-                  ],
                   _buildMetricChip(context, 'COGS', formatEtb(totalCogs), Colors.orange, isDark),
-                  const SizedBox(width: 12),
                   _buildMetricChip(context, 'Profit', formatEtb(grossProfit),
                       grossProfit >= 0 ? Colors.green : Colors.red, isDark),
                 ],
@@ -225,23 +286,41 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
             },
           ),
         ),
-        if (!isVoided)
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: ElevatedButton.icon(
-              onPressed: _isVoiding ? null : _voidSale,
-              icon: _isVoiding
-                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                  : Icon(Icons.cancel, color: isDark ? Colors.red.shade300 : Colors.red),
-              label: const Text('Void Sale'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: isDark
-                    ? Colors.red.shade900.withValues(alpha: 0.35)
-                    : Colors.red.shade50,
-                foregroundColor: isDark ? Colors.red.shade300 : Colors.red,
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              OutlinedButton.icon(
+                onPressed: _sharingPdf ? null : _shareReceipt,
+                icon: _sharingPdf
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.picture_as_pdf_outlined),
+                label: const Text('Share Receipt'),
               ),
-            ),
+              if (!isVoided) ...[
+                const SizedBox(height: 12),
+                ElevatedButton.icon(
+                  onPressed: _isVoiding ? null : _voidSale,
+                  icon: _isVoiding
+                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                      : Icon(Icons.cancel, color: isDark ? Colors.red.shade300 : Colors.red),
+                  label: const Text('Void Sale'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: isDark
+                        ? Colors.red.shade900.withValues(alpha: 0.35)
+                        : Colors.red.shade50,
+                    foregroundColor: isDark ? Colors.red.shade300 : Colors.red,
+                  ),
+                ),
+              ],
+            ],
           ),
+        ),
       ],
     );
   }

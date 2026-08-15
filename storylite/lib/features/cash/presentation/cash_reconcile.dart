@@ -150,7 +150,7 @@ class _CashReconcileScreenState extends State<CashReconcileScreen> {
           controller: _amountController,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: const InputDecoration(
-            labelText: 'Cash physically counted (ETB)',
+            labelText: 'Cash Available (ETB)',
             prefixIcon: Icon(Icons.payments_outlined),
           ),
           onChanged: (_) => setState(() {}),

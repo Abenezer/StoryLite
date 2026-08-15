@@ -10,7 +10,11 @@ import '../application/product_service.dart';
 class ProductFormScreen extends StatefulWidget {
   final String? productId;
 
-  const ProductFormScreen({super.key, this.productId});
+  /// Pre-fills the name field (e.g. from the products-list "Add product"
+  /// action after an empty search).
+  final String? initialName;
+
+  const ProductFormScreen({super.key, this.productId, this.initialName});
 
   @override
   State<ProductFormScreen> createState() => _ProductFormScreenState();
@@ -22,6 +26,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   final _costPriceController = TextEditingController();
   final _sellingPriceController = TextEditingController();
   final _lowStockThresholdController = TextEditingController();
+  final _initialStockController = TextEditingController();
 
   List<ProductCategoryData> _categories = [];
   List<UnitData> _units = [];
@@ -33,9 +38,20 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   bool _isLoading = true;
   ProductData? _existingProduct;
 
+  /// Sentinel row for the Category dropdown's "Add new category…" option.
+  static final _addNewCategory = ProductCategoryData(
+    id: '\u0000add-category',
+    name: 'Add new category…',
+    sortOrder: -1,
+    createdAt: DateTime(2000),
+  );
+
   @override
   void initState() {
     super.initState();
+    if (widget.initialName != null && widget.initialName!.isNotEmpty) {
+      _nameController.text = widget.initialName!;
+    }
     _loadData();
   }
 
@@ -45,6 +61,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     _costPriceController.dispose();
     _sellingPriceController.dispose();
     _lowStockThresholdController.dispose();
+    _initialStockController.dispose();
     super.dispose();
   }
 
@@ -79,6 +96,44 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     }
   }
 
+  /// Prompts for a category name, creates it on the fly, and selects it so the
+  /// product can be filed without leaving the form.
+  Future<void> _promptAddCategory() async {
+    final name = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => const _NewCategoryDialog(),
+    );
+
+    if (name == null || name.isEmpty) {
+      if (mounted) setState(() => _selectedCategory = null);
+      return;
+    }
+
+    try {
+      final db = context.read<AppDatabase>();
+      final productService = ProductService(db);
+      final created = await productService.createCategory(
+        name,
+        createdBy: context.read<SessionProvider>().userId ?? '',
+      );
+      final categories = await productService.getCategories();
+      if (mounted) {
+        setState(() {
+          _categories = categories;
+          _selectedCategory =
+              categories.where((c) => c.id == created.id).firstOrNull;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _selectedCategory = null);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e')),
+        );
+      }
+    }
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -110,6 +165,10 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           createdBy: createdBy,
         );
       } else {
+        final initialStock =
+            _initialStockController.text.trim().isEmpty
+                ? 0.0
+                : double.tryParse(_initialStockController.text.trim()) ?? 0.0;
         await productService.createProduct(
           name: name,
           categoryId: _selectedCategory?.id,
@@ -119,6 +178,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           allowPriceOverride: _allowPriceOverride,
           lowStockThreshold: lowStockThreshold,
           hasExpiryDate: _hasExpiryDate,
+          initialStock: initialStock,
           createdBy: createdBy,
         );
       }
@@ -189,8 +249,25 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                     value: c,
                     child: Text(c.name),
                   )),
+              DropdownMenuItem<ProductCategoryData?>(
+                value: _addNewCategory,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: const [
+                    Icon(Icons.add, size: 18),
+                    SizedBox(width: 8),
+                    Text('Add new category…'),
+                  ],
+                ),
+              ),
             ],
-            onChanged: (v) => setState(() => _selectedCategory = v),
+            onChanged: (v) {
+              if (v?.id == _addNewCategory.id) {
+                _promptAddCategory();
+              } else {
+                setState(() => _selectedCategory = v);
+              }
+            },
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<UnitData>(
@@ -232,6 +309,25 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
             },
           ),
           const SizedBox(height: 16),
+          if (!isEditing) ...[
+            TextFormField(
+              controller: _initialStockController,
+              decoration: const InputDecoration(
+                labelText: 'Initial Stock (quantity)',
+                hintText: 'Optional — opens a stock batch at cost',
+              ),
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              validator: (v) {
+                if (v == null || v.trim().isEmpty) return null;
+                final value = double.tryParse(v);
+                if (value == null) return 'Enter a valid number';
+                if (value < 0) return 'Must be zero or more';
+                return null;
+              },
+            ),
+            const SizedBox(height: 16),
+          ],
           SwitchListTile(
             title: const Text('Allow Price Override'),
             subtitle: const Text('Operator can change price at point of sale'),
@@ -285,6 +381,48 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Owns its own text controller so it can be disposed only once the dialog's
+/// exit animation has fully removed the route (disposing a controller while
+/// the dialog still animates out throws).
+class _NewCategoryDialog extends StatefulWidget {
+  const _NewCategoryDialog();
+
+  @override
+  State<_NewCategoryDialog> createState() => _NewCategoryDialogState();
+}
+
+class _NewCategoryDialogState extends State<_NewCategoryDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('New category'),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        decoration: const InputDecoration(labelText: 'Category name'),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, _controller.text.trim()),
+          child: const Text('Create'),
+        ),
+      ],
     );
   }
 }
