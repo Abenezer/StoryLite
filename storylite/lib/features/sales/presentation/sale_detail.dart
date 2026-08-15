@@ -8,6 +8,7 @@ import '../../../core/services/session_provider.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/pdf_document.dart';
+import '../../../core/utils/qty_format.dart';
 import '../../../core/utils/quantity.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/sale_service.dart';
@@ -26,6 +27,7 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
   List<SaleItemData> _items = [];
   String? _customerName;
   String? _creatorName;
+  String? _storeName;
   bool _loading = true;
   bool _isVoiding = false;
   bool _sharingPdf = false;
@@ -53,6 +55,7 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
             aggregateType: 'sale',
             aggregateId: sale.id,
           );
+    final store = await (db.select(db.store)..limit(1)).getSingleOrNull();
 
     if (mounted) {
       setState(() {
@@ -60,6 +63,7 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
       _items = items;
       _customerName = customerName?.name;
       _creatorName = creatorName;
+      _storeName = store?.name;
       _loading = false;
     });
     }
@@ -110,17 +114,17 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
     }
   }
 
-  PdfDocument _buildReceiptPdf() {
+  /// A customer-facing invoice: store header, invoice number, line items and
+  /// the total only. Cost, COGS and profit are internal and never appear here.
+  PdfDocument _buildInvoicePdf() {
     final isVoided = _sale!.saleStatus == 'voided';
-    final totalCogs = _items.fold<int>(0, (sum, item) => sum + item.cogs);
-    final grossProfit = _sale!.totalAmount - totalCogs;
     return PdfDocument(
-      title: isVoided ? 'Sale Receipt — VOIDED' : 'Sale Receipt',
+      title: isVoided ? 'Invoice — VOIDED' : 'Invoice',
       headerLines: [
-        'Reference: ${_sale!.refNo}',
+        if (_storeName != null && _storeName!.isNotEmpty) 'Store: $_storeName',
+        'Invoice #: ${_sale!.refNo}',
         'Date: ${formatDateTime(_sale!.createdAt)}',
         if (_customerName != null) 'Customer: $_customerName',
-        if (_creatorName != null) 'Created by: $_creatorName',
       ],
       columns: const [
         PdfColumn(header: 'Item', flex: 2.4),
@@ -128,36 +132,32 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
         PdfColumn(header: 'Unit', flex: 0.8),
         PdfColumn(header: 'Unit Price', flex: 1.2, align: pdfAlignRight),
         PdfColumn(header: 'Line Total', flex: 1.2, align: pdfAlignRight),
-        PdfColumn(header: 'Cost', flex: 1, align: pdfAlignRight),
       ],
       rows: [
         for (final item in _items)
           [
             item.productName,
-            '${item.quantity}',
+            formatQty(item.quantity),
             item.unitSymbol,
             formatEtb(item.unitPrice),
             formatEtb(item.subtotal),
-            formatEtb(item.cogs),
           ],
       ],
       footerLines: [
         'Total: ${formatEtb(_sale!.totalAmount)}',
-        'COGS: ${formatEtb(totalCogs)}',
-        'Profit: ${formatEtb(grossProfit)}',
         if (isVoided)
           'VOIDED on ${formatDateTime(_sale!.voidedAt ?? _sale!.createdAt)}',
       ],
     );
   }
 
-  Future<void> _shareReceipt() async {
+  Future<void> _getInvoice() async {
     setState(() => _sharingPdf = true);
     try {
-      final bytes = await buildPdfBytes(_buildReceiptPdf());
+      final bytes = await buildPdfBytes(_buildInvoicePdf());
       await shareOrSavePdf(
         bytes: bytes,
-        filename: 'receipt-${_sale!.refNo}.pdf',
+        filename: 'invoice-${_sale!.refNo}.pdf',
       );
     } catch (e) {
       if (mounted) {
@@ -292,7 +292,7 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               OutlinedButton.icon(
-                onPressed: _sharingPdf ? null : _shareReceipt,
+                onPressed: _sharingPdf ? null : _getInvoice,
                 icon: _sharingPdf
                     ? const SizedBox(
                         width: 18,
@@ -300,7 +300,7 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.picture_as_pdf_outlined),
-                label: const Text('Share Receipt'),
+                label: const Text('Get Invoice'),
               ),
               if (!isVoided) ...[
                 const SizedBox(height: 12),

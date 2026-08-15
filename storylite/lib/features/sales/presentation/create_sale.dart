@@ -287,7 +287,7 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
             Expanded(child: _buildBody()),
             if (cartHasItems)
               _StickyCartBar(
-                itemCount: _cart.itemCount,
+                productCount: _cart.productIds.length,
                 unitBreakdown: _unitBreakdown(),
                 total: _grandTotal(),
                 onTap: _openCheckout,
@@ -1036,15 +1036,17 @@ class _PriceEditAndStepper extends StatelessWidget {
   }
 }
 
-/// Sticky bottom bar shown when the cart has at least one item.
+/// Sticky bottom bar shown when the cart has at least one item. Reads like the
+/// receiving bar: "2 Products · 3 kg, 4 pcs" — distinct products plus the
+/// unit-grouped quantity breakdown.
 class _StickyCartBar extends StatelessWidget {
-  final int itemCount;
+  final int productCount;
   final String unitBreakdown;
   final int total;
   final VoidCallback onTap;
 
   const _StickyCartBar({
-    required this.itemCount,
+    required this.productCount,
     required this.unitBreakdown,
     required this.total,
     required this.onTap,
@@ -1069,7 +1071,7 @@ class _StickyCartBar extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '$itemCount Item${itemCount == 1 ? '' : 's'}'
+                        '$productCount Product${productCount == 1 ? '' : 's'}'
                         '${unitBreakdown.isEmpty ? '' : ' · $unitBreakdown'}',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onPrimary.withValues(alpha: 0.9),

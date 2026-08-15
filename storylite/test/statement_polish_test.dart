@@ -172,7 +172,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(sale.refNo), findsOneWidget);
-    expect(find.text('Share Receipt'), findsOneWidget);
+    expect(find.text('Get Invoice'), findsOneWidget);
   });
 
   testWidgets('settle balance books a customer payment and refreshes',

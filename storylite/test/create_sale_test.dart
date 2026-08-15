@@ -66,7 +66,7 @@ void main() {
     // Stepper becomes [-] 1 [+]
     expect(find.text('1'), findsWidgets);
     // Sticky cart bar appears
-    expect(find.textContaining('1 Item'), findsOneWidget);
+    expect(find.textContaining('1 Product'), findsOneWidget);
     expect(find.textContaining('ETB 50.00'), findsWidgets);
     // Frequently sold may also appear; cart bar total reflects one Sugar.
     expect(find.text(formatEtb(5000)), findsWidgets);
@@ -84,7 +84,7 @@ void main() {
 
     // Two items now (Sugar x2) => total ETB 100.00
     expect(find.text('2'), findsWidgets);
-    expect(find.textContaining('2 Items'), findsOneWidget);
+    expect(find.textContaining('2 kg'), findsOneWidget);
     expect(find.text(formatEtb(10000)), findsWidgets);
   });
 
@@ -109,7 +109,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Cart now shows 4 of Sugar -> 4 items, ETB 200.00.
-    expect(find.textContaining('4 Items'), findsOneWidget);
+    expect(find.textContaining('4 kg'), findsOneWidget);
     expect(find.text(formatEtb(20000)), findsWidgets);
   });
 
@@ -132,11 +132,11 @@ void main() {
     await tester.pumpAndSettle();
 
     // Setting a price adds the product to the cart (1 unit) at the override price.
-    expect(find.textContaining('1 Item'), findsOneWidget);
+    expect(find.textContaining('1 Product'), findsOneWidget);
     expect(find.text(formatEtb(3000)), findsWidgets);
 
     // Open checkout: the line shows the overridden price.
-    await tester.tap(find.textContaining('1 Item'));
+    await tester.tap(find.textContaining('1 Product'));
     await tester.pumpAndSettle();
     expect(find.textContaining('ETB 30.00 each (override)'), findsOneWidget);
 
@@ -159,7 +159,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.add).first);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.textContaining('1 Item'));
+    await tester.tap(find.textContaining('1 Product'));
     await tester.pumpAndSettle();
 
     expect(find.text('Review sale'), findsOneWidget);
@@ -178,7 +178,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.add).first);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.textContaining('2 Item'));
+    await tester.tap(find.textContaining('1 Product'));
     await tester.pumpAndSettle();
 
     await tester.tap(
@@ -214,7 +214,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.add).first);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.textContaining('1 Item'));
+    await tester.tap(find.textContaining('1 Product'));
     await tester.pumpAndSettle();
 
     await tester.enterText(
@@ -241,7 +241,7 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.add).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('1 Item'));
+    await tester.tap(find.textContaining('1 Product'));
     await tester.pumpAndSettle();
 
     await tester.tap(
@@ -263,7 +263,7 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.add).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('1 Item'));
+    await tester.tap(find.textContaining('1 Product'));
     await tester.pumpAndSettle();
 
     // Switch to Credit; the complete button is disabled without a customer.

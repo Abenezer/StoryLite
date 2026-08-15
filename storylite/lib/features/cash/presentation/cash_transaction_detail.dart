@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/counterparty_service.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
+import '../../../core/widgets/ref_no_link.dart';
 import 'cash_labels.dart';
 
 /// Detail view for one cash ledger row: type, direction, amount, note,
@@ -27,6 +29,10 @@ class _CashTransactionDetailScreenState
   CashTransactionData? _row;
   String? _customerName;
   String? _creatorName;
+
+  /// RefNo of the sale this cash row references (SALE-…), when it is a sale
+  /// receipt or a sale-void refund reversal.
+  String? _referenceSaleRefNo;
   bool _loading = true;
 
   @override
@@ -43,6 +49,7 @@ class _CashTransactionDetailScreenState
 
     String? customerName;
     String? creatorName;
+    String? referenceSaleRefNo;
     if (row != null) {
       if (row.customerId != null) {
         final customer =
@@ -55,6 +62,13 @@ class _CashTransactionDetailScreenState
             .getSingleOrNull();
         creatorName = creator?.name;
       }
+      final saleId = row.saleId;
+      if (saleId != null) {
+        final sale = await (db.select(db.sale)
+              ..where((s) => s.id.equals(saleId)))
+            .getSingleOrNull();
+        referenceSaleRefNo = sale?.refNo;
+      }
     }
 
     if (mounted) {
@@ -62,6 +76,7 @@ class _CashTransactionDetailScreenState
         _row = row;
         _customerName = customerName;
         _creatorName = creatorName;
+        _referenceSaleRefNo = referenceSaleRefNo;
         _loading = false;
       });
     }
@@ -134,6 +149,14 @@ class _CashTransactionDetailScreenState
         if (_creatorName != null)
           _DetailRow(label: 'Recorded by', value: _creatorName!),
         _DetailRow(label: 'Reference', value: row.refNo),
+        if (row.saleId != null && _referenceSaleRefNo != null)
+          _DetailRow(
+            label: 'Document',
+            valueWidget: RefNoLink(
+              refNo: _referenceSaleRefNo!,
+              onTap: () => context.push('/sales/${row.saleId}'),
+            ),
+          ),
       ],
     );
   }
@@ -143,7 +166,10 @@ class _DetailRow extends StatelessWidget {
   final String label;
   final String value;
 
-  const _DetailRow({required this.label, required this.value});
+  /// When set, replaces [value] with a tappable widget (e.g. a reference link).
+  final Widget? valueWidget;
+
+  const _DetailRow({required this.label, this.value = '', this.valueWidget});
 
   @override
   Widget build(BuildContext context) {
@@ -163,12 +189,13 @@ class _DetailRow extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: Text(
-              value,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            child: valueWidget ??
+                Text(
+                  value,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
           ),
         ],
       ),
