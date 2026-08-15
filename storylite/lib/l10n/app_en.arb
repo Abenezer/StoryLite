@@ -332,5 +332,6 @@
     "placeholders": {
       "id": {"type": "int"}
     }
-  }
+  },
+  "version": "Version"
 }

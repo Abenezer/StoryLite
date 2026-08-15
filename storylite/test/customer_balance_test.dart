@@ -5,7 +5,6 @@ import 'package:drift/native.dart';
 import 'package:storylite/core/database/database.dart';
 import 'package:storylite/core/services/cash_service.dart';
 import 'package:storylite/core/services/outbox_service.dart';
-import 'package:storylite/core/services/stock_batch_service.dart';
 import 'package:storylite/features/sales/application/customer_balance_service.dart';
 import 'package:storylite/features/sales/application/sale_service.dart';
 

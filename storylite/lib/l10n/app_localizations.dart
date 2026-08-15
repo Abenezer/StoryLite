@@ -2,6 +2,7 @@
 import 'package:flutter/foundation.dart';
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
@@ -1442,6 +1443,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Device {id}'**
   String deviceLabel(int id);
+
+  /// No description provided for @version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get version;
 }
 
 class _AppLocalizationsDelegate

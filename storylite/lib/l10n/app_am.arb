@@ -322,5 +322,6 @@
   "createdBy": "በ{name} የተፈጠረ",
   "noActivityYet": "እስካሁን እንቅስቃሴ የለም",
   "noActivityMatches": "ከዚህ ማጣሪያ ጋር የሚስማማ እንቅስቃሴ የለም",
-  "deviceLabel": "መሣሪያ {id}"
+  "deviceLabel": "መሣሪያ {id}",
+  "version": "ስሪት"
 }

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/locale_provider.dart';
 import '../../../core/services/theme_provider.dart';
+import '../../../core/utils/app_info.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../onboarding/application/onboarding_service.dart';
 import '../../../core/services/auth_service.dart';
@@ -187,6 +188,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: Text(l10n.manageUsers),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/settings/users'),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: Text(l10n.version),
+            subtitle: Text(AppInfo.versionLabel),
           ),
         ),
       ],

@@ -1,11 +1,11 @@
 {
-    "name": "storylite",
-    "short_name": "storylite",
+    "name": "StoryLite",
+    "short_name": "StoryLite",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FDE047",
+    "theme_color": "#15803D",
+    "description": "Offline-first store management for small retail businesses.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

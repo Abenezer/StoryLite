@@ -1,4 +1,5 @@
 // Generated code, do not edit.
+import 'package:flutter/foundation.dart';
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
@@ -770,4 +771,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String deviceLabel(int id) {
     return 'Device $id';
   }
+
+  @override
+  String get version => 'Version';
 }
