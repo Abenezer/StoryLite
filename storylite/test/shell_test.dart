@@ -146,7 +146,7 @@ void main() {
     // Expanded by default: shortcut cards are visible.
     expect(find.text('New Sale'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.menu_open));
+    await tester.tap(find.byIcon(Icons.store));
     await tester.pumpAndSettle();
 
     // Collapsed: cards become icon buttons, labels hidden.
@@ -159,7 +159,7 @@ void main() {
     expect(row.value, 'true');
 
     // Expand again.
-    await tester.tap(find.byIcon(Icons.menu));
+    await tester.tap(find.byIcon(Icons.store));
     await tester.pumpAndSettle();
 
     expect(find.text('New Sale'), findsOneWidget);

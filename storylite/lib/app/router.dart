@@ -90,34 +90,34 @@ GoRouter createRouter() {
                   tooltip: 'Download template',
                   onPressed: () => downloadItemTemplate(context),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.upload_file),
-                  tooltip: 'Import from CSV',
-                  onPressed: () async {
-                    final result = await pickAndParseItemCsv();
-                    if (result == null) return;
-                    if (!result.hasItems) {
-                      if (context.mounted) {
+                Builder(
+                  builder: (context) => IconButton(
+                    icon: const Icon(Icons.upload_file),
+                    tooltip: 'Import from CSV',
+                    onPressed: () async {
+                      final result = await pickAndParseItemCsv();
+                      if (result == null) return;
+                      if (!context.mounted) return;
+                      if (!result.hasItems) {
                         await showParseErrorsDialog(context, result);
+                        return;
                       }
-                      return;
-                    }
-                    if (!context.mounted) return;
-                    final summary = await context.push(
-                      '/items/import',
-                      extra: result,
-                    );
-                    if (summary is CsvImportSummary && context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            'Imported: ${summary.created} created, '
-                            '${summary.updated} updated',
-                          ),
-                        ),
+                      final summary = await context.push<CsvImportSummary>(
+                        '/items/import',
+                        extra: result,
                       );
-                    }
-                  },
+                      if (summary != null && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'Imported: ${summary.created} created, '
+                              '${summary.updated} updated',
+                            ),
+                          ),
+                        );
+                      }
+                    },
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.add),

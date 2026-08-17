@@ -41,6 +41,7 @@ class _ScaffoldWithSidebarState extends State<ScaffoldWithSidebar>
   bool _collapsed = false;
   int _todaySales = 0;
   int _todayReceivings = 0;
+  String? _storeName;
 
   @override
   void initState() {
@@ -73,8 +74,12 @@ class _ScaffoldWithSidebarState extends State<ScaffoldWithSidebar>
     final row = await (db.select(db.settings)
       ..where((s) => s.key.equals(_sidebarCollapsedKey)))
         .getSingleOrNull();
+    final store = await (db.select(db.store)..limit(1)).getSingleOrNull();
     if (mounted) {
-      setState(() => _collapsed = row?.value == 'true');
+      setState(() {
+        _collapsed = row?.value == 'true';
+        _storeName = store?.name;
+      });
     }
     _loadCounts();
   }
@@ -154,9 +159,20 @@ class _ScaffoldWithSidebarState extends State<ScaffoldWithSidebar>
       leading = null;
     }
 
+    final l10n = AppLocalizations.of(context);
+    final Widget title;
+    if (currentRoute == '/dashboard' &&
+        widget.titleWidget == null &&
+        _storeName != null &&
+        _storeName!.isNotEmpty) {
+      title = Text('$_storeName - ${l10n.appName}');
+    } else {
+      title = widget.titleWidget ?? Text(widget.title!);
+    }
+
     return AppBar(
       leading: leading,
-      title: widget.titleWidget ?? Text(widget.title!),
+      title: title,
       actions: widget.actions,
     );
   }
@@ -174,6 +190,8 @@ class _ScaffoldWithSidebarState extends State<ScaffoldWithSidebar>
     return NavigationRail(
       extended: !_collapsed,
       minExtendedWidth: _expandedRailWidth,
+      scrollable: true,
+      trailingAtBottom: true,
       selectedIndex: selectedIndex,
       onDestinationSelected: (index) {
         final item = items[index];
@@ -187,6 +205,8 @@ class _ScaffoldWithSidebarState extends State<ScaffoldWithSidebar>
             collapsed: _collapsed,
             userName: session.userName,
             role: session.userRole,
+            storeName: _storeName,
+            onToggle: _toggleCollapsed,
           ),
           _ShortcutsSection(
             collapsed: _collapsed,
@@ -195,25 +215,7 @@ class _ScaffoldWithSidebarState extends State<ScaffoldWithSidebar>
           ),
         ],
       ),
-      trailing: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            icon: Icon(_collapsed ? Icons.menu : Icons.menu_open),
-            tooltip: _collapsed ? 'Expand sidebar' : 'Collapse sidebar',
-            onPressed: _toggleCollapsed,
-          ),
-          const SizedBox(height: 4),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: AppLocalizations.of(context).logout,
-            onPressed: () {
-              session.logout();
-              context.go('/login');
-            },
-          ),
-        ],
-      ),
+      trailing: _buildLogoutSection(context),
       destinations: [
         for (final item in items)
           NavigationRailDestination(
@@ -223,6 +225,43 @@ class _ScaffoldWithSidebarState extends State<ScaffoldWithSidebar>
           ),
       ],
     );
+  }
+
+  Widget _buildLogoutSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    if (_collapsed) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: IconButton(
+          icon: const Icon(Icons.logout),
+          tooltip: l10n.logout,
+          onPressed: _logout,
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+      child: SizedBox(
+        width: _railContentWidth,
+        child: TextButton.icon(
+          onPressed: _logout,
+          icon: const Icon(Icons.logout),
+          label: Text(l10n.logout),
+          style: TextButton.styleFrom(
+            alignment: Alignment.centerLeft,
+            foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _logout() {
+    final session = context.read<SessionProvider>();
+    session.logout();
+    context.go('/login');
   }
 
   // --- Drawer (narrow screens) ---
@@ -279,7 +318,7 @@ class _ScaffoldWithSidebarState extends State<ScaffoldWithSidebar>
           ),
           const SizedBox(height: 8),
           Text(
-            l10n.appName,
+            _storeName ?? l10n.appName,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   color: Theme.of(context).colorScheme.onPrimaryContainer,
                 ),
@@ -542,11 +581,15 @@ class _RailHeader extends StatelessWidget {
   final bool collapsed;
   final String? userName;
   final String? role;
+  final String? storeName;
+  final VoidCallback onToggle;
 
   const _RailHeader({
     required this.collapsed,
     required this.userName,
     required this.role,
+    required this.storeName,
+    required this.onToggle,
   });
 
   @override
@@ -556,44 +599,65 @@ class _RailHeader extends StatelessWidget {
 
     if (collapsed) {
       return Padding(
-        padding: const EdgeInsets.only(top: 12, bottom: 4),
-        child: Icon(Icons.store, size: 32, color: scheme.primary),
+        padding: const EdgeInsets.only(top: 8, bottom: 4),
+        child: Tooltip(
+          message: 'Expand sidebar',
+          child: InkWell(
+            onTap: onToggle,
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Icon(Icons.store, size: 32, color: scheme.primary),
+            ),
+          ),
+        ),
       );
     }
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
       child: SizedBox(
         width: _railContentWidth,
-        child: Row(
-          children: [
-            Icon(Icons.store, size: 32, color: scheme.primary),
-            const SizedBox(width: 12),
-            Flexible(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        child: Tooltip(
+          message: 'Collapse sidebar',
+          child: InkWell(
+            onTap: onToggle,
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+              child: Row(
                 children: [
-                  Text(
-                    l10n.appName,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
+                  Icon(Icons.store, size: 32, color: scheme.primary),
+                  const SizedBox(width: 12),
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          storeName ?? l10n.appName,
+                          style:
+                              Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                          overflow: TextOverflow.ellipsis,
                         ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (role != null)
-                    Text(
-                      role == 'owner'
-                          ? '${userName ?? ''} (Owner)'
-                          : '${userName ?? ''} (Operator)',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
+                        if (role != null)
+                          Text(
+                            role == 'owner'
+                                ? '${userName ?? ''} (Owner)'
+                                : '${userName ?? ''} (Operator)',
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                            overflow: TextOverflow.ellipsis,
                           ),
-                      overflow: TextOverflow.ellipsis,
+                      ],
                     ),
+                  ),
                 ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
