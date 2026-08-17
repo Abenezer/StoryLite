@@ -10,7 +10,7 @@ import 'package:storylite/core/services/session_provider.dart';
 import 'package:storylite/features/items/application/item_service.dart';
 import 'package:storylite/features/items/presentation/item_form.dart';
 import 'package:storylite/features/receiving/application/receiving_service.dart';
-import 'package:storylite/features/receiving/presentation/receipt_detail.dart';
+import 'package:storylite/features/receiving/presentation/receiving_detail.dart';
 import 'package:storylite/features/sales/application/sale_service.dart';
 import 'package:storylite/features/sales/presentation/sale_detail.dart';
 
@@ -80,7 +80,7 @@ void main() {
 
     await auth.deleteUser('op1', actingUserId: 'owner1');
 
-    await tester.pumpWidget(wrap(ReceiptDetailScreen(receiptId: receipt.id)));
+    await tester.pumpWidget(wrap(ReceivingDetailScreen(receivingId: receipt.id)));
     await tester.pumpAndSettle();
 
     expect(find.text('Created by Operator One'), findsOneWidget);

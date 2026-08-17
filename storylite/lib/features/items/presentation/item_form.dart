@@ -23,6 +23,7 @@ class ItemFormScreen extends StatefulWidget {
 class _ItemFormScreenState extends State<ItemFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
+  final _descriptionController = TextEditingController();
   final _costPriceController = TextEditingController();
   final _sellingPriceController = TextEditingController();
   final _lowStockThresholdController = TextEditingController();
@@ -58,6 +59,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   @override
   void dispose() {
     _nameController.dispose();
+    _descriptionController.dispose();
     _costPriceController.dispose();
     _sellingPriceController.dispose();
     _lowStockThresholdController.dispose();
@@ -77,6 +79,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       if (item != null) {
         _existingItem = item;
         _nameController.text = item.name;
+        _descriptionController.text = item.description ?? '';
         _costPriceController.text = fromMinorUnits(item.costPrice).toString();
         _sellingPriceController.text = fromMinorUnits(item.sellingPrice).toString();
         _lowStockThresholdController.text = item.lowStockThreshold?.toString() ?? '';
@@ -145,6 +148,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       final createdBy = context.read<SessionProvider>().userId ?? '';
 
       final name = _nameController.text.trim();
+      final description = _descriptionController.text.trim();
       final costPrice = toMinorUnits(double.tryParse(_costPriceController.text) ?? 0);
       final sellingPrice = toMinorUnits(double.tryParse(_sellingPriceController.text) ?? 0);
       final lowStockThreshold = _lowStockThresholdController.text.isNotEmpty
@@ -155,6 +159,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         await itemService.updateItem(
           id: widget.itemId!,
           name: name,
+          description: description,
           categoryId: _selectedCategory?.id,
           unitId: _selectedUnit!.id,
           costPrice: costPrice,
@@ -171,6 +176,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                 : double.tryParse(_initialStockController.text.trim()) ?? 0.0;
         await itemService.createItem(
           name: name,
+          description: description,
           categoryId: _selectedCategory?.id,
           unitId: _selectedUnit!.id,
           costPrice: costPrice,
@@ -235,6 +241,15 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
             controller: _nameController,
             decoration: const InputDecoration(labelText: 'Item Name'),
             validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _descriptionController,
+            maxLines: 3,
+            decoration: const InputDecoration(
+              labelText: 'Description',
+              hintText: 'Optional',
+            ),
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<ItemCategoryData?>(

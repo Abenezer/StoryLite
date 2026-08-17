@@ -258,36 +258,54 @@ class _ItemListScreenState extends State<ItemListScreen> {
                               decoration: isInactive ? TextDecoration.lineThrough : null,
                             ),
                           ),
-                          subtitle: Row(
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('${item.quantityOnHand} ${item.unitSymbol}'),
-                              if (p.sellingPrice > 0) ...[
-                                const SizedBox(width: 12),
-                                Text(
-                                  formatEtb(p.sellingPrice),
-                                  style: TextStyle(
-                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                              Row(
+                                children: [
+                                  Text('${item.quantityOnHand} ${item.unitSymbol}'),
+                                  if (p.sellingPrice > 0) ...[
+                                    const SizedBox(width: 12),
+                                    Text(
+                                      formatEtb(p.sellingPrice),
+                                      style: TextStyle(
+                                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                  if (soonestExpiry != null) ...[
+                                    const SizedBox(width: 12),
+                                    Text(
+                                      isExpired
+                                          ? 'Expired'
+                                          : isExpiringSoon
+                                              ? 'Expires ${formatDate(soonestExpiry)}'
+                                              : 'Exp: ${formatDate(soonestExpiry)}',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: isExpired
+                                            ? Colors.red
+                                            : isExpiringSoon
+                                                ? Colors.amber.shade700
+                                                : Theme.of(context).colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              if (p.description != null && p.description!.isNotEmpty)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 2),
+                                  child: Text(
+                                    p.description!,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                    ),
                                   ),
                                 ),
-                              ],
-                              if (soonestExpiry != null) ...[
-                                const SizedBox(width: 12),
-                                Text(
-                                  isExpired
-                                      ? 'Expired'
-                                      : isExpiringSoon
-                                          ? 'Expires ${formatDate(soonestExpiry)}'
-                                          : 'Exp: ${formatDate(soonestExpiry)}',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: isExpired
-                                        ? Colors.red
-                                        : isExpiringSoon
-                                            ? Colors.amber.shade700
-                                            : Theme.of(context).colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
                             ],
                           ),
                           trailing: Row(

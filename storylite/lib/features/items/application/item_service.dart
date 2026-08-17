@@ -21,6 +21,7 @@ class ItemService {
 
   Future<ItemData> createItem({
     required String name,
+    String? description,
     String? categoryId,
     required String unitId,
     required int costPrice,
@@ -36,6 +37,7 @@ class ItemService {
       await _db.into(_db.item).insert(ItemCompanion.insert(
         id: id,
         name: name,
+        description: description != null && description.isNotEmpty ? Value(description) : const Value.absent(),
         categoryId: categoryId != null ? Value(categoryId) : const Value.absent(),
         unitId: unitId,
         costPrice: costPrice,
@@ -92,6 +94,7 @@ class ItemService {
   Future<void> updateItem({
     required String id,
     required String name,
+    String? description,
     String? categoryId,
     required String unitId,
     required int costPrice,
@@ -108,6 +111,7 @@ class ItemService {
       await (_db.update(_db.item)..where((p) => p.id.equals(id))).write(
         ItemCompanion(
           name: Value(name),
+          description: description != null && description.isNotEmpty ? Value(description) : const Value.absent(),
           categoryId: categoryId != null ? Value(categoryId) : const Value.absent(),
           unitId: Value(unitId),
           costPrice: Value(costPrice),
@@ -147,7 +151,10 @@ class ItemService {
     }
 
     if (search != null && search.isNotEmpty) {
-      query = query..where((p) => p.name.lower().contains(search.toLowerCase()));
+      final term = search.toLowerCase();
+      query = query..where((p) =>
+          p.name.lower().contains(term) |
+          ifNull(p.description, const Constant('')).lower().contains(term));
     }
     if (categoryId != null) {
       query = query..where((p) => p.categoryId.equals(categoryId));

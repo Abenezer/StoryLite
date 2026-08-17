@@ -15,7 +15,7 @@ import '../application/receiving_service.dart';
 /// Point-of-receiving style workflow for StoryLite.
 ///
 /// Items are selected from a searchable list, quantities entered via a
-/// focused numeric field, and the whole receipt is posted from a draggable
+/// focused numeric field, and the whole receiving is posted from a draggable
 /// review sheet - mirroring the new Sales POS experience.
 class ReceiveItemsScreen extends StatefulWidget {
   const ReceiveItemsScreen({super.key});
@@ -32,7 +32,7 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
   List<ItemWithStock> _frequent = [];
   bool _loading = true;
   String _search = '';
-  DateTime _receiptDate = DateTime.now();
+  DateTime _receivingDate = DateTime.now();
   final TextEditingController _supplierController = TextEditingController();
 
   @override
@@ -136,7 +136,7 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
     );
   }
 
-  Future<void> _postReceipt() async {
+  Future<void> _postReceiving() async {
     final items = <ReceivingInput>[];
     for (final id in _receiving.itemIds) {
       final item = _itemById(id);
@@ -165,7 +165,7 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
         createdBy: session.userId ?? '',
         items: items,
         supplier: _supplierController.text,
-        receiptDate: _receiptDate,
+        receivingDate: _receivingDate,
       );
 
       _receiving.clear();
@@ -205,12 +205,12 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
           onRemove: (item) async {
             _receiving.remove(item.item.id);
           },
-          onPost: _postReceipt,
+          onPost: _postReceiving,
           supplierController: _supplierController,
           searchSuppliers: _searchSuppliers,
-          receiptDate: _receiptDate,
-          onReceiptDateChanged: (date) {
-            setState(() => _receiptDate = date);
+          receivingDate: _receivingDate,
+          onReceivingDateChanged: (date) {
+            setState(() => _receivingDate = date);
           },
         );
       },
@@ -809,7 +809,7 @@ class _StickyReceivingBar extends StatelessWidget {
                       Icon(Icons.download_done, size: 18, color: theme.colorScheme.primary),
                       const SizedBox(width: 6),
                       Text(
-                        'Post Receipt',
+                        'Post Receiving',
                         style: theme.textTheme.titleSmall?.copyWith(
                           color: theme.colorScheme.primary,
                           fontWeight: FontWeight.w700,
@@ -827,7 +827,7 @@ class _StickyReceivingBar extends StatelessWidget {
   }
 }
 
-/// Draggable review sheet for the incoming receipt.
+/// Draggable review sheet for the incoming receiving.
 class _ReviewSheet extends StatefulWidget {
   final _ReceivingController receiving;
     final ItemWithStock? Function(String) itemById;
@@ -837,8 +837,8 @@ class _ReviewSheet extends StatefulWidget {
   final VoidCallback onPost;
   final TextEditingController supplierController;
   final Future<List<String>> Function(String query) searchSuppliers;
-  final DateTime receiptDate;
-  final ValueChanged<DateTime> onReceiptDateChanged;
+  final DateTime receivingDate;
+  final ValueChanged<DateTime> onReceivingDateChanged;
 
   const _ReviewSheet({
     required this.receiving,
@@ -849,8 +849,8 @@ class _ReviewSheet extends StatefulWidget {
     required this.onPost,
     required this.supplierController,
     required this.searchSuppliers,
-    required this.receiptDate,
-    required this.onReceiptDateChanged,
+    required this.receivingDate,
+    required this.onReceivingDateChanged,
   });
 
   @override
@@ -892,7 +892,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
                     else
                       for (final id in ids) _buildItemLine(id),
                     const SizedBox(height: 12),
-            _ReceiptSummary(
+            _ReceivingSummary(
               cartItemCount: ids.length,
                       totalUnits: widget.receiving.totalUnits,
                     ),
@@ -917,7 +917,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
                       label: Text(
                         isSubmitting
                             ? 'Posting...'
-                            : 'Post Receipt'
+                            : 'Post Receiving'
                                 ' (${formatEtb(widget.receiving.totalAmount)})',
                       ),
                     ),
@@ -963,15 +963,15 @@ class _ReviewSheetState extends State<_ReviewSheet> {
     );
   }
 
-  Future<void> _pickReceiptDate() async {
+  Future<void> _pickReceivingDate() async {
     final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,
-      initialDate: widget.receiptDate,
+      initialDate: widget.receivingDate,
       firstDate: DateTime(now.year - 3),
       lastDate: DateTime(now.year + 1, 12, 31),
     );
-    if (picked != null) widget.onReceiptDateChanged(picked);
+    if (picked != null) widget.onReceivingDateChanged(picked);
   }
 
   Widget _buildDetailsSection(ThemeData theme) {
@@ -995,22 +995,22 @@ class _ReviewSheetState extends State<_ReviewSheet> {
           ),
           const SizedBox(height: 16),
           InkWell(
-            onTap: _pickReceiptDate,
+            onTap: _pickReceivingDate,
             child: InputDecorator(
               decoration: const InputDecoration(
-                labelText: 'Receipt Date',
+                labelText: 'Receiving Date',
                 prefixIcon: Icon(Icons.event),
                 suffixIcon: Icon(Icons.edit_calendar_outlined),
               ),
               child: Text(
-                formatDate(widget.receiptDate),
+                formatDate(widget.receivingDate),
                 style: theme.textTheme.bodyLarge,
               ),
             ),
           ),
           const SizedBox(height: 4),
           Text(
-            'Reference number and other receipt fields are not required in this version.',
+            'Reference number and other receiving fields are not required in this version.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -1021,11 +1021,11 @@ class _ReviewSheetState extends State<_ReviewSheet> {
   }
 }
 
-class _ReceiptSummary extends StatelessWidget {
+class _ReceivingSummary extends StatelessWidget {
   final int cartItemCount;
   final double totalUnits;
 
-  const _ReceiptSummary({
+  const _ReceivingSummary({
     required this.cartItemCount,
     required this.totalUnits,
   });

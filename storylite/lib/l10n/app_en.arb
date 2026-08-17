@@ -3,7 +3,7 @@
   "appName": "StoryLite",
   "home": "Home",
   "sales": "Sales",
-  "receipts": "Receipts",
+  "receiving": "Receiving",
   "stock": "Stock",
   "settings": "Settings",
   "logout": "Logout",
@@ -14,8 +14,7 @@
   "newSale": "New Sale",
   "saleDetails": "Sale Details",
   "receiveItems": "Receive Items",
-  "receivingHistory": "Receiving History",
-  "receiptDetails": "Receipt Details",
+  "receivingDetails": "Receiving Details",
   "adjustStock": "Adjust Stock",
   "manageUsers": "Manage Users",
   "currency": "Currency",
@@ -72,8 +71,8 @@
     }
   },
   "received": "Received",
-  "receiptsCount": "{count, plural, =1{{count} receipt} other{{count} receipts}}",
-  "@receiptsCount": {
+  "receivingsCount": "{count, plural, =1{{count} receiving} other{{count} receivings}}",
+  "@receivingsCount": {
     "placeholders": {
       "count": {"type": "int"}
     }
@@ -186,14 +185,14 @@
       "unitCount": {"type": "String"}
     }
   },
-  "postReceipt": "Post Receipt",
+  "postReceiving": "Post Receiving",
   "receivingSummary": "Receiving Summary",
   "noItemsReceived": "No items received yet",
   "posting": "Posting...",
   "additionalDetails": "Additional Details",
   "supplierOptional": "Supplier (optional)",
-  "receiptDate": "Receipt Date",
-  "referenceFieldNote": "Reference number and other receipt fields are not required in this version.",
+  "receivingDate": "Receiving Date",
+  "referenceFieldNote": "Reference number and other receiving fields are not required in this version.",
   "unitsLabel": "Units",
   "enterValidCostPrice": "Enter a valid cost price",
   "receivedQuantity": "Received Quantity ({unit})",
@@ -212,9 +211,9 @@
     }
   },
   "itemsReceivedSuccessfully": "Items received successfully",
-  "noReceiptsYet": "No receipts yet",
+  "noReceivingsYet": "No receiving yet",
   "receivedItemsWillAppear": "Received items will appear here",
-  "newReceipt": "New Receipt",
+  "newReceiving": "New Receiving",
   "searchItems": "Search items...",
   "inactive": "Inactive",
   "noItemsYet": "No items yet",

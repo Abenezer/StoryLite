@@ -12,17 +12,17 @@ import '../../../l10n/app_localizations.dart';
 import '../../items/application/item_service.dart';
 import '../application/receiving_service.dart';
 
-class ReceiptDetailScreen extends StatefulWidget {
-  final String receiptId;
+class ReceivingDetailScreen extends StatefulWidget {
+  final String receivingId;
 
-  const ReceiptDetailScreen({super.key, required this.receiptId});
+  const ReceivingDetailScreen({super.key, required this.receivingId});
 
   @override
-  State<ReceiptDetailScreen> createState() => _ReceiptDetailScreenState();
+  State<ReceivingDetailScreen> createState() => _ReceivingDetailScreenState();
 }
 
-class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
-  ReceivingData? _receipt;
+class _ReceivingDetailScreenState extends State<ReceivingDetailScreen> {
+  ReceivingData? _receiving;
   List<ReceivingItemData> _items = [];
   Map<String, DateTime> _itemExpiries = {};
   String? _supplierName;
@@ -32,19 +32,19 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
   @override
   void initState() {
     super.initState();
-    _loadReceipt();
+    _loadReceiving();
   }
 
-  Future<void> _loadReceipt() async {
+  Future<void> _loadReceiving() async {
     final db = context.read<AppDatabase>();
     final outboxService = OutboxService(db);
     final receivingService =
         ReceivingService(db, outboxService, ItemService(db));
 
-    final items = await receivingService.getReceivingItems(widget.receiptId);
-    final header = await receivingService.getReceiving(widget.receiptId);
+    final items = await receivingService.getReceivingItems(widget.receivingId);
+    final header = await receivingService.getReceiving(widget.receivingId);
     final itemExpiries =
-        await StockBatchService(db).getExpiriesForReceiving(widget.receiptId);
+        await StockBatchService(db).getExpiriesForReceiving(widget.receivingId);
     final supplierId = header?.supplierId;
     final supplierName = supplierId == null
         ? null
@@ -58,7 +58,7 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
 
     if (mounted) {
       setState(() {
-        _receipt = header;
+        _receiving = header;
         _items = items;
         _itemExpiries = itemExpiries;
         _supplierName = supplierName?.name;
@@ -71,10 +71,10 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
-    if (_receipt == null) return const Center(child: Text('Receipt not found'));
+    if (_receiving == null) return const Center(child: Text('Receiving not found'));
 
-    final receipt = _receipt!;
-    final date = receipt.receiptDate ?? receipt.createdAt;
+    final receiving = _receiving!;
+    final date = receiving.receivingDate ?? receiving.createdAt;
     final quantityTotal = formatUnitQuantities(
       _items.map((item) => (item.unitSymbol, item.quantity)).toList(),
     );
@@ -93,7 +93,7 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                receipt.refNo,
+                receiving.refNo,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -144,10 +144,10 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
                   _buildMetricChip(context, 'Cost', formatEtb(totalCost), Colors.teal, isDark),
                 ],
               ),
-              if (receipt.notes != null && receipt.notes!.trim().isNotEmpty) ...[
+              if (receiving.notes != null && receiving.notes!.trim().isNotEmpty) ...[
                 const SizedBox(height: 12),
                 Text(
-                  receipt.notes!,
+                  receiving.notes!,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Theme.of(context).colorScheme.onPrimaryContainer,
                       ),

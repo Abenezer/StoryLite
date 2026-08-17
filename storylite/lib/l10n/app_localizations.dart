@@ -118,11 +118,11 @@ abstract class AppLocalizations {
   /// **'Sales'**
   String get sales;
 
-  /// No description provided for @receipts.
+  /// No description provided for @receiving.
   ///
   /// In en, this message translates to:
-  /// **'Receipts'**
-  String get receipts;
+  /// **'Receiving'**
+  String get receiving;
 
   /// No description provided for @stock.
   ///
@@ -184,17 +184,11 @@ abstract class AppLocalizations {
   /// **'Receive Items'**
   String get receiveItems;
 
-  /// No description provided for @receivingHistory.
+  /// No description provided for @receivingDetails.
   ///
   /// In en, this message translates to:
-  /// **'Receiving History'**
-  String get receivingHistory;
-
-  /// No description provided for @receiptDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'Receipt Details'**
-  String get receiptDetails;
+  /// **'Receiving Details'**
+  String get receivingDetails;
 
   /// No description provided for @adjustStock.
   ///
@@ -442,11 +436,11 @@ abstract class AppLocalizations {
   /// **'Received'**
   String get received;
 
-  /// No description provided for @receiptsCount.
+  /// No description provided for @receivingsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{{count} receipt} other{{count} receipts}}'**
-  String receiptsCount(int count);
+  /// **'{count, plural, =1{{count} receiving} other{{count} receivings}}'**
+  String receivingsCount(int count);
 
   /// No description provided for @adjustments.
   ///
@@ -778,11 +772,11 @@ abstract class AppLocalizations {
   /// **'{itemCount, plural, =1{{itemCount} Item} other{{itemCount} Items}} | {unitCount} Units'**
   String itemAndUnitCount(int itemCount, String unitCount);
 
-  /// No description provided for @postReceipt.
+  /// No description provided for @postReceiving.
   ///
   /// In en, this message translates to:
-  /// **'Post Receipt'**
-  String get postReceipt;
+  /// **'Post Receiving'**
+  String get postReceiving;
 
   /// No description provided for @receivingSummary.
   ///
@@ -814,16 +808,16 @@ abstract class AppLocalizations {
   /// **'Supplier (optional)'**
   String get supplierOptional;
 
-  /// No description provided for @receiptDate.
+  /// No description provided for @receivingDate.
   ///
   /// In en, this message translates to:
-  /// **'Receipt Date'**
-  String get receiptDate;
+  /// **'Receiving Date'**
+  String get receivingDate;
 
   /// No description provided for @referenceFieldNote.
   ///
   /// In en, this message translates to:
-  /// **'Reference number and other receipt fields are not required in this version.'**
+  /// **'Reference number and other receiving fields are not required in this version.'**
   String get referenceFieldNote;
 
   /// No description provided for @unitsLabel.
@@ -868,11 +862,11 @@ abstract class AppLocalizations {
   /// **'Items received successfully'**
   String get itemsReceivedSuccessfully;
 
-  /// No description provided for @noReceiptsYet.
+  /// No description provided for @noReceivingsYet.
   ///
   /// In en, this message translates to:
-  /// **'No receipts yet'**
-  String get noReceiptsYet;
+  /// **'No receiving yet'**
+  String get noReceivingsYet;
 
   /// No description provided for @receivedItemsWillAppear.
   ///
@@ -880,11 +874,11 @@ abstract class AppLocalizations {
   /// **'Received items will appear here'**
   String get receivedItemsWillAppear;
 
-  /// No description provided for @newReceipt.
+  /// No description provided for @newReceiving.
   ///
   /// In en, this message translates to:
-  /// **'New Receipt'**
-  String get newReceipt;
+  /// **'New Receiving'**
+  String get newReceiving;
 
   /// No description provided for @searchItems.
   ///

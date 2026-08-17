@@ -121,7 +121,7 @@ class DashboardActivitySheet extends StatelessWidget {
             title: 'Received',
             icon: Icons.download_done,
             iconColor: Colors.blue,
-            primary: '${summary.receivingCount} receipts',
+            primary: '${summary.receivingCount} receivings',
             secondary: formatEtb(summary.receivedValue),
             tertiary: summary.quantityReceived.isEmpty ? null : summary.quantityReceived.compact,
             actionLabel: 'Receive Items',
@@ -594,7 +594,7 @@ class _ActivityTile extends StatelessWidget {
         if (id != null) GoRouter.of(context).push('/sales/$id');
         break;
       case 'receiving':
-        if (id != null) GoRouter.of(context).push('/receipts/$id');
+        if (id != null) GoRouter.of(context).push('/receiving/$id');
         break;
       default:
         GoRouter.of(context).push('/stock');

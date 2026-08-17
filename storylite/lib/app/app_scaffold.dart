@@ -1,10 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'route_observer.dart';
+import '../core/database/database.dart';
 import '../core/services/session_provider.dart';
+import '../features/dashboard/application/activity_summary_service.dart';
+import '../features/dashboard/application/dashboard_period.dart';
 import '../l10n/app_localizations.dart';
 
-class ScaffoldWithSidebar extends StatelessWidget {
+const _railBreakpointWidth = 1024.0;
+const _sidebarCollapsedKey = 'sidebar_collapsed';
+const _expandedRailWidth = 224.0;
+
+/// Content width available inside the expanded rail's leading/trailing areas.
+/// Matches [_expandedRailWidth] minus the rail's own horizontal padding.
+const _railContentWidth = 200.0;
+
+class ScaffoldWithSidebar extends StatefulWidget {
   final Widget body;
   final String? title;
   final Widget? titleWidget;
@@ -21,136 +33,224 @@ class ScaffoldWithSidebar extends StatelessWidget {
   });
 
   @override
+  State<ScaffoldWithSidebar> createState() => _ScaffoldWithSidebarState();
+}
+
+class _ScaffoldWithSidebarState extends State<ScaffoldWithSidebar>
+    with RouteAware {
+  bool _collapsed = false;
+  int _todaySales = 0;
+  int _todayReceivings = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPreferences();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final modalRoute = ModalRoute.of(context);
+    if (modalRoute != null) {
+      routeObserver.subscribe(this, modalRoute);
+    }
+  }
+
+  @override
+  void dispose() {
+    routeObserver.unsubscribe(this);
+    super.dispose();
+  }
+
+  @override
+  void didPopNext() {
+    _loadCounts();
+  }
+
+  Future<void> _loadPreferences() async {
+    final db = context.read<AppDatabase>();
+    final row = await (db.select(db.settings)
+      ..where((s) => s.key.equals(_sidebarCollapsedKey)))
+        .getSingleOrNull();
+    if (mounted) {
+      setState(() => _collapsed = row?.value == 'true');
+    }
+    _loadCounts();
+  }
+
+  Future<void> _loadCounts() async {
+    final db = context.read<AppDatabase>();
+    final range = resolveDateRange(DashboardPeriod.today);
+    final summary = await ActivitySummaryService(db).getSummary(
+      startDate: range.startDate,
+      endDate: range.endDate,
+    );
+    if (mounted) {
+      setState(() {
+        _todaySales = summary.saleCount;
+        _todayReceivings = summary.receivingCount;
+      });
+    }
+  }
+
+  Future<void> _toggleCollapsed() async {
+    final next = !_collapsed;
+    setState(() => _collapsed = next);
+    final db = context.read<AppDatabase>();
+    await (db.delete(db.settings)
+      ..where((s) => s.key.equals(_sidebarCollapsedKey)))
+        .go();
+    await db.into(db.settings).insert(
+          SettingsCompanion.insert(
+            key: _sidebarCollapsedKey,
+            value: '$next',
+          ),
+        );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= _railBreakpointWidth;
+
+    if (wide) {
+      return Scaffold(
+        appBar: _buildAppBar(context),
+        body: Row(
+          children: [
+            _buildRail(context),
+            Expanded(child: widget.body),
+          ],
+        ),
+        floatingActionButton: widget.floatingActionButton,
+      );
+    }
+
     return Scaffold(
-      appBar: title != null || titleWidget != null
-          ? AppBar(
-              title: titleWidget ?? Text(title!),
-              actions: actions,
-            )
-          : null,
+      appBar: _buildAppBar(context),
       drawer: _buildDrawer(context),
-      body: body,
-      floatingActionButton: floatingActionButton,
+      body: widget.body,
+      floatingActionButton: widget.floatingActionButton,
     );
   }
+
+  AppBar _buildAppBar(BuildContext context) {
+    if (widget.title == null && widget.titleWidget == null) {
+      return AppBar(actions: widget.actions);
+    }
+
+    final wide = MediaQuery.sizeOf(context).width >= _railBreakpointWidth;
+    final currentRoute = GoRouterState.of(context).uri.toString();
+    final canPop = Navigator.of(context).canPop();
+
+    final Widget? leading;
+    if (wide && !canPop && currentRoute != '/dashboard') {
+      leading = IconButton(
+        icon: const Icon(Icons.home),
+        tooltip: AppLocalizations.of(context).home,
+        onPressed: () => context.go('/dashboard'),
+      );
+    } else {
+      leading = null;
+    }
+
+    return AppBar(
+      leading: leading,
+      title: widget.titleWidget ?? Text(widget.title!),
+      actions: widget.actions,
+    );
+  }
+
+  // --- Rail (wide screens) ---
+
+  Widget _buildRail(BuildContext context) {
+    final currentRoute = GoRouterState.of(context).uri.toString();
+    final session = context.watch<SessionProvider>();
+    final l10n = AppLocalizations.of(context);
+    final items = _navItemsFor(session.userRole);
+
+    final selectedIndex = _selectedIndex(items, currentRoute);
+
+    return NavigationRail(
+      extended: !_collapsed,
+      minExtendedWidth: _expandedRailWidth,
+      selectedIndex: selectedIndex,
+      onDestinationSelected: (index) {
+        final item = items[index];
+        if (item.route == '/dashboard' && currentRoute == '/dashboard') return;
+        context.go(item.route);
+      },
+      leading: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _RailHeader(
+            collapsed: _collapsed,
+            userName: session.userName,
+            role: session.userRole,
+          ),
+          _ShortcutsSection(
+            collapsed: _collapsed,
+            todaySales: _todaySales,
+            todayReceivings: _todayReceivings,
+          ),
+        ],
+      ),
+      trailing: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            icon: Icon(_collapsed ? Icons.menu : Icons.menu_open),
+            tooltip: _collapsed ? 'Expand sidebar' : 'Collapse sidebar',
+            onPressed: _toggleCollapsed,
+          ),
+          const SizedBox(height: 4),
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: AppLocalizations.of(context).logout,
+            onPressed: () {
+              session.logout();
+              context.go('/login');
+            },
+          ),
+        ],
+      ),
+      destinations: [
+        for (final item in items)
+          NavigationRailDestination(
+            icon: Tooltip(message: item.title(l10n), child: Icon(item.icon)),
+            selectedIcon: Icon(item.selectedIcon),
+            label: Text(item.title(l10n)),
+          ),
+      ],
+    );
+  }
+
+  // --- Drawer (narrow screens) ---
 
   Widget _buildDrawer(BuildContext context) {
     final currentRoute = GoRouterState.of(context).uri.toString();
     final session = context.watch<SessionProvider>();
     final l10n = AppLocalizations.of(context);
+    final items = _navItemsFor(session.userRole);
 
     return Drawer(
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
-          _buildHeader(context, session, l10n),
-          _DrawerItem(
-            icon: Icons.home,
-            title: l10n.home,
-            selected: currentRoute.startsWith('/dashboard'),
-            onTap: () {
-              Navigator.pop(context);
-              context.go('/dashboard');
-            },
-          ),
-          const Divider(),
-          _DrawerItem(
-            icon: Icons.receipt_long,
-            title: l10n.sales,
-            selected: currentRoute.startsWith('/sales') && !currentRoute.startsWith('/sales/new'),
-            onTap: () {
-              Navigator.pop(context);
-              context.push('/sales');
-            },
-          ),
-                   _DrawerItem(
-            icon: Icons.receipt,
-            title: l10n.receipts,
-            selected: currentRoute.startsWith('/receipts'),
-            onTap: () {
-              Navigator.pop(context);
-              context.push('/receipts');
-            },
-          ),
-          _DrawerItem(
-            icon: Icons.inventory_2,
-            title: l10n.stock,
-            selected: currentRoute == '/stock' ||
-                currentRoute.startsWith('/stock/adjust') ||
-                currentRoute.startsWith('/stock/batches'),
-            onTap: () {
-              Navigator.pop(context);
-              context.push('/stock');
-            },
-          ),
-          _DrawerItem(
-            icon: Icons.shopping_cart,
-            title: l10n.items,
-            selected: currentRoute.startsWith('/items') || currentRoute.startsWith('/categories') || currentRoute.startsWith('/units'),
-            onTap: () {
-              Navigator.pop(context);
-              context.push('/items');
-            },
-          ),
-          _DrawerItem(
-            icon: Icons.playlist_add_check,
-            title: 'Count Stock',
-            selected: currentRoute.startsWith('/stock/count'),
-            onTap: () {
-              Navigator.pop(context);
-              context.push('/stock/count');
-            },
-          ),
-          _DrawerItem(
-            icon: Icons.payments,
-            title: 'Book Cash Transaction',
-            selected: currentRoute.startsWith('/cash/book'),
-            onTap: () {
-              Navigator.pop(context);
-              context.push('/cash/book');
-            },
-          ),
-          if (session.userRole == 'owner') ...[
-            const Divider(),
+          _buildDrawerHeader(context, session, l10n),
+          for (final item in items) ...[
+            if (item.dividerBefore) const Divider(),
             _DrawerItem(
-              icon: Icons.receipt_long_outlined,
-              title: 'Cash Ledger',
-              selected: currentRoute.startsWith('/cash/ledger'),
+              icon: item.icon,
+              title: item.title(l10n),
+              selected: item.isSelected(currentRoute),
               onTap: () {
                 Navigator.pop(context);
-                context.push('/cash/ledger');
-              },
-            ),
-            _DrawerItem(
-              icon: Icons.fact_check_outlined,
-              title: 'Reconcile Cash',
-              selected: currentRoute.startsWith('/cash/reconcile'),
-              onTap: () {
-                Navigator.pop(context);
-                context.push('/cash/reconcile');
-              },
-            ),
-            _DrawerItem(
-              icon: Icons.people_outline,
-              title: 'Customer Balances',
-              selected: currentRoute.startsWith('/cash/balances'),
-              onTap: () {
-                Navigator.pop(context);
-                context.push('/cash/balances');
-              },
-            ),
-          ],
-
-          if (session.userRole == 'owner') ...[
-            const Divider(),
-            _DrawerItem(
-              icon: Icons.settings,
-              title: l10n.settings,
-              selected: currentRoute.startsWith('/settings'),
-              onTap: () {
-                Navigator.pop(context);
-                context.push('/settings');
+                if (item.route == '/dashboard') {
+                  context.go('/dashboard');
+                } else {
+                  context.push(item.route);
+                }
               },
             ),
           ],
@@ -159,7 +259,11 @@ class ScaffoldWithSidebar extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context, SessionProvider session, AppLocalizations l10n) {
+  Widget _buildDrawerHeader(
+    BuildContext context,
+    SessionProvider session,
+    AppLocalizations l10n,
+  ) {
     return DrawerHeader(
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.primaryContainer,
@@ -190,15 +294,16 @@ class ScaffoldWithSidebar extends StatelessWidget {
                         ? '${session.userName ?? ''} (Owner)'
                         : '${session.userName ?? ''} (Operator)',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onPrimaryContainer.withAlpha(200),
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onPrimaryContainer
+                              .withAlpha(200),
                         ),
                   ),
                 ),
                 const Text(
                   '|',
-                  style: TextStyle(
-                    color: Colors.white38,
-                  ),
+                  style: TextStyle(color: Colors.white38),
                 ),
                 const SizedBox(width: 4),
                 GestureDetector(
@@ -221,7 +326,181 @@ class ScaffoldWithSidebar extends StatelessWidget {
       ),
     );
   }
+
+  // --- Shared navigation source ---
+
+  static List<_NavItem> _navItemsFor(String? role) {
+    final isOwner = role == 'owner';
+    return [
+      _NavItem(
+        icon: Icons.home,
+        selectedIcon: Icons.home,
+        titleKey: 'home',
+        route: '/dashboard',
+        dividerBefore: false,
+        isSelected: _start('/dashboard'),
+      ),
+      _NavItem(
+        icon: Icons.receipt_long,
+        selectedIcon: Icons.receipt_long,
+        titleKey: 'sales',
+        route: '/sales',
+        dividerBefore: true,
+        isSelected: _topLevelSection('/sales', '/sales/new'),
+      ),
+      _NavItem(
+        icon: Icons.receipt,
+        selectedIcon: Icons.receipt,
+        titleKey: 'receiving',
+        route: '/receiving',
+        dividerBefore: false,
+        isSelected: _topLevelSection('/receiving', '/receiving/new'),
+      ),
+      _NavItem(
+        icon: Icons.inventory_2,
+        selectedIcon: Icons.inventory_2,
+        titleKey: 'stock',
+        route: '/stock',
+        dividerBefore: false,
+        isSelected: _stock,
+      ),
+      _NavItem(
+        icon: Icons.shopping_cart,
+        selectedIcon: Icons.shopping_cart,
+        titleKey: 'items',
+        route: '/items',
+        dividerBefore: false,
+        isSelected: _items,
+      ),
+      _NavItem(
+        icon: Icons.playlist_add_check,
+        selectedIcon: Icons.playlist_add_check,
+        titleKey: 'countStock',
+        route: '/stock/count',
+        dividerBefore: false,
+        isSelected: _start('/stock/count'),
+      ),
+      _NavItem(
+        icon: Icons.payments,
+        selectedIcon: Icons.payments,
+        titleKey: 'bookCash',
+        route: '/cash/book',
+        dividerBefore: false,
+        isSelected: _start('/cash/book'),
+      ),
+      if (isOwner) ...[
+        _NavItem(
+          icon: Icons.receipt_long_outlined,
+          selectedIcon: Icons.receipt_long_outlined,
+          titleKey: 'cashLedger',
+          route: '/cash/ledger',
+          dividerBefore: true,
+          isSelected: _start('/cash/ledger'),
+        ),
+        _NavItem(
+          icon: Icons.fact_check_outlined,
+          selectedIcon: Icons.fact_check_outlined,
+          titleKey: 'reconcileCash',
+          route: '/cash/reconcile',
+          dividerBefore: false,
+          isSelected: _start('/cash/reconcile'),
+        ),
+        _NavItem(
+          icon: Icons.people_outline,
+          selectedIcon: Icons.people_outline,
+          titleKey: 'customerBalances',
+          route: '/cash/balances',
+          dividerBefore: false,
+          isSelected: _start('/cash/balances'),
+        ),
+        _NavItem(
+          icon: Icons.settings,
+          selectedIcon: Icons.settings,
+          titleKey: 'settings',
+          route: '/settings',
+          dividerBefore: true,
+          isSelected: _start('/settings'),
+        ),
+      ],
+    ];
+  }
+
+  static int? _selectedIndex(List<_NavItem> items, String route) {
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].isSelected(route)) return i;
+    }
+    return null;
+  }
 }
+
+/// One shared definition for a navigation entry, rendered both as a drawer
+/// item (narrow) and as a rail destination (wide), so the two never diverge.
+class _NavItem {
+  final IconData icon;
+  final IconData selectedIcon;
+
+  /// Key into [AppLocalizations] — resolved at build time per locale.
+  final String titleKey;
+  final String route;
+  final bool dividerBefore;
+  final bool Function(String currentRoute) isSelected;
+
+  const _NavItem({
+    required this.icon,
+    required this.selectedIcon,
+    required this.titleKey,
+    required this.route,
+    required this.dividerBefore,
+    required this.isSelected,
+  });
+
+  String title(AppLocalizations l10n) {
+    switch (titleKey) {
+      case 'home':
+        return l10n.home;
+      case 'sales':
+        return l10n.sales;
+      case 'receiving':
+        return l10n.receiving;
+      case 'stock':
+        return l10n.stock;
+      case 'items':
+        return l10n.items;
+      case 'countStock':
+        return 'Count Stock';
+      case 'bookCash':
+        return 'Book Cash Transaction';
+      case 'cashLedger':
+        return 'Cash Ledger';
+      case 'reconcileCash':
+        return 'Reconcile Cash';
+      case 'customerBalances':
+        return 'Customer Balances';
+      case 'settings':
+        return l10n.settings;
+    }
+    return titleKey;
+  }
+}
+
+bool Function(String) _start(String prefix) =>
+    (String route) => route.startsWith(prefix);
+
+/// Top-level section whose "new" form lives under a sibling route, so the
+/// section is not highlighted while its new-form is open.
+bool Function(String) _topLevelSection(String section, String newRoute) =>
+    (String route) =>
+        route.startsWith(section) && !route.startsWith(newRoute);
+
+bool _stock(String route) =>
+    route == '/stock' ||
+    route.startsWith('/stock/adjust') ||
+    route.startsWith('/stock/batches');
+
+bool _items(String route) =>
+    route.startsWith('/items') ||
+    route.startsWith('/categories') ||
+    route.startsWith('/units');
 
 class _DrawerItem extends StatelessWidget {
   final IconData icon;
@@ -253,6 +532,190 @@ class _DrawerItem extends StatelessWidget {
       selected: selected,
       selectedTileColor: Theme.of(context).colorScheme.primaryContainer.withAlpha(60),
       onTap: onTap,
+    );
+  }
+}
+
+/// Compact rail header: store icon, app name, and user role. Replaces the tall
+/// drawer header on wide screens.
+class _RailHeader extends StatelessWidget {
+  final bool collapsed;
+  final String? userName;
+  final String? role;
+
+  const _RailHeader({
+    required this.collapsed,
+    required this.userName,
+    required this.role,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+
+    if (collapsed) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 12, bottom: 4),
+        child: Icon(Icons.store, size: 32, color: scheme.primary),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+      child: SizedBox(
+        width: _railContentWidth,
+        child: Row(
+          children: [
+            Icon(Icons.store, size: 32, color: scheme.primary),
+            const SizedBox(width: 12),
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.appName,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (role != null)
+                    Text(
+                      role == 'owner'
+                          ? '${userName ?? ''} (Owner)'
+                          : '${userName ?? ''} (Operator)',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// New Sale / New Receiving shortcuts with today's counts. Expanded mode shows
+/// two cards; collapsed mode shows two tooltipped icon buttons.
+class _ShortcutsSection extends StatelessWidget {
+  final bool collapsed;
+  final int todaySales;
+  final int todayReceivings;
+
+  const _ShortcutsSection({
+    required this.collapsed,
+    required this.todaySales,
+    required this.todayReceivings,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (collapsed) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            icon: const Icon(Icons.add_shopping_cart),
+            tooltip: 'New Sale',
+            onPressed: () => context.push('/sales/new'),
+          ),
+          IconButton(
+            icon: const Icon(Icons.add_box),
+            tooltip: 'New Receiving',
+            onPressed: () => context.push('/receiving/new'),
+          ),
+        ],
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: _railContentWidth,
+            child: _ShortcutCard(
+              icon: Icons.add_shopping_cart,
+              title: 'New Sale',
+              countLabel: '$todaySales today',
+              onTap: () => context.push('/sales/new'),
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: _railContentWidth,
+            child: _ShortcutCard(
+              icon: Icons.add_box,
+              title: 'New Receiving',
+              countLabel: '$todayReceivings today',
+              onTap: () => context.push('/receiving/new'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ShortcutCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String countLabel;
+  final VoidCallback onTap;
+
+  const _ShortcutCard({
+    required this.icon,
+    required this.title,
+    required this.countLabel,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Material(
+      color: scheme.secondaryContainer,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Row(
+            children: [
+              Icon(icon, size: 22, color: scheme.onSecondaryContainer),
+              const SizedBox(width: 12),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: scheme.onSecondaryContainer,
+                          ),
+                    ),
+                    Text(
+                      countLabel,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: scheme.onSecondaryContainer.withAlpha(200),
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

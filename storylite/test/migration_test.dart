@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -72,9 +73,9 @@ Database _openV3Database() {
   return sqlite;
 }
 
-/// The table names the v7 schema defines. Anything not in this list is legacy
+/// The table names the v9 schema defines. Anything not in this list is legacy
 /// and must be dropped by the wipe migration.
-const _v7Tables = {
+const _v9Tables = {
   'store',
   'user',
   'item_category',
@@ -109,7 +110,7 @@ const _v7NewTables = {
 };
 
 void main() {
-  group('schema v5 to v7 migration', () {
+  group('schema v5 to v9 migration', () {
     test('discards all data and recreates the current schema', () async {
       final sqlite = _openV5Database();
 
@@ -133,7 +134,7 @@ void main() {
 
       final db = AppDatabase.forTesting(NativeDatabase.opened(sqlite));
 
-      expect(db.schemaVersion, 8);
+      expect(db.schemaVersion, 9);
 
       // Legacy tables are gone.
       final legacyTables = await db.customSelect(
@@ -148,9 +149,9 @@ void main() {
         "AND name NOT LIKE 'sqlite_%' AND name != 'drift_versions'",
       ).get();
       final names = allTables.map((r) => r.read<String>('name')).toSet();
-      expect(names.difference(_v7Tables), isEmpty);
+      expect(names.difference(_v9Tables), isEmpty);
 
-      // The new cash/count tables all landed under the single v7 bump.
+      // The cash/count tables introduced in the v7 bump all survive.
       expect(names.containsAll(_v7NewTables), isTrue);
 
       // Legacy data was discarded, not migrated.
@@ -171,7 +172,7 @@ void main() {
     });
   });
 
-  group('schema v3 to v7 migration', () {
+  group('schema v3 to v9 migration', () {
     test('old versions are wiped and recreated, not migrated', () async {
       final sqlite = _openV3Database();
 
@@ -183,7 +184,7 @@ void main() {
 
       final db = AppDatabase.forTesting(NativeDatabase.opened(sqlite));
 
-      expect(db.schemaVersion, 8);
+      expect(db.schemaVersion, 9);
 
       // receiving survived with the current (post-rename) columns but no rows.
       final columns = await db.customSelect('PRAGMA table_info(receiving)').get();
@@ -201,7 +202,58 @@ void main() {
     });
   });
 
-  group('v7 schema details', () {
+  group('v9 schema details', () {
+    test('item has the description column and receiving uses receiving_date',
+        () async {
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+
+      final itemColumns =
+          await db.customSelect('PRAGMA table_info(item)').get();
+      final itemColNames =
+          itemColumns.map((r) => r.read<String>('name')).toSet();
+      expect(itemColNames, contains('description'));
+
+      // The receipt_date column was renamed to receiving_date.
+      final receivingColumns =
+          await db.customSelect('PRAGMA table_info(receiving)').get();
+      final receivingColNames =
+          receivingColumns.map((r) => r.read<String>('name')).toSet();
+      expect(receivingColNames, contains('receiving_date'));
+      expect(receivingColNames, isNot(contains('receipt_date')));
+
+      // A description round-trips through the Item data class.
+      await db.into(db.unit).insert(UnitCompanion.insert(
+            id: 'u1',
+            name: 'Piece',
+            symbol: 'pcs',
+          ));
+      await db.into(db.item).insert(ItemCompanion.insert(
+            id: 'i1',
+            name: 'Coca Cola',
+            description: const Value('500ml bottle'),
+            unitId: 'u1',
+            costPrice: 2000,
+            sellingPrice: 2500,
+          ));
+      final item = await (db.select(db.item)..where((i) => i.id.equals('i1')))
+          .getSingle();
+      expect(item.description, '500ml bottle');
+
+      // receivingDate writes and reads back.
+      await db.into(db.receiving).insert(ReceivingCompanion.insert(
+            id: 'r1',
+            refNo: 'RECV-1-1',
+            createdBy: 'u1',
+            receivingDate: Value(DateTime(2026, 1, 15)),
+          ));
+      final receiving =
+          await (db.select(db.receiving)..where((r) => r.id.equals('r1')))
+              .getSingle();
+      expect(receiving.receivingDate, DateTime(2026, 1, 15));
+
+      await db.close();
+    });
+
     test('sale has the payment_method column and the new tables are usable',
         () async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());

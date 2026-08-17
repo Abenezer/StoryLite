@@ -44,7 +44,7 @@ class ReceivingService {
     required List<ReceivingInput> items,
     String? notes,
     String? supplier,
-    DateTime? receiptDate,
+    DateTime? receivingDate,
   }) async {
     final receivingId = _uuid.v7();
     ReceivingData? result;
@@ -63,7 +63,7 @@ class ReceivingService {
         refNo: refNo,
         createdBy: createdBy,
         supplierId: Value(supplierId),
-        receiptDate: receiptDate != null ? Value(receiptDate) : const Value.absent(),
+        receivingDate: receivingDate != null ? Value(receivingDate) : const Value.absent(),
         notes: notes != null && notes.isNotEmpty
             ? Value(notes)
             : const Value.absent(),
@@ -86,7 +86,7 @@ class ReceivingService {
           itemName = existingItem?.name ?? item.itemName ?? '';
 
           // Update the item master cost to the latest received cost so
-          // future receipts default to the most recent unit cost.
+          // future receivings default to the most recent unit cost.
           await (_db.update(_db.item)..where((p) => p.id.equals(itemId)))
               .write(ItemCompanion(costPrice: Value(item.costPrice)));
         } else {

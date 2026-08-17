@@ -9,16 +9,16 @@ import '../../../core/utils/money.dart';
 import '../../items/application/item_service.dart';
 import '../application/receiving_service.dart';
 
-class ReceiptListScreen extends StatefulWidget {
-  const ReceiptListScreen({super.key});
+class ReceivingListScreen extends StatefulWidget {
+  const ReceivingListScreen({super.key});
 
   @override
-  State<ReceiptListScreen> createState() => _ReceiptListScreenState();
+  State<ReceivingListScreen> createState() => _ReceivingListScreenState();
 }
 
-class _ReceiptListScreenState extends State<ReceiptListScreen> with RouteAware {
-  List<ReceivingData> _receipts = [];
-  final Map<String, int> _receiptTotals = {};
+class _ReceivingListScreenState extends State<ReceivingListScreen> with RouteAware {
+  List<ReceivingData> _receivings = [];
+  final Map<String, int> _receivingTotals = {};
   bool _loading = true;
   RouteObserver<ModalRoute>? _routeObserver;
 
@@ -37,34 +37,34 @@ class _ReceiptListScreenState extends State<ReceiptListScreen> with RouteAware {
 
   @override
   void didPopNext() {
-    _loadReceipts();
+    _loadReceivings();
   }
 
   @override
   void initState() {
     super.initState();
-    _loadReceipts();
+    _loadReceivings();
   }
 
-  Future<void> _loadReceipts() async {
+  Future<void> _loadReceivings() async {
     final db = context.read<AppDatabase>();
     final outboxService = OutboxService(db);
     final receivingService =
         ReceivingService(db, outboxService, ItemService(db));
 
-    final receipts = await receivingService.getReceivings();
+    final receivings = await receivingService.getReceivings();
 
     final totals = <String, int>{};
-    for (final receipt in receipts) {
-      final items = await receivingService.getReceivingItems(receipt.id);
+    for (final receiving in receivings) {
+      final items = await receivingService.getReceivingItems(receiving.id);
       final sum = items.fold<int>(0, (acc, it) => acc + (it.costPrice * it.quantity).round());
-      totals[receipt.id] = sum;
+      totals[receiving.id] = sum;
     }
 
     if (mounted) {
       setState(() {
-        _receipts = receipts;
-        _receiptTotals..clear()..addAll(totals);
+        _receivings = receivings;
+        _receivingTotals..clear()..addAll(totals);
         _loading = false;
       });
     }
@@ -77,14 +77,14 @@ class _ReceiptListScreenState extends State<ReceiptListScreen> with RouteAware {
   List<_DayGroup<ReceivingData>> _groupByDay() {
     final groups = <String, List<ReceivingData>>{};
     final order = <String>[];
-    for (final receipt in _receipts) {
-      final date = receipt.receiptDate ?? receipt.createdAt;
+    for (final receiving in _receivings) {
+      final date = receiving.receivingDate ?? receiving.createdAt;
       final key = _dayKey(date);
       if (!groups.containsKey(key)) {
         groups[key] = [];
         order.add(key);
       }
-      groups[key]!.add(receipt);
+      groups[key]!.add(receiving);
     }
     return order.map((key) => _DayGroup(key, groups[key]!)).toList();
   }
@@ -94,12 +94,12 @@ class _ReceiptListScreenState extends State<ReceiptListScreen> with RouteAware {
     final Widget content;
     if (_loading) {
       content = const Center(child: CircularProgressIndicator());
-    } else if (_receipts.isEmpty) {
+    } else if (_receivings.isEmpty) {
       content = Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('No receipts yet', style: Theme.of(context).textTheme.titleMedium),
+            Text('No receiving yet', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             Text('Received items will appear here',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -114,7 +114,7 @@ class _ReceiptListScreenState extends State<ReceiptListScreen> with RouteAware {
         children: [
           for (final group in groups) ...[
             _buildDayHeader(context, group),
-            for (final receipt in group.items) _buildReceiptRow(context, receipt),
+            for (final receiving in group.items) _buildReceivingRow(context, receiving),
             const Divider(height: 8),
           ],
         ],
@@ -128,10 +128,10 @@ class _ReceiptListScreenState extends State<ReceiptListScreen> with RouteAware {
           right: 16,
           bottom: 16,
           child: FloatingActionButton.extended(
-            heroTag: 'new-receipt-fab',
+            heroTag: 'new-receiving-fab',
             onPressed: () => context.push('/receiving/new'),
             icon: const Icon(Icons.add),
-            label: const Text('New Receipt'),
+            label: const Text('New Receiving'),
           ),
         ),
       ],
@@ -139,7 +139,7 @@ class _ReceiptListScreenState extends State<ReceiptListScreen> with RouteAware {
   }
 
   Widget _buildDayHeader(BuildContext context, _DayGroup<ReceivingData> group) {
-    final date = group.items.first.receiptDate ?? group.items.first.createdAt;
+    final date = group.items.first.receivingDate ?? group.items.first.createdAt;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -151,10 +151,10 @@ class _ReceiptListScreenState extends State<ReceiptListScreen> with RouteAware {
     );
   }
 
-  Widget _buildReceiptRow(BuildContext context, ReceivingData receipt) {
-    final time = formatTime(receipt.receiptDate ?? receipt.createdAt);
-    final total = _receiptTotals[receipt.id] ?? 0;
-    final notes = receipt.notes;
+  Widget _buildReceivingRow(BuildContext context, ReceivingData receiving) {
+    final time = formatTime(receiving.receivingDate ?? receiving.createdAt);
+    final total = _receivingTotals[receiving.id] ?? 0;
+    final notes = receiving.notes;
 
     final List<String> lines = [time];
     if (notes != null && notes.trim().isNotEmpty) {
@@ -167,7 +167,7 @@ class _ReceiptListScreenState extends State<ReceiptListScreen> with RouteAware {
         child: Icon(Icons.inventory_2, color: Colors.teal.shade800),
       ),
       title: Text(
-        receipt.refNo,
+        receiving.refNo,
         style: const TextStyle(fontWeight: FontWeight.w600),
       ),
       subtitle: Text(lines.join('\n'), maxLines: 2, overflow: TextOverflow.ellipsis),
@@ -175,7 +175,7 @@ class _ReceiptListScreenState extends State<ReceiptListScreen> with RouteAware {
         formatEtb(total),
         style: const TextStyle(fontWeight: FontWeight.w600),
       ),
-      onTap: () => context.push('/receipts/${receipt.id}'),
+      onTap: () => context.push('/receiving/${receiving.id}'),
     );
   }
 }

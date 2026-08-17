@@ -12,12 +12,16 @@ import '../features/items/presentation/item_list.dart';
 import '../features/items/presentation/item_form.dart';
 import '../features/items/presentation/category_list.dart';
 import '../features/items/presentation/unit_list.dart';
+import '../features/items/presentation/item_import.dart';
+import '../features/items/presentation/csv_import_preview.dart';
+import '../features/items/application/csv_import_parser.dart';
+import '../features/items/application/csv_import_service.dart';
 import '../features/sales/presentation/create_sale.dart';
 import '../features/sales/presentation/sale_list.dart';
 import '../features/sales/presentation/sale_detail.dart';
 import '../features/receiving/presentation/receive_items.dart';
-import '../features/receiving/presentation/receipt_list.dart';
-import '../features/receiving/presentation/receipt_detail.dart';
+import '../features/receiving/presentation/receiving_list.dart';
+import '../features/receiving/presentation/receiving_detail.dart';
 import '../features/inventory/presentation/stock_list.dart';
 import '../features/inventory/presentation/stock_batches.dart';
 import '../features/inventory/presentation/stock_adjustment.dart';
@@ -82,6 +86,40 @@ GoRouter createRouter() {
               titleWidget: _ItemsTitleFilter(filter: statusFilter),
               actions: [
                 IconButton(
+                  icon: const Icon(Icons.file_download),
+                  tooltip: 'Download template',
+                  onPressed: () => downloadItemTemplate(context),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.upload_file),
+                  tooltip: 'Import from CSV',
+                  onPressed: () async {
+                    final result = await pickAndParseItemCsv();
+                    if (result == null) return;
+                    if (!result.hasItems) {
+                      if (context.mounted) {
+                        await showParseErrorsDialog(context, result);
+                      }
+                      return;
+                    }
+                    if (!context.mounted) return;
+                    final summary = await context.push(
+                      '/items/import',
+                      extra: result,
+                    );
+                    if (summary is CsvImportSummary && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'Imported: ${summary.created} created, '
+                            '${summary.updated} updated',
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                ),
+                IconButton(
                   icon: const Icon(Icons.add),
                    onPressed: () => context.push('/items/new'),
                 ),
@@ -113,6 +151,18 @@ GoRouter createRouter() {
             child: ScaffoldWithSidebar(
               title: l10n.newItem,
               body: ItemFormScreen(initialName: initialName),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/items/import',
+        pageBuilder: (context, state) {
+          final parseResult = state.extra as CsvParseResult;
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: 'Import Items',
+              body: CsvImportPreviewScreen(parseResult: parseResult),
             ),
           );
         },
@@ -209,33 +259,21 @@ GoRouter createRouter() {
           final l10n = AppLocalizations.of(context);
           return MaterialPage(
             child: ScaffoldWithSidebar(
-              title: l10n.receivingHistory,
-              body: Center(child: Text(l10n.receivingHistory)),
+              title: l10n.receiving,
+              body: const ReceivingListScreen(),
             ),
           );
         },
       ),
       GoRoute(
-        path: '/receipts',
-        pageBuilder: (context, state) {
-          final l10n = AppLocalizations.of(context);
-          return MaterialPage(
-            child: ScaffoldWithSidebar(
-              title: l10n.receipts,
-              body: const ReceiptListScreen(),
-            ),
-          );
-        },
-      ),
-      GoRoute(
-        path: '/receipts/:id',
+        path: '/receiving/:id',
         pageBuilder: (context, state) {
           final id = state.pathParameters['id']!;
           final l10n = AppLocalizations.of(context);
           return MaterialPage(
             child: ScaffoldWithSidebar(
-              title: l10n.receiptDetails,
-              body: ReceiptDetailScreen(receiptId: id),
+              title: l10n.receivingDetails,
+              body: ReceivingDetailScreen(receivingId: id),
             ),
           );
         },

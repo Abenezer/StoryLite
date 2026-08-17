@@ -1,4 +1,4 @@
-/// Extracts the first `Supplier: <name>` line from legacy receipt notes.
+/// Extracts the first `Supplier: <name>` line from legacy receiving notes.
 ///
 /// Returns the supplier name and the notes with that line removed, or null if
 /// notes contain no such line. A line whose supplier name is blank (e.g.

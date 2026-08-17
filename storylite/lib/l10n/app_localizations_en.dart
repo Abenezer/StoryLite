@@ -21,7 +21,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sales => 'Sales';
 
   @override
-  String get receipts => 'Receipts';
+  String get receiving => 'Receiving';
 
   @override
   String get stock => 'Stock';
@@ -54,10 +54,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiveItems => 'Receive Items';
 
   @override
-  String get receivingHistory => 'Receiving History';
-
-  @override
-  String get receiptDetails => 'Receipt Details';
+  String get receivingDetails => 'Receiving Details';
 
   @override
   String get adjustStock => 'Adjust Stock';
@@ -208,12 +205,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get received => 'Received';
 
   @override
-  String receiptsCount(int count) {
+  String receivingsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count receipts',
-      one: '$count receipt',
+      other: '$count receivings',
+      one: '$count receiving',
     );
     return '$_temp0';
   }
@@ -423,7 +420,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get postReceipt => 'Post Receipt';
+  String get postReceiving => 'Post Receiving';
 
   @override
   String get receivingSummary => 'Receiving Summary';
@@ -441,11 +438,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supplierOptional => 'Supplier (optional)';
 
   @override
-  String get receiptDate => 'Receipt Date';
+  String get receivingDate => 'Receiving Date';
 
   @override
   String get referenceFieldNote =>
-      'Reference number and other receipt fields are not required in this version.';
+      'Reference number and other receiving fields are not required in this version.';
 
   @override
   String get unitsLabel => 'Units';
@@ -473,13 +470,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get itemsReceivedSuccessfully => 'Items received successfully';
 
   @override
-  String get noReceiptsYet => 'No receipts yet';
+  String get noReceivingsYet => 'No receiving yet';
 
   @override
   String get receivedItemsWillAppear => 'Received items will appear here';
 
   @override
-  String get newReceipt => 'New Receipt';
+  String get newReceiving => 'New Receiving';
 
   @override
   String get searchItems => 'Search items...';

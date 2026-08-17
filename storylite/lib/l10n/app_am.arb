@@ -3,7 +3,7 @@
   "appName": "ስቶሪላይት",
   "home": "መነሻ",
   "sales": "ሽያጮች",
-  "receipts": "ደረሰኞች",
+  "receiving": "መቀበያ",
   "stock": "ክምችት",
   "items": "ዕቃዎች",
   "settings": "ቅንብሮች",
@@ -15,8 +15,7 @@
   "newSale": "አዲስ ሽያጭ",
   "saleDetails": "የሽያጭ ዝርዝር",
   "receiveItems": "ዕቃ ተቀበል",
-  "receivingHistory": "የመቀበያ ታሪክ",
-  "receiptDetails": "የደረሰኝ ዝርዝር",
+  "receivingDetails": "የመቀበያ ዝርዝር",
   "adjustStock": "ክምችት አስተካክል",
   "manageUsers": "ተጠቃሚዎችን ያስተዳድሩ",
   "currency": "ምንዛሬ",
@@ -73,8 +72,8 @@
     }
   },
   "received": "የተቀበለ",
-  "receiptsCount": "{count, plural, =1{{count} ደረሰኝ} other{{count} ደረሰኞች}}",
-  "@receiptsCount": {
+  "receivingsCount": "{count, plural, =1{{count} መቀበያ} other{{count} መቀበያዎች}}",
+  "@receivingsCount": {
     "placeholders": {
       "count": {"type": "int"}
     }
@@ -186,14 +185,14 @@
       "unitCount": {"type": "String"}
     }
   },
-  "postReceipt": "ደረሰኝ አስገባ",
+  "postReceiving": "መቀበያ አስገባ",
   "receivingSummary": "የመቀበያ ማጠቃለያ",
   "noItemsReceived": "እስካሁን ምንም ዕቃ አልተቀበለም",
   "posting": "በማስገባት ላይ...",
   "additionalDetails": "ተጨማሪ ዝርዝሮች",
   "supplierOptional": "አቅራቢ (አማራጭ)",
-  "receiptDate": "የደረሰኝ ቀን",
-  "referenceFieldNote": "የማጣቀሻ ቁጥር እና ሌሎች የደረሰኝ መስኮች በዚህ ስሪት አያስፈልጉም።",
+  "receivingDate": "የመቀበያ ቀን",
+  "referenceFieldNote": "የማጣቀሻ ቁጥር እና ሌሎች የመቀበያ መስኮች በዚህ ስሪት አያስፈልጉም።",
   "unitsLabel": "ክፍሎች",
   "enterValidCostPrice": "ትክክለኛ የዋጋ ዋጋ ያስገቡ",
   "receivedQuantity": "የተቀበለው ብዛት ({unit})",
@@ -212,9 +211,9 @@
     }
   },
   "itemsReceivedSuccessfully": "ዕቃዎች በተሳካ ሁኔታ ተቀብለዋል",
-  "noReceiptsYet": "እስካሁን ምንም ደረሰኝ የለም",
+  "noReceivingsYet": "እስካሁን ምንም መቀበያ የለም",
   "receivedItemsWillAppear": "የተቀበሉት ዕቃዎች እዚህ ይታያሉ",
-  "newReceipt": "አዲስ ደረሰኝ",
+  "newReceiving": "አዲስ መቀበያ",
   "searchItems": "ዕቃዎችን ይፈልጉ...",
   "inactive": "ያልነቃ",
   "noItemsYet": "እስካሁን ምንም ዕቃ የለም",

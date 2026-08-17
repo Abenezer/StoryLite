@@ -23,9 +23,24 @@ _Avoid_: unit (when meaning a quantity, or per-unit money)
 The price an item is sold at. Zero is a legitimate state on newly created items and
 drives a dashboard alert.
 
+**Item description**:
+Optional free text on an item — a note about the product, not a line on any document.
+Shown on the item form and item list, and searchable. Never carried onto sale or
+receiving line items, which snapshot only name, price, unit, and cost.
+_Avoid_: note (when meaning the item's description)
+
 **On-the-fly item creation**:
 Creating an item during receiving when the received item doesn't exist yet. Its selling
 price starts at 0 until the owner sets it.
+
+**CSV item import**:
+Bringing items into the catalogue from a spreadsheet in one atomic batch. Rows are matched
+to existing items by normalized name (lowercase, whitespace stripped): a row with no match
+creates an item, a matching row updates it. Categories and units the import references but
+doesn't know are created. Prices are entered in Birr major units and stored in minor units;
+an imported initial stock quantity books a stock batch. The whole batch commits or rolls
+back as one transaction, and every created or updated item writes its own outbox event.
+_Avoid_: bulk create, import (without the CSV qualifier)
 
 ### Money
 

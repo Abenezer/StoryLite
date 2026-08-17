@@ -111,10 +111,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // Post button shows the grand total (20 x ETB 10 = ETB 200.00).
-    expect(find.textContaining('Post Receipt (ETB 200.00)'), findsOneWidget);
+    expect(find.textContaining('Post Receiving (ETB 200.00)'), findsOneWidget);
 
     await tester.tap(
-        find.widgetWithText(ElevatedButton, 'Post Receipt (ETB 200.00)'));
+        find.widgetWithText(ElevatedButton, 'Post Receiving (ETB 200.00)'));
     await tester.pumpAndSettle();
 
     expect(find.text('Items received successfully'), findsOneWidget);
@@ -150,12 +150,12 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(
-        find.widgetWithText(ElevatedButton, 'Post Receipt (ETB 80.00)'));
+        find.widgetWithText(ElevatedButton, 'Post Receiving (ETB 80.00)'));
     await tester.pumpAndSettle();
 
     final receipts = await (db.select(db.receiving)).get();
     expect(receipts, hasLength(1));
-    expect(receipts.first.receiptDate, isNot(null));
+    expect(receipts.first.receivingDate, isNot(null));
   });
 
   testWidgets('entered unit cost is stored on the receiving item and item',
@@ -168,7 +168,7 @@ void main() {
     await tester.tap(find.textContaining('1 Item · 20 kg'));
     await tester.pumpAndSettle();
     await tester.tap(
-        find.widgetWithText(ElevatedButton, 'Post Receipt (ETB 700.00)'));
+        find.widgetWithText(ElevatedButton, 'Post Receiving (ETB 700.00)'));
     await tester.pumpAndSettle();
 
     final itemsReceived = await (db.select(db.receivingItem)).get();
@@ -200,7 +200,7 @@ void main() {
     await tester.enterText(
         find.widgetWithText(TextField, 'Supplier (optional)'), 'Acme');
     await tester.tap(
-        find.widgetWithText(ElevatedButton, 'Post Receipt (ETB 80.00)'));
+        find.widgetWithText(ElevatedButton, 'Post Receiving (ETB 80.00)'));
     await tester.pumpAndSettle();
 
     final receipts = await (db.select(db.receiving)).get();
@@ -235,7 +235,7 @@ void main() {
     await tester.enterText(
         find.widgetWithText(TextField, 'Supplier (optional)'), 'acme traders');
     await tester.tap(
-        find.widgetWithText(ElevatedButton, 'Post Receipt (ETB 80.00)'));
+        find.widgetWithText(ElevatedButton, 'Post Receiving (ETB 80.00)'));
     await tester.pumpAndSettle();
 
     final suppliers = await (db.select(db.supplier)).get();
@@ -276,7 +276,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(
-        find.widgetWithText(ElevatedButton, 'Post Receipt (ETB 80.00)'));
+        find.widgetWithText(ElevatedButton, 'Post Receiving (ETB 80.00)'));
     await tester.pumpAndSettle();
 
     final receipts = await (db.select(db.receiving)).get();

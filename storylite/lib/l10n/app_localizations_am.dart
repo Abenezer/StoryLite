@@ -21,7 +21,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get sales => 'ሽያጮች';
 
   @override
-  String get receipts => 'ደረሰኞች';
+  String get receiving => 'መቀበያ';
 
   @override
   String get stock => 'ክምችት';
@@ -54,10 +54,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get receiveItems => 'ዕቃ ተቀበል';
 
   @override
-  String get receivingHistory => 'የመቀበያ ታሪክ';
-
-  @override
-  String get receiptDetails => 'የደረሰኝ ዝርዝር';
+  String get receivingDetails => 'የመቀበያ ዝርዝር';
 
   @override
   String get adjustStock => 'ክምችት አስተካክል';
@@ -207,12 +204,12 @@ class AppLocalizationsAm extends AppLocalizations {
   String get received => 'የተቀበለ';
 
   @override
-  String receiptsCount(int count) {
+  String receivingsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ደረሰኞች',
-      one: '$count ደረሰኝ',
+      other: '$count መቀበያዎች',
+      one: '$count መቀበያ',
     );
     return '$_temp0';
   }
@@ -422,7 +419,7 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String get postReceipt => 'ደረሰኝ አስገባ';
+  String get postReceiving => 'መቀበያ አስገባ';
 
   @override
   String get receivingSummary => 'የመቀበያ ማጠቃለያ';
@@ -440,11 +437,11 @@ class AppLocalizationsAm extends AppLocalizations {
   String get supplierOptional => 'አቅራቢ (አማራጭ)';
 
   @override
-  String get receiptDate => 'የደረሰኝ ቀን';
+  String get receivingDate => 'የመቀበያ ቀን';
 
   @override
   String get referenceFieldNote =>
-      'የማጣቀሻ ቁጥር እና ሌሎች የደረሰኝ መስኮች በዚህ ስሪት አያስፈልጉም።';
+      'የማጣቀሻ ቁጥር እና ሌሎች የመቀበያ መስኮች በዚህ ስሪት አያስፈልጉም።';
 
   @override
   String get unitsLabel => 'ክፍሎች';
@@ -472,13 +469,13 @@ class AppLocalizationsAm extends AppLocalizations {
   String get itemsReceivedSuccessfully => 'ዕቃዎች በተሳካ ሁኔታ ተቀብለዋል';
 
   @override
-  String get noReceiptsYet => 'እስካሁን ምንም ደረሰኝ የለም';
+  String get noReceivingsYet => 'እስካሁን ምንም መቀበያ የለም';
 
   @override
   String get receivedItemsWillAppear => 'የተቀበሉት ዕቃዎች እዚህ ይታያሉ';
 
   @override
-  String get newReceipt => 'አዲስ ደረሰኝ';
+  String get newReceiving => 'አዲስ መቀበያ';
 
   @override
   String get searchItems => 'ዕቃዎችን ይፈልጉ...';

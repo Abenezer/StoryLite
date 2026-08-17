@@ -209,7 +209,7 @@ class StockBatchService {
     };
   }
 
-  /// Expiry dates captured on a receipt, keyed by receiving item id. Only
+  /// Expiry dates captured on a receiving, keyed by receiving item id. Only
   /// includes items whose item tracks expiry.
   Future<Map<String, DateTime>> getExpiriesForReceiving(String receivingId) async {
     final itemIds = await (_db.selectOnly(_db.receivingItem)
@@ -290,7 +290,7 @@ class StockBatchService {
   static int _batchSeq = 0;
 
   /// Monotonic batch id: creation time + per-process sequence. Batches created
-  /// in the same receivedAt second (e.g. two lines of one receipt) must still
+  /// in the same receivedAt second (e.g. two lines of one receiving) must still
   /// consume oldest-first, so ids double as a deterministic creation-order
   /// tiebreaker. `microsecondsSinceEpoch` grows ~monotonically and the
   /// sequence suffix guarantees order when the clock is stable.

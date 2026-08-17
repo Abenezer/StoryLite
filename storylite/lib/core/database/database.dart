@@ -44,7 +44,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration {
@@ -53,9 +53,10 @@ class AppDatabase extends _$AppDatabase {
         await m.createAll();
       },
       onUpgrade: (m, from, to) async {
-        // v8 renamed Product→Item tables/columns. Early development: discard
-        // all existing data and recreate the current schema from scratch.
-        if (from < 8) {
+        // v9 added Item.description and renamed Receiving.receiptDate →
+        // receivingDate. Early development: discard all existing data and
+        // recreate the current schema from scratch.
+        if (from < 9) {
           final rows = await customSelect(
             "SELECT name FROM sqlite_master "
             "WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",

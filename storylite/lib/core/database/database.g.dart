@@ -1617,6 +1617,17 @@ class $ItemTable extends Item with TableInfo<$ItemTable, ItemData> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _categoryIdMeta = const VerificationMeta(
     'categoryId',
   );
@@ -1752,6 +1763,7 @@ class $ItemTable extends Item with TableInfo<$ItemTable, ItemData> {
   List<GeneratedColumn> get $columns => [
     id,
     name,
+    description,
     categoryId,
     unitId,
     costPrice,
@@ -1788,6 +1800,15 @@ class $ItemTable extends Item with TableInfo<$ItemTable, ItemData> {
       );
     } else if (isInserting) {
       context.missing(_nameMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
     }
     if (data.containsKey('category_id')) {
       context.handle(
@@ -1893,6 +1914,10 @@ class $ItemTable extends Item with TableInfo<$ItemTable, ItemData> {
         DriftSqlType.string,
         data['${effectivePrefix}name'],
       )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
       categoryId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}category_id'],
@@ -1949,6 +1974,7 @@ class $ItemTable extends Item with TableInfo<$ItemTable, ItemData> {
 class ItemData extends DataClass implements Insertable<ItemData> {
   final String id;
   final String name;
+  final String? description;
   final String? categoryId;
   final String unitId;
   final int costPrice;
@@ -1963,6 +1989,7 @@ class ItemData extends DataClass implements Insertable<ItemData> {
   const ItemData({
     required this.id,
     required this.name,
+    this.description,
     this.categoryId,
     required this.unitId,
     required this.costPrice,
@@ -1980,6 +2007,9 @@ class ItemData extends DataClass implements Insertable<ItemData> {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
     if (!nullToAbsent || categoryId != null) {
       map['category_id'] = Variable<String>(categoryId);
     }
@@ -2006,6 +2036,9 @@ class ItemData extends DataClass implements Insertable<ItemData> {
     return ItemCompanion(
       id: Value(id),
       name: Value(name),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
       categoryId: categoryId == null && nullToAbsent
           ? const Value.absent()
           : Value(categoryId),
@@ -2036,6 +2069,7 @@ class ItemData extends DataClass implements Insertable<ItemData> {
     return ItemData(
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
+      description: serializer.fromJson<String?>(json['description']),
       categoryId: serializer.fromJson<String?>(json['categoryId']),
       unitId: serializer.fromJson<String>(json['unitId']),
       costPrice: serializer.fromJson<int>(json['costPrice']),
@@ -2055,6 +2089,7 @@ class ItemData extends DataClass implements Insertable<ItemData> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
+      'description': serializer.toJson<String?>(description),
       'categoryId': serializer.toJson<String?>(categoryId),
       'unitId': serializer.toJson<String>(unitId),
       'costPrice': serializer.toJson<int>(costPrice),
@@ -2072,6 +2107,7 @@ class ItemData extends DataClass implements Insertable<ItemData> {
   ItemData copyWith({
     String? id,
     String? name,
+    Value<String?> description = const Value.absent(),
     Value<String?> categoryId = const Value.absent(),
     String? unitId,
     int? costPrice,
@@ -2086,6 +2122,7 @@ class ItemData extends DataClass implements Insertable<ItemData> {
   }) => ItemData(
     id: id ?? this.id,
     name: name ?? this.name,
+    description: description.present ? description.value : this.description,
     categoryId: categoryId.present ? categoryId.value : this.categoryId,
     unitId: unitId ?? this.unitId,
     costPrice: costPrice ?? this.costPrice,
@@ -2106,6 +2143,9 @@ class ItemData extends DataClass implements Insertable<ItemData> {
     return ItemData(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
       categoryId: data.categoryId.present
           ? data.categoryId.value
           : this.categoryId,
@@ -2137,6 +2177,7 @@ class ItemData extends DataClass implements Insertable<ItemData> {
     return (StringBuffer('ItemData(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('description: $description, ')
           ..write('categoryId: $categoryId, ')
           ..write('unitId: $unitId, ')
           ..write('costPrice: $costPrice, ')
@@ -2156,6 +2197,7 @@ class ItemData extends DataClass implements Insertable<ItemData> {
   int get hashCode => Object.hash(
     id,
     name,
+    description,
     categoryId,
     unitId,
     costPrice,
@@ -2174,6 +2216,7 @@ class ItemData extends DataClass implements Insertable<ItemData> {
       (other is ItemData &&
           other.id == this.id &&
           other.name == this.name &&
+          other.description == this.description &&
           other.categoryId == this.categoryId &&
           other.unitId == this.unitId &&
           other.costPrice == this.costPrice &&
@@ -2190,6 +2233,7 @@ class ItemData extends DataClass implements Insertable<ItemData> {
 class ItemCompanion extends UpdateCompanion<ItemData> {
   final Value<String> id;
   final Value<String> name;
+  final Value<String?> description;
   final Value<String?> categoryId;
   final Value<String> unitId;
   final Value<int> costPrice;
@@ -2205,6 +2249,7 @@ class ItemCompanion extends UpdateCompanion<ItemData> {
   const ItemCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
+    this.description = const Value.absent(),
     this.categoryId = const Value.absent(),
     this.unitId = const Value.absent(),
     this.costPrice = const Value.absent(),
@@ -2221,6 +2266,7 @@ class ItemCompanion extends UpdateCompanion<ItemData> {
   ItemCompanion.insert({
     required String id,
     required String name,
+    this.description = const Value.absent(),
     this.categoryId = const Value.absent(),
     required String unitId,
     required int costPrice,
@@ -2241,6 +2287,7 @@ class ItemCompanion extends UpdateCompanion<ItemData> {
   static Insertable<ItemData> custom({
     Expression<String>? id,
     Expression<String>? name,
+    Expression<String>? description,
     Expression<String>? categoryId,
     Expression<String>? unitId,
     Expression<int>? costPrice,
@@ -2257,6 +2304,7 @@ class ItemCompanion extends UpdateCompanion<ItemData> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
+      if (description != null) 'description': description,
       if (categoryId != null) 'category_id': categoryId,
       if (unitId != null) 'unit_id': unitId,
       if (costPrice != null) 'cost_price': costPrice,
@@ -2276,6 +2324,7 @@ class ItemCompanion extends UpdateCompanion<ItemData> {
   ItemCompanion copyWith({
     Value<String>? id,
     Value<String>? name,
+    Value<String?>? description,
     Value<String?>? categoryId,
     Value<String>? unitId,
     Value<int>? costPrice,
@@ -2292,6 +2341,7 @@ class ItemCompanion extends UpdateCompanion<ItemData> {
     return ItemCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
+      description: description ?? this.description,
       categoryId: categoryId ?? this.categoryId,
       unitId: unitId ?? this.unitId,
       costPrice: costPrice ?? this.costPrice,
@@ -2315,6 +2365,9 @@ class ItemCompanion extends UpdateCompanion<ItemData> {
     }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
     }
     if (categoryId.present) {
       map['category_id'] = Variable<String>(categoryId.value);
@@ -2360,6 +2413,7 @@ class ItemCompanion extends UpdateCompanion<ItemData> {
     return (StringBuffer('ItemCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('description: $description, ')
           ..write('categoryId: $categoryId, ')
           ..write('unitId: $unitId, ')
           ..write('costPrice: $costPrice, ')
@@ -4158,17 +4212,18 @@ class $ReceivingTable extends Receiving
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
-  static const VerificationMeta _receiptDateMeta = const VerificationMeta(
-    'receiptDate',
+  static const VerificationMeta _receivingDateMeta = const VerificationMeta(
+    'receivingDate',
   );
   @override
-  late final GeneratedColumn<DateTime> receiptDate = GeneratedColumn<DateTime>(
-    'receipt_date',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
+  late final GeneratedColumn<DateTime> receivingDate =
+      GeneratedColumn<DateTime>(
+        'receiving_date',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _createdByMeta = const VerificationMeta(
     'createdBy',
   );
@@ -4205,7 +4260,7 @@ class $ReceivingTable extends Receiving
     id,
     refNo,
     createdAt,
-    receiptDate,
+    receivingDate,
     createdBy,
     notes,
     supplierId,
@@ -4241,12 +4296,12 @@ class $ReceivingTable extends Receiving
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
     }
-    if (data.containsKey('receipt_date')) {
+    if (data.containsKey('receiving_date')) {
       context.handle(
-        _receiptDateMeta,
-        receiptDate.isAcceptableOrUnknown(
-          data['receipt_date']!,
-          _receiptDateMeta,
+        _receivingDateMeta,
+        receivingDate.isAcceptableOrUnknown(
+          data['receiving_date']!,
+          _receivingDateMeta,
         ),
       );
     }
@@ -4291,9 +4346,9 @@ class $ReceivingTable extends Receiving
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
-      receiptDate: attachedDatabase.typeMapping.read(
+      receivingDate: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
-        data['${effectivePrefix}receipt_date'],
+        data['${effectivePrefix}receiving_date'],
       ),
       createdBy: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -4320,7 +4375,7 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
   final String id;
   final String refNo;
   final DateTime createdAt;
-  final DateTime? receiptDate;
+  final DateTime? receivingDate;
   final String createdBy;
   final String? notes;
   final String? supplierId;
@@ -4328,7 +4383,7 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
     required this.id,
     required this.refNo,
     required this.createdAt,
-    this.receiptDate,
+    this.receivingDate,
     required this.createdBy,
     this.notes,
     this.supplierId,
@@ -4339,8 +4394,8 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
     map['id'] = Variable<String>(id);
     map['ref_no'] = Variable<String>(refNo);
     map['created_at'] = Variable<DateTime>(createdAt);
-    if (!nullToAbsent || receiptDate != null) {
-      map['receipt_date'] = Variable<DateTime>(receiptDate);
+    if (!nullToAbsent || receivingDate != null) {
+      map['receiving_date'] = Variable<DateTime>(receivingDate);
     }
     map['created_by'] = Variable<String>(createdBy);
     if (!nullToAbsent || notes != null) {
@@ -4357,9 +4412,9 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
       id: Value(id),
       refNo: Value(refNo),
       createdAt: Value(createdAt),
-      receiptDate: receiptDate == null && nullToAbsent
+      receivingDate: receivingDate == null && nullToAbsent
           ? const Value.absent()
-          : Value(receiptDate),
+          : Value(receivingDate),
       createdBy: Value(createdBy),
       notes: notes == null && nullToAbsent
           ? const Value.absent()
@@ -4379,7 +4434,7 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
       id: serializer.fromJson<String>(json['id']),
       refNo: serializer.fromJson<String>(json['refNo']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      receiptDate: serializer.fromJson<DateTime?>(json['receiptDate']),
+      receivingDate: serializer.fromJson<DateTime?>(json['receivingDate']),
       createdBy: serializer.fromJson<String>(json['createdBy']),
       notes: serializer.fromJson<String?>(json['notes']),
       supplierId: serializer.fromJson<String?>(json['supplierId']),
@@ -4392,7 +4447,7 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
       'id': serializer.toJson<String>(id),
       'refNo': serializer.toJson<String>(refNo),
       'createdAt': serializer.toJson<DateTime>(createdAt),
-      'receiptDate': serializer.toJson<DateTime?>(receiptDate),
+      'receivingDate': serializer.toJson<DateTime?>(receivingDate),
       'createdBy': serializer.toJson<String>(createdBy),
       'notes': serializer.toJson<String?>(notes),
       'supplierId': serializer.toJson<String?>(supplierId),
@@ -4403,7 +4458,7 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
     String? id,
     String? refNo,
     DateTime? createdAt,
-    Value<DateTime?> receiptDate = const Value.absent(),
+    Value<DateTime?> receivingDate = const Value.absent(),
     String? createdBy,
     Value<String?> notes = const Value.absent(),
     Value<String?> supplierId = const Value.absent(),
@@ -4411,7 +4466,9 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
     id: id ?? this.id,
     refNo: refNo ?? this.refNo,
     createdAt: createdAt ?? this.createdAt,
-    receiptDate: receiptDate.present ? receiptDate.value : this.receiptDate,
+    receivingDate: receivingDate.present
+        ? receivingDate.value
+        : this.receivingDate,
     createdBy: createdBy ?? this.createdBy,
     notes: notes.present ? notes.value : this.notes,
     supplierId: supplierId.present ? supplierId.value : this.supplierId,
@@ -4421,9 +4478,9 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
       id: data.id.present ? data.id.value : this.id,
       refNo: data.refNo.present ? data.refNo.value : this.refNo,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      receiptDate: data.receiptDate.present
-          ? data.receiptDate.value
-          : this.receiptDate,
+      receivingDate: data.receivingDate.present
+          ? data.receivingDate.value
+          : this.receivingDate,
       createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
       notes: data.notes.present ? data.notes.value : this.notes,
       supplierId: data.supplierId.present
@@ -4438,7 +4495,7 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
           ..write('id: $id, ')
           ..write('refNo: $refNo, ')
           ..write('createdAt: $createdAt, ')
-          ..write('receiptDate: $receiptDate, ')
+          ..write('receivingDate: $receivingDate, ')
           ..write('createdBy: $createdBy, ')
           ..write('notes: $notes, ')
           ..write('supplierId: $supplierId')
@@ -4451,7 +4508,7 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
     id,
     refNo,
     createdAt,
-    receiptDate,
+    receivingDate,
     createdBy,
     notes,
     supplierId,
@@ -4463,7 +4520,7 @@ class ReceivingData extends DataClass implements Insertable<ReceivingData> {
           other.id == this.id &&
           other.refNo == this.refNo &&
           other.createdAt == this.createdAt &&
-          other.receiptDate == this.receiptDate &&
+          other.receivingDate == this.receivingDate &&
           other.createdBy == this.createdBy &&
           other.notes == this.notes &&
           other.supplierId == this.supplierId);
@@ -4473,7 +4530,7 @@ class ReceivingCompanion extends UpdateCompanion<ReceivingData> {
   final Value<String> id;
   final Value<String> refNo;
   final Value<DateTime> createdAt;
-  final Value<DateTime?> receiptDate;
+  final Value<DateTime?> receivingDate;
   final Value<String> createdBy;
   final Value<String?> notes;
   final Value<String?> supplierId;
@@ -4482,7 +4539,7 @@ class ReceivingCompanion extends UpdateCompanion<ReceivingData> {
     this.id = const Value.absent(),
     this.refNo = const Value.absent(),
     this.createdAt = const Value.absent(),
-    this.receiptDate = const Value.absent(),
+    this.receivingDate = const Value.absent(),
     this.createdBy = const Value.absent(),
     this.notes = const Value.absent(),
     this.supplierId = const Value.absent(),
@@ -4492,7 +4549,7 @@ class ReceivingCompanion extends UpdateCompanion<ReceivingData> {
     required String id,
     required String refNo,
     this.createdAt = const Value.absent(),
-    this.receiptDate = const Value.absent(),
+    this.receivingDate = const Value.absent(),
     required String createdBy,
     this.notes = const Value.absent(),
     this.supplierId = const Value.absent(),
@@ -4504,7 +4561,7 @@ class ReceivingCompanion extends UpdateCompanion<ReceivingData> {
     Expression<String>? id,
     Expression<String>? refNo,
     Expression<DateTime>? createdAt,
-    Expression<DateTime>? receiptDate,
+    Expression<DateTime>? receivingDate,
     Expression<String>? createdBy,
     Expression<String>? notes,
     Expression<String>? supplierId,
@@ -4514,7 +4571,7 @@ class ReceivingCompanion extends UpdateCompanion<ReceivingData> {
       if (id != null) 'id': id,
       if (refNo != null) 'ref_no': refNo,
       if (createdAt != null) 'created_at': createdAt,
-      if (receiptDate != null) 'receipt_date': receiptDate,
+      if (receivingDate != null) 'receiving_date': receivingDate,
       if (createdBy != null) 'created_by': createdBy,
       if (notes != null) 'notes': notes,
       if (supplierId != null) 'supplier_id': supplierId,
@@ -4526,7 +4583,7 @@ class ReceivingCompanion extends UpdateCompanion<ReceivingData> {
     Value<String>? id,
     Value<String>? refNo,
     Value<DateTime>? createdAt,
-    Value<DateTime?>? receiptDate,
+    Value<DateTime?>? receivingDate,
     Value<String>? createdBy,
     Value<String?>? notes,
     Value<String?>? supplierId,
@@ -4536,7 +4593,7 @@ class ReceivingCompanion extends UpdateCompanion<ReceivingData> {
       id: id ?? this.id,
       refNo: refNo ?? this.refNo,
       createdAt: createdAt ?? this.createdAt,
-      receiptDate: receiptDate ?? this.receiptDate,
+      receivingDate: receivingDate ?? this.receivingDate,
       createdBy: createdBy ?? this.createdBy,
       notes: notes ?? this.notes,
       supplierId: supplierId ?? this.supplierId,
@@ -4556,8 +4613,8 @@ class ReceivingCompanion extends UpdateCompanion<ReceivingData> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
-    if (receiptDate.present) {
-      map['receipt_date'] = Variable<DateTime>(receiptDate.value);
+    if (receivingDate.present) {
+      map['receiving_date'] = Variable<DateTime>(receivingDate.value);
     }
     if (createdBy.present) {
       map['created_by'] = Variable<String>(createdBy.value);
@@ -4580,7 +4637,7 @@ class ReceivingCompanion extends UpdateCompanion<ReceivingData> {
           ..write('id: $id, ')
           ..write('refNo: $refNo, ')
           ..write('createdAt: $createdAt, ')
-          ..write('receiptDate: $receiptDate, ')
+          ..write('receivingDate: $receivingDate, ')
           ..write('createdBy: $createdBy, ')
           ..write('notes: $notes, ')
           ..write('supplierId: $supplierId, ')
@@ -11321,6 +11378,7 @@ typedef $$ItemTableCreateCompanionBuilder =
     ItemCompanion Function({
       required String id,
       required String name,
+      Value<String?> description,
       Value<String?> categoryId,
       required String unitId,
       required int costPrice,
@@ -11338,6 +11396,7 @@ typedef $$ItemTableUpdateCompanionBuilder =
     ItemCompanion Function({
       Value<String> id,
       Value<String> name,
+      Value<String?> description,
       Value<String?> categoryId,
       Value<String> unitId,
       Value<int> costPrice,
@@ -11367,6 +11426,11 @@ class $$ItemTableFilterComposer extends Composer<_$AppDatabase, $ItemTable> {
 
   ColumnFilters<String> get name => $composableBuilder(
     column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11444,6 +11508,11 @@ class $$ItemTableOrderingComposer extends Composer<_$AppDatabase, $ItemTable> {
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get categoryId => $composableBuilder(
     column: $table.categoryId,
     builder: (column) => ColumnOrderings(column),
@@ -11514,6 +11583,11 @@ class $$ItemTableAnnotationComposer
 
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get categoryId => $composableBuilder(
     column: $table.categoryId,
@@ -11591,6 +11665,7 @@ class $$ItemTableTableManager
               ({
                 Value<String> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
+                Value<String?> description = const Value.absent(),
                 Value<String?> categoryId = const Value.absent(),
                 Value<String> unitId = const Value.absent(),
                 Value<int> costPrice = const Value.absent(),
@@ -11606,6 +11681,7 @@ class $$ItemTableTableManager
               }) => ItemCompanion(
                 id: id,
                 name: name,
+                description: description,
                 categoryId: categoryId,
                 unitId: unitId,
                 costPrice: costPrice,
@@ -11623,6 +11699,7 @@ class $$ItemTableTableManager
               ({
                 required String id,
                 required String name,
+                Value<String?> description = const Value.absent(),
                 Value<String?> categoryId = const Value.absent(),
                 required String unitId,
                 required int costPrice,
@@ -11638,6 +11715,7 @@ class $$ItemTableTableManager
               }) => ItemCompanion.insert(
                 id: id,
                 name: name,
+                description: description,
                 categoryId: categoryId,
                 unitId: unitId,
                 costPrice: costPrice,
@@ -12594,7 +12672,7 @@ typedef $$ReceivingTableCreateCompanionBuilder =
       required String id,
       required String refNo,
       Value<DateTime> createdAt,
-      Value<DateTime?> receiptDate,
+      Value<DateTime?> receivingDate,
       required String createdBy,
       Value<String?> notes,
       Value<String?> supplierId,
@@ -12605,7 +12683,7 @@ typedef $$ReceivingTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> refNo,
       Value<DateTime> createdAt,
-      Value<DateTime?> receiptDate,
+      Value<DateTime?> receivingDate,
       Value<String> createdBy,
       Value<String?> notes,
       Value<String?> supplierId,
@@ -12636,8 +12714,8 @@ class $$ReceivingTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get receiptDate => $composableBuilder(
-    column: $table.receiptDate,
+  ColumnFilters<DateTime> get receivingDate => $composableBuilder(
+    column: $table.receivingDate,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -12681,8 +12759,8 @@ class $$ReceivingTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get receiptDate => $composableBuilder(
-    column: $table.receiptDate,
+  ColumnOrderings<DateTime> get receivingDate => $composableBuilder(
+    column: $table.receivingDate,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -12720,8 +12798,8 @@ class $$ReceivingTableAnnotationComposer
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get receiptDate => $composableBuilder(
-    column: $table.receiptDate,
+  GeneratedColumn<DateTime> get receivingDate => $composableBuilder(
+    column: $table.receivingDate,
     builder: (column) => column,
   );
 
@@ -12771,7 +12849,7 @@ class $$ReceivingTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> refNo = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime?> receiptDate = const Value.absent(),
+                Value<DateTime?> receivingDate = const Value.absent(),
                 Value<String> createdBy = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<String?> supplierId = const Value.absent(),
@@ -12780,7 +12858,7 @@ class $$ReceivingTableTableManager
                 id: id,
                 refNo: refNo,
                 createdAt: createdAt,
-                receiptDate: receiptDate,
+                receivingDate: receivingDate,
                 createdBy: createdBy,
                 notes: notes,
                 supplierId: supplierId,
@@ -12791,7 +12869,7 @@ class $$ReceivingTableTableManager
                 required String id,
                 required String refNo,
                 Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime?> receiptDate = const Value.absent(),
+                Value<DateTime?> receivingDate = const Value.absent(),
                 required String createdBy,
                 Value<String?> notes = const Value.absent(),
                 Value<String?> supplierId = const Value.absent(),
@@ -12800,7 +12878,7 @@ class $$ReceivingTableTableManager
                 id: id,
                 refNo: refNo,
                 createdAt: createdAt,
-                receiptDate: receiptDate,
+                receivingDate: receivingDate,
                 createdBy: createdBy,
                 notes: notes,
                 supplierId: supplierId,
