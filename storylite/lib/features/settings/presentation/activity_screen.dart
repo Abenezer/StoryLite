@@ -10,8 +10,8 @@ const _allEventTypes = <String>[
   'sale_voided',
   'receiving_created',
   'stock_adjusted',
-  'product_created',
-  'product_updated',
+  'item_created',
+  'item_updated',
   'category_created',
   'unit_created',
   'user_created',
@@ -63,10 +63,10 @@ class _ActivityScreenState extends State<ActivityScreen> {
         return l10n.eventReceivingCreated;
       case 'stock_adjusted':
         return l10n.eventStockAdjusted;
-      case 'product_created':
-        return l10n.eventProductCreated;
-      case 'product_updated':
-        return l10n.eventProductUpdated;
+      case 'item_created':
+        return l10n.eventItemCreated;
+      case 'item_updated':
+        return l10n.eventItemUpdated;
       case 'category_created':
         return l10n.eventCategoryCreated;
       case 'unit_created':
@@ -90,9 +90,9 @@ class _ActivityScreenState extends State<ActivityScreen> {
         return Icons.move_to_inbox;
       case 'stock_adjusted':
         return Icons.tune;
-      case 'product_created':
+      case 'item_created':
         return Icons.inventory_2;
-      case 'product_updated':
+      case 'item_updated':
         return Icons.edit;
       case 'category_created':
         return Icons.folder;

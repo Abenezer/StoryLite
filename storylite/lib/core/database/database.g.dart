@@ -659,12 +659,12 @@ class UserCompanion extends UpdateCompanion<UserData> {
   }
 }
 
-class $ProductCategoryTable extends ProductCategory
-    with TableInfo<$ProductCategoryTable, ProductCategoryData> {
+class $ItemCategoryTable extends ItemCategory
+    with TableInfo<$ItemCategoryTable, ItemCategoryData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $ProductCategoryTable(this.attachedDatabase, [this._alias]);
+  $ItemCategoryTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -742,10 +742,10 @@ class $ProductCategoryTable extends ProductCategory
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'product_category';
+  static const String $name = 'item_category';
   @override
   VerificationContext validateIntegrity(
-    Insertable<ProductCategoryData> instance, {
+    Insertable<ItemCategoryData> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -796,9 +796,9 @@ class $ProductCategoryTable extends ProductCategory
   @override
   Set<GeneratedColumn> get $primaryKey => const {};
   @override
-  ProductCategoryData map(Map<String, dynamic> data, {String? tablePrefix}) {
+  ItemCategoryData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return ProductCategoryData(
+    return ItemCategoryData(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -827,20 +827,20 @@ class $ProductCategoryTable extends ProductCategory
   }
 
   @override
-  $ProductCategoryTable createAlias(String alias) {
-    return $ProductCategoryTable(attachedDatabase, alias);
+  $ItemCategoryTable createAlias(String alias) {
+    return $ItemCategoryTable(attachedDatabase, alias);
   }
 }
 
-class ProductCategoryData extends DataClass
-    implements Insertable<ProductCategoryData> {
+class ItemCategoryData extends DataClass
+    implements Insertable<ItemCategoryData> {
   final String id;
   final String name;
   final int sortOrder;
   final DateTime createdAt;
   final String? createdBy;
   final String? createdByName;
-  const ProductCategoryData({
+  const ItemCategoryData({
     required this.id,
     required this.name,
     required this.sortOrder,
@@ -864,8 +864,8 @@ class ProductCategoryData extends DataClass
     return map;
   }
 
-  ProductCategoryCompanion toCompanion(bool nullToAbsent) {
-    return ProductCategoryCompanion(
+  ItemCategoryCompanion toCompanion(bool nullToAbsent) {
+    return ItemCategoryCompanion(
       id: Value(id),
       name: Value(name),
       sortOrder: Value(sortOrder),
@@ -879,12 +879,12 @@ class ProductCategoryData extends DataClass
     );
   }
 
-  factory ProductCategoryData.fromJson(
+  factory ItemCategoryData.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return ProductCategoryData(
+    return ItemCategoryData(
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
@@ -906,14 +906,14 @@ class ProductCategoryData extends DataClass
     };
   }
 
-  ProductCategoryData copyWith({
+  ItemCategoryData copyWith({
     String? id,
     String? name,
     int? sortOrder,
     DateTime? createdAt,
     Value<String?> createdBy = const Value.absent(),
     Value<String?> createdByName = const Value.absent(),
-  }) => ProductCategoryData(
+  }) => ItemCategoryData(
     id: id ?? this.id,
     name: name ?? this.name,
     sortOrder: sortOrder ?? this.sortOrder,
@@ -923,8 +923,8 @@ class ProductCategoryData extends DataClass
         ? createdByName.value
         : this.createdByName,
   );
-  ProductCategoryData copyWithCompanion(ProductCategoryCompanion data) {
-    return ProductCategoryData(
+  ItemCategoryData copyWithCompanion(ItemCategoryCompanion data) {
+    return ItemCategoryData(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
@@ -938,7 +938,7 @@ class ProductCategoryData extends DataClass
 
   @override
   String toString() {
-    return (StringBuffer('ProductCategoryData(')
+    return (StringBuffer('ItemCategoryData(')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('sortOrder: $sortOrder, ')
@@ -955,7 +955,7 @@ class ProductCategoryData extends DataClass
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is ProductCategoryData &&
+      (other is ItemCategoryData &&
           other.id == this.id &&
           other.name == this.name &&
           other.sortOrder == this.sortOrder &&
@@ -964,7 +964,7 @@ class ProductCategoryData extends DataClass
           other.createdByName == this.createdByName);
 }
 
-class ProductCategoryCompanion extends UpdateCompanion<ProductCategoryData> {
+class ItemCategoryCompanion extends UpdateCompanion<ItemCategoryData> {
   final Value<String> id;
   final Value<String> name;
   final Value<int> sortOrder;
@@ -972,7 +972,7 @@ class ProductCategoryCompanion extends UpdateCompanion<ProductCategoryData> {
   final Value<String?> createdBy;
   final Value<String?> createdByName;
   final Value<int> rowid;
-  const ProductCategoryCompanion({
+  const ItemCategoryCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.sortOrder = const Value.absent(),
@@ -981,7 +981,7 @@ class ProductCategoryCompanion extends UpdateCompanion<ProductCategoryData> {
     this.createdByName = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  ProductCategoryCompanion.insert({
+  ItemCategoryCompanion.insert({
     required String id,
     required String name,
     this.sortOrder = const Value.absent(),
@@ -991,7 +991,7 @@ class ProductCategoryCompanion extends UpdateCompanion<ProductCategoryData> {
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name);
-  static Insertable<ProductCategoryData> custom({
+  static Insertable<ItemCategoryData> custom({
     Expression<String>? id,
     Expression<String>? name,
     Expression<int>? sortOrder,
@@ -1011,7 +1011,7 @@ class ProductCategoryCompanion extends UpdateCompanion<ProductCategoryData> {
     });
   }
 
-  ProductCategoryCompanion copyWith({
+  ItemCategoryCompanion copyWith({
     Value<String>? id,
     Value<String>? name,
     Value<int>? sortOrder,
@@ -1020,7 +1020,7 @@ class ProductCategoryCompanion extends UpdateCompanion<ProductCategoryData> {
     Value<String?>? createdByName,
     Value<int>? rowid,
   }) {
-    return ProductCategoryCompanion(
+    return ItemCategoryCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
       sortOrder: sortOrder ?? this.sortOrder,
@@ -1060,7 +1060,7 @@ class ProductCategoryCompanion extends UpdateCompanion<ProductCategoryData> {
 
   @override
   String toString() {
-    return (StringBuffer('ProductCategoryCompanion(')
+    return (StringBuffer('ItemCategoryCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('sortOrder: $sortOrder, ')
@@ -1594,11 +1594,11 @@ class UnitCompanion extends UpdateCompanion<UnitData> {
   }
 }
 
-class $ProductTable extends Product with TableInfo<$ProductTable, ProductData> {
+class $ItemTable extends Item with TableInfo<$ItemTable, ItemData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $ProductTable(this.attachedDatabase, [this._alias]);
+  $ItemTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -1768,10 +1768,10 @@ class $ProductTable extends Product with TableInfo<$ProductTable, ProductData> {
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'product';
+  static const String $name = 'item';
   @override
   VerificationContext validateIntegrity(
-    Insertable<ProductData> instance, {
+    Insertable<ItemData> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -1882,9 +1882,9 @@ class $ProductTable extends Product with TableInfo<$ProductTable, ProductData> {
   @override
   Set<GeneratedColumn> get $primaryKey => const {};
   @override
-  ProductData map(Map<String, dynamic> data, {String? tablePrefix}) {
+  ItemData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return ProductData(
+    return ItemData(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -1941,12 +1941,12 @@ class $ProductTable extends Product with TableInfo<$ProductTable, ProductData> {
   }
 
   @override
-  $ProductTable createAlias(String alias) {
-    return $ProductTable(attachedDatabase, alias);
+  $ItemTable createAlias(String alias) {
+    return $ItemTable(attachedDatabase, alias);
   }
 }
 
-class ProductData extends DataClass implements Insertable<ProductData> {
+class ItemData extends DataClass implements Insertable<ItemData> {
   final String id;
   final String name;
   final String? categoryId;
@@ -1960,7 +1960,7 @@ class ProductData extends DataClass implements Insertable<ProductData> {
   final DateTime createdAt;
   final String? createdBy;
   final String? createdByName;
-  const ProductData({
+  const ItemData({
     required this.id,
     required this.name,
     this.categoryId,
@@ -2002,8 +2002,8 @@ class ProductData extends DataClass implements Insertable<ProductData> {
     return map;
   }
 
-  ProductCompanion toCompanion(bool nullToAbsent) {
-    return ProductCompanion(
+  ItemCompanion toCompanion(bool nullToAbsent) {
+    return ItemCompanion(
       id: Value(id),
       name: Value(name),
       categoryId: categoryId == null && nullToAbsent
@@ -2028,12 +2028,12 @@ class ProductData extends DataClass implements Insertable<ProductData> {
     );
   }
 
-  factory ProductData.fromJson(
+  factory ItemData.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return ProductData(
+    return ItemData(
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       categoryId: serializer.fromJson<String?>(json['categoryId']),
@@ -2069,7 +2069,7 @@ class ProductData extends DataClass implements Insertable<ProductData> {
     };
   }
 
-  ProductData copyWith({
+  ItemData copyWith({
     String? id,
     String? name,
     Value<String?> categoryId = const Value.absent(),
@@ -2083,7 +2083,7 @@ class ProductData extends DataClass implements Insertable<ProductData> {
     DateTime? createdAt,
     Value<String?> createdBy = const Value.absent(),
     Value<String?> createdByName = const Value.absent(),
-  }) => ProductData(
+  }) => ItemData(
     id: id ?? this.id,
     name: name ?? this.name,
     categoryId: categoryId.present ? categoryId.value : this.categoryId,
@@ -2102,8 +2102,8 @@ class ProductData extends DataClass implements Insertable<ProductData> {
         ? createdByName.value
         : this.createdByName,
   );
-  ProductData copyWithCompanion(ProductCompanion data) {
-    return ProductData(
+  ItemData copyWithCompanion(ItemCompanion data) {
+    return ItemData(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       categoryId: data.categoryId.present
@@ -2134,7 +2134,7 @@ class ProductData extends DataClass implements Insertable<ProductData> {
 
   @override
   String toString() {
-    return (StringBuffer('ProductData(')
+    return (StringBuffer('ItemData(')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('categoryId: $categoryId, ')
@@ -2171,7 +2171,7 @@ class ProductData extends DataClass implements Insertable<ProductData> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is ProductData &&
+      (other is ItemData &&
           other.id == this.id &&
           other.name == this.name &&
           other.categoryId == this.categoryId &&
@@ -2187,7 +2187,7 @@ class ProductData extends DataClass implements Insertable<ProductData> {
           other.createdByName == this.createdByName);
 }
 
-class ProductCompanion extends UpdateCompanion<ProductData> {
+class ItemCompanion extends UpdateCompanion<ItemData> {
   final Value<String> id;
   final Value<String> name;
   final Value<String?> categoryId;
@@ -2202,7 +2202,7 @@ class ProductCompanion extends UpdateCompanion<ProductData> {
   final Value<String?> createdBy;
   final Value<String?> createdByName;
   final Value<int> rowid;
-  const ProductCompanion({
+  const ItemCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.categoryId = const Value.absent(),
@@ -2218,7 +2218,7 @@ class ProductCompanion extends UpdateCompanion<ProductData> {
     this.createdByName = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  ProductCompanion.insert({
+  ItemCompanion.insert({
     required String id,
     required String name,
     this.categoryId = const Value.absent(),
@@ -2238,7 +2238,7 @@ class ProductCompanion extends UpdateCompanion<ProductData> {
        unitId = Value(unitId),
        costPrice = Value(costPrice),
        sellingPrice = Value(sellingPrice);
-  static Insertable<ProductData> custom({
+  static Insertable<ItemData> custom({
     Expression<String>? id,
     Expression<String>? name,
     Expression<String>? categoryId,
@@ -2273,7 +2273,7 @@ class ProductCompanion extends UpdateCompanion<ProductData> {
     });
   }
 
-  ProductCompanion copyWith({
+  ItemCompanion copyWith({
     Value<String>? id,
     Value<String>? name,
     Value<String?>? categoryId,
@@ -2289,7 +2289,7 @@ class ProductCompanion extends UpdateCompanion<ProductData> {
     Value<String?>? createdByName,
     Value<int>? rowid,
   }) {
-    return ProductCompanion(
+    return ItemCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
       categoryId: categoryId ?? this.categoryId,
@@ -2357,7 +2357,7 @@ class ProductCompanion extends UpdateCompanion<ProductData> {
 
   @override
   String toString() {
-    return (StringBuffer('ProductCompanion(')
+    return (StringBuffer('ItemCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('categoryId: $categoryId, ')
@@ -3450,23 +3450,21 @@ class $SaleItemTable extends SaleItem
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _productIdMeta = const VerificationMeta(
-    'productId',
-  );
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
   @override
-  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
-    'product_id',
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _productNameMeta = const VerificationMeta(
-    'productName',
+  static const VerificationMeta _itemNameMeta = const VerificationMeta(
+    'itemName',
   );
   @override
-  late final GeneratedColumn<String> productName = GeneratedColumn<String>(
-    'product_name',
+  late final GeneratedColumn<String> itemName = GeneratedColumn<String>(
+    'item_name',
     aliasedName,
     false,
     type: DriftSqlType.string,
@@ -3561,8 +3559,8 @@ class $SaleItemTable extends SaleItem
   List<GeneratedColumn> get $columns => [
     id,
     saleId,
-    productId,
-    productName,
+    itemId,
+    itemName,
     quantity,
     unitPrice,
     costPrice,
@@ -3597,24 +3595,21 @@ class $SaleItemTable extends SaleItem
     } else if (isInserting) {
       context.missing(_saleIdMeta);
     }
-    if (data.containsKey('product_id')) {
+    if (data.containsKey('item_id')) {
       context.handle(
-        _productIdMeta,
-        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
       );
     } else if (isInserting) {
-      context.missing(_productIdMeta);
+      context.missing(_itemIdMeta);
     }
-    if (data.containsKey('product_name')) {
+    if (data.containsKey('item_name')) {
       context.handle(
-        _productNameMeta,
-        productName.isAcceptableOrUnknown(
-          data['product_name']!,
-          _productNameMeta,
-        ),
+        _itemNameMeta,
+        itemName.isAcceptableOrUnknown(data['item_name']!, _itemNameMeta),
       );
     } else if (isInserting) {
-      context.missing(_productNameMeta);
+      context.missing(_itemNameMeta);
     }
     if (data.containsKey('quantity')) {
       context.handle(
@@ -3695,13 +3690,13 @@ class $SaleItemTable extends SaleItem
         DriftSqlType.string,
         data['${effectivePrefix}sale_id'],
       )!,
-      productId: attachedDatabase.typeMapping.read(
+      itemId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}product_id'],
+        data['${effectivePrefix}item_id'],
       )!,
-      productName: attachedDatabase.typeMapping.read(
+      itemName: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}product_name'],
+        data['${effectivePrefix}item_name'],
       )!,
       quantity: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
@@ -3747,8 +3742,8 @@ class $SaleItemTable extends SaleItem
 class SaleItemData extends DataClass implements Insertable<SaleItemData> {
   final String id;
   final String saleId;
-  final String productId;
-  final String productName;
+  final String itemId;
+  final String itemName;
   final double quantity;
   final int unitPrice;
   final int costPrice;
@@ -3760,8 +3755,8 @@ class SaleItemData extends DataClass implements Insertable<SaleItemData> {
   const SaleItemData({
     required this.id,
     required this.saleId,
-    required this.productId,
-    required this.productName,
+    required this.itemId,
+    required this.itemName,
     required this.quantity,
     required this.unitPrice,
     required this.costPrice,
@@ -3776,8 +3771,8 @@ class SaleItemData extends DataClass implements Insertable<SaleItemData> {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['sale_id'] = Variable<String>(saleId);
-    map['product_id'] = Variable<String>(productId);
-    map['product_name'] = Variable<String>(productName);
+    map['item_id'] = Variable<String>(itemId);
+    map['item_name'] = Variable<String>(itemName);
     map['quantity'] = Variable<double>(quantity);
     map['unit_price'] = Variable<int>(unitPrice);
     map['cost_price'] = Variable<int>(costPrice);
@@ -3793,8 +3788,8 @@ class SaleItemData extends DataClass implements Insertable<SaleItemData> {
     return SaleItemCompanion(
       id: Value(id),
       saleId: Value(saleId),
-      productId: Value(productId),
-      productName: Value(productName),
+      itemId: Value(itemId),
+      itemName: Value(itemName),
       quantity: Value(quantity),
       unitPrice: Value(unitPrice),
       costPrice: Value(costPrice),
@@ -3814,8 +3809,8 @@ class SaleItemData extends DataClass implements Insertable<SaleItemData> {
     return SaleItemData(
       id: serializer.fromJson<String>(json['id']),
       saleId: serializer.fromJson<String>(json['saleId']),
-      productId: serializer.fromJson<String>(json['productId']),
-      productName: serializer.fromJson<String>(json['productName']),
+      itemId: serializer.fromJson<String>(json['itemId']),
+      itemName: serializer.fromJson<String>(json['itemName']),
       quantity: serializer.fromJson<double>(json['quantity']),
       unitPrice: serializer.fromJson<int>(json['unitPrice']),
       costPrice: serializer.fromJson<int>(json['costPrice']),
@@ -3832,8 +3827,8 @@ class SaleItemData extends DataClass implements Insertable<SaleItemData> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'saleId': serializer.toJson<String>(saleId),
-      'productId': serializer.toJson<String>(productId),
-      'productName': serializer.toJson<String>(productName),
+      'itemId': serializer.toJson<String>(itemId),
+      'itemName': serializer.toJson<String>(itemName),
       'quantity': serializer.toJson<double>(quantity),
       'unitPrice': serializer.toJson<int>(unitPrice),
       'costPrice': serializer.toJson<int>(costPrice),
@@ -3848,8 +3843,8 @@ class SaleItemData extends DataClass implements Insertable<SaleItemData> {
   SaleItemData copyWith({
     String? id,
     String? saleId,
-    String? productId,
-    String? productName,
+    String? itemId,
+    String? itemName,
     double? quantity,
     int? unitPrice,
     int? costPrice,
@@ -3861,8 +3856,8 @@ class SaleItemData extends DataClass implements Insertable<SaleItemData> {
   }) => SaleItemData(
     id: id ?? this.id,
     saleId: saleId ?? this.saleId,
-    productId: productId ?? this.productId,
-    productName: productName ?? this.productName,
+    itemId: itemId ?? this.itemId,
+    itemName: itemName ?? this.itemName,
     quantity: quantity ?? this.quantity,
     unitPrice: unitPrice ?? this.unitPrice,
     costPrice: costPrice ?? this.costPrice,
@@ -3876,10 +3871,8 @@ class SaleItemData extends DataClass implements Insertable<SaleItemData> {
     return SaleItemData(
       id: data.id.present ? data.id.value : this.id,
       saleId: data.saleId.present ? data.saleId.value : this.saleId,
-      productId: data.productId.present ? data.productId.value : this.productId,
-      productName: data.productName.present
-          ? data.productName.value
-          : this.productName,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      itemName: data.itemName.present ? data.itemName.value : this.itemName,
       quantity: data.quantity.present ? data.quantity.value : this.quantity,
       unitPrice: data.unitPrice.present ? data.unitPrice.value : this.unitPrice,
       costPrice: data.costPrice.present ? data.costPrice.value : this.costPrice,
@@ -3898,8 +3891,8 @@ class SaleItemData extends DataClass implements Insertable<SaleItemData> {
     return (StringBuffer('SaleItemData(')
           ..write('id: $id, ')
           ..write('saleId: $saleId, ')
-          ..write('productId: $productId, ')
-          ..write('productName: $productName, ')
+          ..write('itemId: $itemId, ')
+          ..write('itemName: $itemName, ')
           ..write('quantity: $quantity, ')
           ..write('unitPrice: $unitPrice, ')
           ..write('costPrice: $costPrice, ')
@@ -3916,8 +3909,8 @@ class SaleItemData extends DataClass implements Insertable<SaleItemData> {
   int get hashCode => Object.hash(
     id,
     saleId,
-    productId,
-    productName,
+    itemId,
+    itemName,
     quantity,
     unitPrice,
     costPrice,
@@ -3933,8 +3926,8 @@ class SaleItemData extends DataClass implements Insertable<SaleItemData> {
       (other is SaleItemData &&
           other.id == this.id &&
           other.saleId == this.saleId &&
-          other.productId == this.productId &&
-          other.productName == this.productName &&
+          other.itemId == this.itemId &&
+          other.itemName == this.itemName &&
           other.quantity == this.quantity &&
           other.unitPrice == this.unitPrice &&
           other.costPrice == this.costPrice &&
@@ -3948,8 +3941,8 @@ class SaleItemData extends DataClass implements Insertable<SaleItemData> {
 class SaleItemCompanion extends UpdateCompanion<SaleItemData> {
   final Value<String> id;
   final Value<String> saleId;
-  final Value<String> productId;
-  final Value<String> productName;
+  final Value<String> itemId;
+  final Value<String> itemName;
   final Value<double> quantity;
   final Value<int> unitPrice;
   final Value<int> costPrice;
@@ -3962,8 +3955,8 @@ class SaleItemCompanion extends UpdateCompanion<SaleItemData> {
   const SaleItemCompanion({
     this.id = const Value.absent(),
     this.saleId = const Value.absent(),
-    this.productId = const Value.absent(),
-    this.productName = const Value.absent(),
+    this.itemId = const Value.absent(),
+    this.itemName = const Value.absent(),
     this.quantity = const Value.absent(),
     this.unitPrice = const Value.absent(),
     this.costPrice = const Value.absent(),
@@ -3977,8 +3970,8 @@ class SaleItemCompanion extends UpdateCompanion<SaleItemData> {
   SaleItemCompanion.insert({
     required String id,
     required String saleId,
-    required String productId,
-    required String productName,
+    required String itemId,
+    required String itemName,
     required double quantity,
     required int unitPrice,
     required int costPrice,
@@ -3990,8 +3983,8 @@ class SaleItemCompanion extends UpdateCompanion<SaleItemData> {
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        saleId = Value(saleId),
-       productId = Value(productId),
-       productName = Value(productName),
+       itemId = Value(itemId),
+       itemName = Value(itemName),
        quantity = Value(quantity),
        unitPrice = Value(unitPrice),
        costPrice = Value(costPrice),
@@ -4002,8 +3995,8 @@ class SaleItemCompanion extends UpdateCompanion<SaleItemData> {
   static Insertable<SaleItemData> custom({
     Expression<String>? id,
     Expression<String>? saleId,
-    Expression<String>? productId,
-    Expression<String>? productName,
+    Expression<String>? itemId,
+    Expression<String>? itemName,
     Expression<double>? quantity,
     Expression<int>? unitPrice,
     Expression<int>? costPrice,
@@ -4017,8 +4010,8 @@ class SaleItemCompanion extends UpdateCompanion<SaleItemData> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (saleId != null) 'sale_id': saleId,
-      if (productId != null) 'product_id': productId,
-      if (productName != null) 'product_name': productName,
+      if (itemId != null) 'item_id': itemId,
+      if (itemName != null) 'item_name': itemName,
       if (quantity != null) 'quantity': quantity,
       if (unitPrice != null) 'unit_price': unitPrice,
       if (costPrice != null) 'cost_price': costPrice,
@@ -4034,8 +4027,8 @@ class SaleItemCompanion extends UpdateCompanion<SaleItemData> {
   SaleItemCompanion copyWith({
     Value<String>? id,
     Value<String>? saleId,
-    Value<String>? productId,
-    Value<String>? productName,
+    Value<String>? itemId,
+    Value<String>? itemName,
     Value<double>? quantity,
     Value<int>? unitPrice,
     Value<int>? costPrice,
@@ -4049,8 +4042,8 @@ class SaleItemCompanion extends UpdateCompanion<SaleItemData> {
     return SaleItemCompanion(
       id: id ?? this.id,
       saleId: saleId ?? this.saleId,
-      productId: productId ?? this.productId,
-      productName: productName ?? this.productName,
+      itemId: itemId ?? this.itemId,
+      itemName: itemName ?? this.itemName,
       quantity: quantity ?? this.quantity,
       unitPrice: unitPrice ?? this.unitPrice,
       costPrice: costPrice ?? this.costPrice,
@@ -4072,11 +4065,11 @@ class SaleItemCompanion extends UpdateCompanion<SaleItemData> {
     if (saleId.present) {
       map['sale_id'] = Variable<String>(saleId.value);
     }
-    if (productId.present) {
-      map['product_id'] = Variable<String>(productId.value);
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
     }
-    if (productName.present) {
-      map['product_name'] = Variable<String>(productName.value);
+    if (itemName.present) {
+      map['item_name'] = Variable<String>(itemName.value);
     }
     if (quantity.present) {
       map['quantity'] = Variable<double>(quantity.value);
@@ -4113,8 +4106,8 @@ class SaleItemCompanion extends UpdateCompanion<SaleItemData> {
     return (StringBuffer('SaleItemCompanion(')
           ..write('id: $id, ')
           ..write('saleId: $saleId, ')
-          ..write('productId: $productId, ')
-          ..write('productName: $productName, ')
+          ..write('itemId: $itemId, ')
+          ..write('itemName: $itemName, ')
           ..write('quantity: $quantity, ')
           ..write('unitPrice: $unitPrice, ')
           ..write('costPrice: $costPrice, ')
@@ -4623,23 +4616,21 @@ class $ReceivingItemTable extends ReceivingItem
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _productIdMeta = const VerificationMeta(
-    'productId',
-  );
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
   @override
-  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
-    'product_id',
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _productNameMeta = const VerificationMeta(
-    'productName',
+  static const VerificationMeta _itemNameMeta = const VerificationMeta(
+    'itemName',
   );
   @override
-  late final GeneratedColumn<String> productName = GeneratedColumn<String>(
-    'product_name',
+  late final GeneratedColumn<String> itemName = GeneratedColumn<String>(
+    'item_name',
     aliasedName,
     false,
     type: DriftSqlType.string,
@@ -4702,8 +4693,8 @@ class $ReceivingItemTable extends ReceivingItem
   List<GeneratedColumn> get $columns => [
     id,
     receivingId,
-    productId,
-    productName,
+    itemId,
+    itemName,
     quantity,
     costPrice,
     unitId,
@@ -4738,24 +4729,21 @@ class $ReceivingItemTable extends ReceivingItem
     } else if (isInserting) {
       context.missing(_receivingIdMeta);
     }
-    if (data.containsKey('product_id')) {
+    if (data.containsKey('item_id')) {
       context.handle(
-        _productIdMeta,
-        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
       );
     } else if (isInserting) {
-      context.missing(_productIdMeta);
+      context.missing(_itemIdMeta);
     }
-    if (data.containsKey('product_name')) {
+    if (data.containsKey('item_name')) {
       context.handle(
-        _productNameMeta,
-        productName.isAcceptableOrUnknown(
-          data['product_name']!,
-          _productNameMeta,
-        ),
+        _itemNameMeta,
+        itemName.isAcceptableOrUnknown(data['item_name']!, _itemNameMeta),
       );
     } else if (isInserting) {
-      context.missing(_productNameMeta);
+      context.missing(_itemNameMeta);
     }
     if (data.containsKey('quantity')) {
       context.handle(
@@ -4814,13 +4802,13 @@ class $ReceivingItemTable extends ReceivingItem
         DriftSqlType.string,
         data['${effectivePrefix}receiving_id'],
       )!,
-      productId: attachedDatabase.typeMapping.read(
+      itemId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}product_id'],
+        data['${effectivePrefix}item_id'],
       )!,
-      productName: attachedDatabase.typeMapping.read(
+      itemName: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}product_name'],
+        data['${effectivePrefix}item_name'],
       )!,
       quantity: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
@@ -4855,8 +4843,8 @@ class ReceivingItemData extends DataClass
     implements Insertable<ReceivingItemData> {
   final String id;
   final String receivingId;
-  final String productId;
-  final String productName;
+  final String itemId;
+  final String itemName;
   final double quantity;
   final int costPrice;
   final String unitId;
@@ -4865,8 +4853,8 @@ class ReceivingItemData extends DataClass
   const ReceivingItemData({
     required this.id,
     required this.receivingId,
-    required this.productId,
-    required this.productName,
+    required this.itemId,
+    required this.itemName,
     required this.quantity,
     required this.costPrice,
     required this.unitId,
@@ -4878,8 +4866,8 @@ class ReceivingItemData extends DataClass
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['receiving_id'] = Variable<String>(receivingId);
-    map['product_id'] = Variable<String>(productId);
-    map['product_name'] = Variable<String>(productName);
+    map['item_id'] = Variable<String>(itemId);
+    map['item_name'] = Variable<String>(itemName);
     map['quantity'] = Variable<double>(quantity);
     map['cost_price'] = Variable<int>(costPrice);
     map['unit_id'] = Variable<String>(unitId);
@@ -4892,8 +4880,8 @@ class ReceivingItemData extends DataClass
     return ReceivingItemCompanion(
       id: Value(id),
       receivingId: Value(receivingId),
-      productId: Value(productId),
-      productName: Value(productName),
+      itemId: Value(itemId),
+      itemName: Value(itemName),
       quantity: Value(quantity),
       costPrice: Value(costPrice),
       unitId: Value(unitId),
@@ -4910,8 +4898,8 @@ class ReceivingItemData extends DataClass
     return ReceivingItemData(
       id: serializer.fromJson<String>(json['id']),
       receivingId: serializer.fromJson<String>(json['receivingId']),
-      productId: serializer.fromJson<String>(json['productId']),
-      productName: serializer.fromJson<String>(json['productName']),
+      itemId: serializer.fromJson<String>(json['itemId']),
+      itemName: serializer.fromJson<String>(json['itemName']),
       quantity: serializer.fromJson<double>(json['quantity']),
       costPrice: serializer.fromJson<int>(json['costPrice']),
       unitId: serializer.fromJson<String>(json['unitId']),
@@ -4925,8 +4913,8 @@ class ReceivingItemData extends DataClass
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'receivingId': serializer.toJson<String>(receivingId),
-      'productId': serializer.toJson<String>(productId),
-      'productName': serializer.toJson<String>(productName),
+      'itemId': serializer.toJson<String>(itemId),
+      'itemName': serializer.toJson<String>(itemName),
       'quantity': serializer.toJson<double>(quantity),
       'costPrice': serializer.toJson<int>(costPrice),
       'unitId': serializer.toJson<String>(unitId),
@@ -4938,8 +4926,8 @@ class ReceivingItemData extends DataClass
   ReceivingItemData copyWith({
     String? id,
     String? receivingId,
-    String? productId,
-    String? productName,
+    String? itemId,
+    String? itemName,
     double? quantity,
     int? costPrice,
     String? unitId,
@@ -4948,8 +4936,8 @@ class ReceivingItemData extends DataClass
   }) => ReceivingItemData(
     id: id ?? this.id,
     receivingId: receivingId ?? this.receivingId,
-    productId: productId ?? this.productId,
-    productName: productName ?? this.productName,
+    itemId: itemId ?? this.itemId,
+    itemName: itemName ?? this.itemName,
     quantity: quantity ?? this.quantity,
     costPrice: costPrice ?? this.costPrice,
     unitId: unitId ?? this.unitId,
@@ -4962,10 +4950,8 @@ class ReceivingItemData extends DataClass
       receivingId: data.receivingId.present
           ? data.receivingId.value
           : this.receivingId,
-      productId: data.productId.present ? data.productId.value : this.productId,
-      productName: data.productName.present
-          ? data.productName.value
-          : this.productName,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      itemName: data.itemName.present ? data.itemName.value : this.itemName,
       quantity: data.quantity.present ? data.quantity.value : this.quantity,
       costPrice: data.costPrice.present ? data.costPrice.value : this.costPrice,
       unitId: data.unitId.present ? data.unitId.value : this.unitId,
@@ -4981,8 +4967,8 @@ class ReceivingItemData extends DataClass
     return (StringBuffer('ReceivingItemData(')
           ..write('id: $id, ')
           ..write('receivingId: $receivingId, ')
-          ..write('productId: $productId, ')
-          ..write('productName: $productName, ')
+          ..write('itemId: $itemId, ')
+          ..write('itemName: $itemName, ')
           ..write('quantity: $quantity, ')
           ..write('costPrice: $costPrice, ')
           ..write('unitId: $unitId, ')
@@ -4996,8 +4982,8 @@ class ReceivingItemData extends DataClass
   int get hashCode => Object.hash(
     id,
     receivingId,
-    productId,
-    productName,
+    itemId,
+    itemName,
     quantity,
     costPrice,
     unitId,
@@ -5010,8 +4996,8 @@ class ReceivingItemData extends DataClass
       (other is ReceivingItemData &&
           other.id == this.id &&
           other.receivingId == this.receivingId &&
-          other.productId == this.productId &&
-          other.productName == this.productName &&
+          other.itemId == this.itemId &&
+          other.itemName == this.itemName &&
           other.quantity == this.quantity &&
           other.costPrice == this.costPrice &&
           other.unitId == this.unitId &&
@@ -5022,8 +5008,8 @@ class ReceivingItemData extends DataClass
 class ReceivingItemCompanion extends UpdateCompanion<ReceivingItemData> {
   final Value<String> id;
   final Value<String> receivingId;
-  final Value<String> productId;
-  final Value<String> productName;
+  final Value<String> itemId;
+  final Value<String> itemName;
   final Value<double> quantity;
   final Value<int> costPrice;
   final Value<String> unitId;
@@ -5033,8 +5019,8 @@ class ReceivingItemCompanion extends UpdateCompanion<ReceivingItemData> {
   const ReceivingItemCompanion({
     this.id = const Value.absent(),
     this.receivingId = const Value.absent(),
-    this.productId = const Value.absent(),
-    this.productName = const Value.absent(),
+    this.itemId = const Value.absent(),
+    this.itemName = const Value.absent(),
     this.quantity = const Value.absent(),
     this.costPrice = const Value.absent(),
     this.unitId = const Value.absent(),
@@ -5045,8 +5031,8 @@ class ReceivingItemCompanion extends UpdateCompanion<ReceivingItemData> {
   ReceivingItemCompanion.insert({
     required String id,
     required String receivingId,
-    required String productId,
-    required String productName,
+    required String itemId,
+    required String itemName,
     required double quantity,
     required int costPrice,
     required String unitId,
@@ -5055,8 +5041,8 @@ class ReceivingItemCompanion extends UpdateCompanion<ReceivingItemData> {
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        receivingId = Value(receivingId),
-       productId = Value(productId),
-       productName = Value(productName),
+       itemId = Value(itemId),
+       itemName = Value(itemName),
        quantity = Value(quantity),
        costPrice = Value(costPrice),
        unitId = Value(unitId),
@@ -5065,8 +5051,8 @@ class ReceivingItemCompanion extends UpdateCompanion<ReceivingItemData> {
   static Insertable<ReceivingItemData> custom({
     Expression<String>? id,
     Expression<String>? receivingId,
-    Expression<String>? productId,
-    Expression<String>? productName,
+    Expression<String>? itemId,
+    Expression<String>? itemName,
     Expression<double>? quantity,
     Expression<int>? costPrice,
     Expression<String>? unitId,
@@ -5077,8 +5063,8 @@ class ReceivingItemCompanion extends UpdateCompanion<ReceivingItemData> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (receivingId != null) 'receiving_id': receivingId,
-      if (productId != null) 'product_id': productId,
-      if (productName != null) 'product_name': productName,
+      if (itemId != null) 'item_id': itemId,
+      if (itemName != null) 'item_name': itemName,
       if (quantity != null) 'quantity': quantity,
       if (costPrice != null) 'cost_price': costPrice,
       if (unitId != null) 'unit_id': unitId,
@@ -5091,8 +5077,8 @@ class ReceivingItemCompanion extends UpdateCompanion<ReceivingItemData> {
   ReceivingItemCompanion copyWith({
     Value<String>? id,
     Value<String>? receivingId,
-    Value<String>? productId,
-    Value<String>? productName,
+    Value<String>? itemId,
+    Value<String>? itemName,
     Value<double>? quantity,
     Value<int>? costPrice,
     Value<String>? unitId,
@@ -5103,8 +5089,8 @@ class ReceivingItemCompanion extends UpdateCompanion<ReceivingItemData> {
     return ReceivingItemCompanion(
       id: id ?? this.id,
       receivingId: receivingId ?? this.receivingId,
-      productId: productId ?? this.productId,
-      productName: productName ?? this.productName,
+      itemId: itemId ?? this.itemId,
+      itemName: itemName ?? this.itemName,
       quantity: quantity ?? this.quantity,
       costPrice: costPrice ?? this.costPrice,
       unitId: unitId ?? this.unitId,
@@ -5123,11 +5109,11 @@ class ReceivingItemCompanion extends UpdateCompanion<ReceivingItemData> {
     if (receivingId.present) {
       map['receiving_id'] = Variable<String>(receivingId.value);
     }
-    if (productId.present) {
-      map['product_id'] = Variable<String>(productId.value);
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
     }
-    if (productName.present) {
-      map['product_name'] = Variable<String>(productName.value);
+    if (itemName.present) {
+      map['item_name'] = Variable<String>(itemName.value);
     }
     if (quantity.present) {
       map['quantity'] = Variable<double>(quantity.value);
@@ -5155,8 +5141,8 @@ class ReceivingItemCompanion extends UpdateCompanion<ReceivingItemData> {
     return (StringBuffer('ReceivingItemCompanion(')
           ..write('id: $id, ')
           ..write('receivingId: $receivingId, ')
-          ..write('productId: $productId, ')
-          ..write('productName: $productName, ')
+          ..write('itemId: $itemId, ')
+          ..write('itemName: $itemName, ')
           ..write('quantity: $quantity, ')
           ..write('costPrice: $costPrice, ')
           ..write('unitId: $unitId, ')
@@ -5919,12 +5905,10 @@ class $StockMovementTable extends StockMovement
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _productIdMeta = const VerificationMeta(
-    'productId',
-  );
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
   @override
-  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
-    'product_id',
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
@@ -5987,7 +5971,7 @@ class $StockMovementTable extends StockMovement
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    productId,
+    itemId,
     quantityChange,
     type,
     referenceType,
@@ -6011,13 +5995,13 @@ class $StockMovementTable extends StockMovement
     } else if (isInserting) {
       context.missing(_idMeta);
     }
-    if (data.containsKey('product_id')) {
+    if (data.containsKey('item_id')) {
       context.handle(
-        _productIdMeta,
-        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
       );
     } else if (isInserting) {
-      context.missing(_productIdMeta);
+      context.missing(_itemIdMeta);
     }
     if (data.containsKey('quantity_change')) {
       context.handle(
@@ -6079,9 +6063,9 @@ class $StockMovementTable extends StockMovement
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
-      productId: attachedDatabase.typeMapping.read(
+      itemId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}product_id'],
+        data['${effectivePrefix}item_id'],
       )!,
       quantityChange: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
@@ -6115,7 +6099,7 @@ class $StockMovementTable extends StockMovement
 class StockMovementData extends DataClass
     implements Insertable<StockMovementData> {
   final String id;
-  final String productId;
+  final String itemId;
   final double quantityChange;
   final String type;
   final String referenceType;
@@ -6123,7 +6107,7 @@ class StockMovementData extends DataClass
   final DateTime createdAt;
   const StockMovementData({
     required this.id,
-    required this.productId,
+    required this.itemId,
     required this.quantityChange,
     required this.type,
     required this.referenceType,
@@ -6134,7 +6118,7 @@ class StockMovementData extends DataClass
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    map['product_id'] = Variable<String>(productId);
+    map['item_id'] = Variable<String>(itemId);
     map['quantity_change'] = Variable<double>(quantityChange);
     map['type'] = Variable<String>(type);
     map['reference_type'] = Variable<String>(referenceType);
@@ -6146,7 +6130,7 @@ class StockMovementData extends DataClass
   StockMovementCompanion toCompanion(bool nullToAbsent) {
     return StockMovementCompanion(
       id: Value(id),
-      productId: Value(productId),
+      itemId: Value(itemId),
       quantityChange: Value(quantityChange),
       type: Value(type),
       referenceType: Value(referenceType),
@@ -6162,7 +6146,7 @@ class StockMovementData extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return StockMovementData(
       id: serializer.fromJson<String>(json['id']),
-      productId: serializer.fromJson<String>(json['productId']),
+      itemId: serializer.fromJson<String>(json['itemId']),
       quantityChange: serializer.fromJson<double>(json['quantityChange']),
       type: serializer.fromJson<String>(json['type']),
       referenceType: serializer.fromJson<String>(json['referenceType']),
@@ -6175,7 +6159,7 @@ class StockMovementData extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'productId': serializer.toJson<String>(productId),
+      'itemId': serializer.toJson<String>(itemId),
       'quantityChange': serializer.toJson<double>(quantityChange),
       'type': serializer.toJson<String>(type),
       'referenceType': serializer.toJson<String>(referenceType),
@@ -6186,7 +6170,7 @@ class StockMovementData extends DataClass
 
   StockMovementData copyWith({
     String? id,
-    String? productId,
+    String? itemId,
     double? quantityChange,
     String? type,
     String? referenceType,
@@ -6194,7 +6178,7 @@ class StockMovementData extends DataClass
     DateTime? createdAt,
   }) => StockMovementData(
     id: id ?? this.id,
-    productId: productId ?? this.productId,
+    itemId: itemId ?? this.itemId,
     quantityChange: quantityChange ?? this.quantityChange,
     type: type ?? this.type,
     referenceType: referenceType ?? this.referenceType,
@@ -6204,7 +6188,7 @@ class StockMovementData extends DataClass
   StockMovementData copyWithCompanion(StockMovementCompanion data) {
     return StockMovementData(
       id: data.id.present ? data.id.value : this.id,
-      productId: data.productId.present ? data.productId.value : this.productId,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
       quantityChange: data.quantityChange.present
           ? data.quantityChange.value
           : this.quantityChange,
@@ -6223,7 +6207,7 @@ class StockMovementData extends DataClass
   String toString() {
     return (StringBuffer('StockMovementData(')
           ..write('id: $id, ')
-          ..write('productId: $productId, ')
+          ..write('itemId: $itemId, ')
           ..write('quantityChange: $quantityChange, ')
           ..write('type: $type, ')
           ..write('referenceType: $referenceType, ')
@@ -6236,7 +6220,7 @@ class StockMovementData extends DataClass
   @override
   int get hashCode => Object.hash(
     id,
-    productId,
+    itemId,
     quantityChange,
     type,
     referenceType,
@@ -6248,7 +6232,7 @@ class StockMovementData extends DataClass
       identical(this, other) ||
       (other is StockMovementData &&
           other.id == this.id &&
-          other.productId == this.productId &&
+          other.itemId == this.itemId &&
           other.quantityChange == this.quantityChange &&
           other.type == this.type &&
           other.referenceType == this.referenceType &&
@@ -6258,7 +6242,7 @@ class StockMovementData extends DataClass
 
 class StockMovementCompanion extends UpdateCompanion<StockMovementData> {
   final Value<String> id;
-  final Value<String> productId;
+  final Value<String> itemId;
   final Value<double> quantityChange;
   final Value<String> type;
   final Value<String> referenceType;
@@ -6267,7 +6251,7 @@ class StockMovementCompanion extends UpdateCompanion<StockMovementData> {
   final Value<int> rowid;
   const StockMovementCompanion({
     this.id = const Value.absent(),
-    this.productId = const Value.absent(),
+    this.itemId = const Value.absent(),
     this.quantityChange = const Value.absent(),
     this.type = const Value.absent(),
     this.referenceType = const Value.absent(),
@@ -6277,7 +6261,7 @@ class StockMovementCompanion extends UpdateCompanion<StockMovementData> {
   });
   StockMovementCompanion.insert({
     required String id,
-    required String productId,
+    required String itemId,
     required double quantityChange,
     required String type,
     required String referenceType,
@@ -6285,14 +6269,14 @@ class StockMovementCompanion extends UpdateCompanion<StockMovementData> {
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
-       productId = Value(productId),
+       itemId = Value(itemId),
        quantityChange = Value(quantityChange),
        type = Value(type),
        referenceType = Value(referenceType),
        referenceId = Value(referenceId);
   static Insertable<StockMovementData> custom({
     Expression<String>? id,
-    Expression<String>? productId,
+    Expression<String>? itemId,
     Expression<double>? quantityChange,
     Expression<String>? type,
     Expression<String>? referenceType,
@@ -6302,7 +6286,7 @@ class StockMovementCompanion extends UpdateCompanion<StockMovementData> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (productId != null) 'product_id': productId,
+      if (itemId != null) 'item_id': itemId,
       if (quantityChange != null) 'quantity_change': quantityChange,
       if (type != null) 'type': type,
       if (referenceType != null) 'reference_type': referenceType,
@@ -6314,7 +6298,7 @@ class StockMovementCompanion extends UpdateCompanion<StockMovementData> {
 
   StockMovementCompanion copyWith({
     Value<String>? id,
-    Value<String>? productId,
+    Value<String>? itemId,
     Value<double>? quantityChange,
     Value<String>? type,
     Value<String>? referenceType,
@@ -6324,7 +6308,7 @@ class StockMovementCompanion extends UpdateCompanion<StockMovementData> {
   }) {
     return StockMovementCompanion(
       id: id ?? this.id,
-      productId: productId ?? this.productId,
+      itemId: itemId ?? this.itemId,
       quantityChange: quantityChange ?? this.quantityChange,
       type: type ?? this.type,
       referenceType: referenceType ?? this.referenceType,
@@ -6340,8 +6324,8 @@ class StockMovementCompanion extends UpdateCompanion<StockMovementData> {
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
-    if (productId.present) {
-      map['product_id'] = Variable<String>(productId.value);
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
     }
     if (quantityChange.present) {
       map['quantity_change'] = Variable<double>(quantityChange.value);
@@ -6368,7 +6352,7 @@ class StockMovementCompanion extends UpdateCompanion<StockMovementData> {
   String toString() {
     return (StringBuffer('StockMovementCompanion(')
           ..write('id: $id, ')
-          ..write('productId: $productId, ')
+          ..write('itemId: $itemId, ')
           ..write('quantityChange: $quantityChange, ')
           ..write('type: $type, ')
           ..write('referenceType: $referenceType, ')
@@ -6404,12 +6388,10 @@ class $StockAdjustmentTable extends StockAdjustment
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _productIdMeta = const VerificationMeta(
-    'productId',
-  );
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
   @override
-  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
-    'product_id',
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
@@ -6484,7 +6466,7 @@ class $StockAdjustmentTable extends StockAdjustment
   List<GeneratedColumn> get $columns => [
     id,
     refNo,
-    productId,
+    itemId,
     previousQuantity,
     newQuantity,
     quantityChange,
@@ -6517,13 +6499,13 @@ class $StockAdjustmentTable extends StockAdjustment
     } else if (isInserting) {
       context.missing(_refNoMeta);
     }
-    if (data.containsKey('product_id')) {
+    if (data.containsKey('item_id')) {
       context.handle(
-        _productIdMeta,
-        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
       );
     } else if (isInserting) {
-      context.missing(_productIdMeta);
+      context.missing(_itemIdMeta);
     }
     if (data.containsKey('previous_quantity')) {
       context.handle(
@@ -6597,9 +6579,9 @@ class $StockAdjustmentTable extends StockAdjustment
         DriftSqlType.string,
         data['${effectivePrefix}ref_no'],
       )!,
-      productId: attachedDatabase.typeMapping.read(
+      itemId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}product_id'],
+        data['${effectivePrefix}item_id'],
       )!,
       previousQuantity: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
@@ -6638,7 +6620,7 @@ class StockAdjustmentData extends DataClass
     implements Insertable<StockAdjustmentData> {
   final String id;
   final String refNo;
-  final String productId;
+  final String itemId;
   final double previousQuantity;
   final double newQuantity;
   final double quantityChange;
@@ -6648,7 +6630,7 @@ class StockAdjustmentData extends DataClass
   const StockAdjustmentData({
     required this.id,
     required this.refNo,
-    required this.productId,
+    required this.itemId,
     required this.previousQuantity,
     required this.newQuantity,
     required this.quantityChange,
@@ -6661,7 +6643,7 @@ class StockAdjustmentData extends DataClass
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['ref_no'] = Variable<String>(refNo);
-    map['product_id'] = Variable<String>(productId);
+    map['item_id'] = Variable<String>(itemId);
     map['previous_quantity'] = Variable<double>(previousQuantity);
     map['new_quantity'] = Variable<double>(newQuantity);
     map['quantity_change'] = Variable<double>(quantityChange);
@@ -6675,7 +6657,7 @@ class StockAdjustmentData extends DataClass
     return StockAdjustmentCompanion(
       id: Value(id),
       refNo: Value(refNo),
-      productId: Value(productId),
+      itemId: Value(itemId),
       previousQuantity: Value(previousQuantity),
       newQuantity: Value(newQuantity),
       quantityChange: Value(quantityChange),
@@ -6693,7 +6675,7 @@ class StockAdjustmentData extends DataClass
     return StockAdjustmentData(
       id: serializer.fromJson<String>(json['id']),
       refNo: serializer.fromJson<String>(json['refNo']),
-      productId: serializer.fromJson<String>(json['productId']),
+      itemId: serializer.fromJson<String>(json['itemId']),
       previousQuantity: serializer.fromJson<double>(json['previousQuantity']),
       newQuantity: serializer.fromJson<double>(json['newQuantity']),
       quantityChange: serializer.fromJson<double>(json['quantityChange']),
@@ -6708,7 +6690,7 @@ class StockAdjustmentData extends DataClass
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'refNo': serializer.toJson<String>(refNo),
-      'productId': serializer.toJson<String>(productId),
+      'itemId': serializer.toJson<String>(itemId),
       'previousQuantity': serializer.toJson<double>(previousQuantity),
       'newQuantity': serializer.toJson<double>(newQuantity),
       'quantityChange': serializer.toJson<double>(quantityChange),
@@ -6721,7 +6703,7 @@ class StockAdjustmentData extends DataClass
   StockAdjustmentData copyWith({
     String? id,
     String? refNo,
-    String? productId,
+    String? itemId,
     double? previousQuantity,
     double? newQuantity,
     double? quantityChange,
@@ -6731,7 +6713,7 @@ class StockAdjustmentData extends DataClass
   }) => StockAdjustmentData(
     id: id ?? this.id,
     refNo: refNo ?? this.refNo,
-    productId: productId ?? this.productId,
+    itemId: itemId ?? this.itemId,
     previousQuantity: previousQuantity ?? this.previousQuantity,
     newQuantity: newQuantity ?? this.newQuantity,
     quantityChange: quantityChange ?? this.quantityChange,
@@ -6743,7 +6725,7 @@ class StockAdjustmentData extends DataClass
     return StockAdjustmentData(
       id: data.id.present ? data.id.value : this.id,
       refNo: data.refNo.present ? data.refNo.value : this.refNo,
-      productId: data.productId.present ? data.productId.value : this.productId,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
       previousQuantity: data.previousQuantity.present
           ? data.previousQuantity.value
           : this.previousQuantity,
@@ -6764,7 +6746,7 @@ class StockAdjustmentData extends DataClass
     return (StringBuffer('StockAdjustmentData(')
           ..write('id: $id, ')
           ..write('refNo: $refNo, ')
-          ..write('productId: $productId, ')
+          ..write('itemId: $itemId, ')
           ..write('previousQuantity: $previousQuantity, ')
           ..write('newQuantity: $newQuantity, ')
           ..write('quantityChange: $quantityChange, ')
@@ -6779,7 +6761,7 @@ class StockAdjustmentData extends DataClass
   int get hashCode => Object.hash(
     id,
     refNo,
-    productId,
+    itemId,
     previousQuantity,
     newQuantity,
     quantityChange,
@@ -6793,7 +6775,7 @@ class StockAdjustmentData extends DataClass
       (other is StockAdjustmentData &&
           other.id == this.id &&
           other.refNo == this.refNo &&
-          other.productId == this.productId &&
+          other.itemId == this.itemId &&
           other.previousQuantity == this.previousQuantity &&
           other.newQuantity == this.newQuantity &&
           other.quantityChange == this.quantityChange &&
@@ -6805,7 +6787,7 @@ class StockAdjustmentData extends DataClass
 class StockAdjustmentCompanion extends UpdateCompanion<StockAdjustmentData> {
   final Value<String> id;
   final Value<String> refNo;
-  final Value<String> productId;
+  final Value<String> itemId;
   final Value<double> previousQuantity;
   final Value<double> newQuantity;
   final Value<double> quantityChange;
@@ -6816,7 +6798,7 @@ class StockAdjustmentCompanion extends UpdateCompanion<StockAdjustmentData> {
   const StockAdjustmentCompanion({
     this.id = const Value.absent(),
     this.refNo = const Value.absent(),
-    this.productId = const Value.absent(),
+    this.itemId = const Value.absent(),
     this.previousQuantity = const Value.absent(),
     this.newQuantity = const Value.absent(),
     this.quantityChange = const Value.absent(),
@@ -6828,7 +6810,7 @@ class StockAdjustmentCompanion extends UpdateCompanion<StockAdjustmentData> {
   StockAdjustmentCompanion.insert({
     required String id,
     required String refNo,
-    required String productId,
+    required String itemId,
     required double previousQuantity,
     required double newQuantity,
     required double quantityChange,
@@ -6838,7 +6820,7 @@ class StockAdjustmentCompanion extends UpdateCompanion<StockAdjustmentData> {
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        refNo = Value(refNo),
-       productId = Value(productId),
+       itemId = Value(itemId),
        previousQuantity = Value(previousQuantity),
        newQuantity = Value(newQuantity),
        quantityChange = Value(quantityChange),
@@ -6847,7 +6829,7 @@ class StockAdjustmentCompanion extends UpdateCompanion<StockAdjustmentData> {
   static Insertable<StockAdjustmentData> custom({
     Expression<String>? id,
     Expression<String>? refNo,
-    Expression<String>? productId,
+    Expression<String>? itemId,
     Expression<double>? previousQuantity,
     Expression<double>? newQuantity,
     Expression<double>? quantityChange,
@@ -6859,7 +6841,7 @@ class StockAdjustmentCompanion extends UpdateCompanion<StockAdjustmentData> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (refNo != null) 'ref_no': refNo,
-      if (productId != null) 'product_id': productId,
+      if (itemId != null) 'item_id': itemId,
       if (previousQuantity != null) 'previous_quantity': previousQuantity,
       if (newQuantity != null) 'new_quantity': newQuantity,
       if (quantityChange != null) 'quantity_change': quantityChange,
@@ -6873,7 +6855,7 @@ class StockAdjustmentCompanion extends UpdateCompanion<StockAdjustmentData> {
   StockAdjustmentCompanion copyWith({
     Value<String>? id,
     Value<String>? refNo,
-    Value<String>? productId,
+    Value<String>? itemId,
     Value<double>? previousQuantity,
     Value<double>? newQuantity,
     Value<double>? quantityChange,
@@ -6885,7 +6867,7 @@ class StockAdjustmentCompanion extends UpdateCompanion<StockAdjustmentData> {
     return StockAdjustmentCompanion(
       id: id ?? this.id,
       refNo: refNo ?? this.refNo,
-      productId: productId ?? this.productId,
+      itemId: itemId ?? this.itemId,
       previousQuantity: previousQuantity ?? this.previousQuantity,
       newQuantity: newQuantity ?? this.newQuantity,
       quantityChange: quantityChange ?? this.quantityChange,
@@ -6905,8 +6887,8 @@ class StockAdjustmentCompanion extends UpdateCompanion<StockAdjustmentData> {
     if (refNo.present) {
       map['ref_no'] = Variable<String>(refNo.value);
     }
-    if (productId.present) {
-      map['product_id'] = Variable<String>(productId.value);
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
     }
     if (previousQuantity.present) {
       map['previous_quantity'] = Variable<double>(previousQuantity.value);
@@ -6937,7 +6919,7 @@ class StockAdjustmentCompanion extends UpdateCompanion<StockAdjustmentData> {
     return (StringBuffer('StockAdjustmentCompanion(')
           ..write('id: $id, ')
           ..write('refNo: $refNo, ')
-          ..write('productId: $productId, ')
+          ..write('itemId: $itemId, ')
           ..write('previousQuantity: $previousQuantity, ')
           ..write('newQuantity: $newQuantity, ')
           ..write('quantityChange: $quantityChange, ')
@@ -7433,12 +7415,10 @@ class $StockBatchTable extends StockBatch
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _productIdMeta = const VerificationMeta(
-    'productId',
-  );
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
   @override
-  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
-    'product_id',
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
@@ -7526,7 +7506,7 @@ class $StockBatchTable extends StockBatch
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    productId,
+    itemId,
     originalQuantity,
     remainingQuantity,
     unitCost,
@@ -7552,13 +7532,13 @@ class $StockBatchTable extends StockBatch
     } else if (isInserting) {
       context.missing(_idMeta);
     }
-    if (data.containsKey('product_id')) {
+    if (data.containsKey('item_id')) {
       context.handle(
-        _productIdMeta,
-        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
       );
     } else if (isInserting) {
-      context.missing(_productIdMeta);
+      context.missing(_itemIdMeta);
     }
     if (data.containsKey('original_quantity')) {
       context.handle(
@@ -7635,9 +7615,9 @@ class $StockBatchTable extends StockBatch
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
-      productId: attachedDatabase.typeMapping.read(
+      itemId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}product_id'],
+        data['${effectivePrefix}item_id'],
       )!,
       originalQuantity: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
@@ -7678,7 +7658,7 @@ class $StockBatchTable extends StockBatch
 
 class StockBatchData extends DataClass implements Insertable<StockBatchData> {
   final String id;
-  final String productId;
+  final String itemId;
   final double originalQuantity;
   final double remainingQuantity;
   final int unitCost;
@@ -7688,7 +7668,7 @@ class StockBatchData extends DataClass implements Insertable<StockBatchData> {
   final String? receivingItemId;
   const StockBatchData({
     required this.id,
-    required this.productId,
+    required this.itemId,
     required this.originalQuantity,
     required this.remainingQuantity,
     required this.unitCost,
@@ -7701,7 +7681,7 @@ class StockBatchData extends DataClass implements Insertable<StockBatchData> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    map['product_id'] = Variable<String>(productId);
+    map['item_id'] = Variable<String>(itemId);
     map['original_quantity'] = Variable<double>(originalQuantity);
     map['remaining_quantity'] = Variable<double>(remainingQuantity);
     map['unit_cost'] = Variable<int>(unitCost);
@@ -7719,7 +7699,7 @@ class StockBatchData extends DataClass implements Insertable<StockBatchData> {
   StockBatchCompanion toCompanion(bool nullToAbsent) {
     return StockBatchCompanion(
       id: Value(id),
-      productId: Value(productId),
+      itemId: Value(itemId),
       originalQuantity: Value(originalQuantity),
       remainingQuantity: Value(remainingQuantity),
       unitCost: Value(unitCost),
@@ -7741,7 +7721,7 @@ class StockBatchData extends DataClass implements Insertable<StockBatchData> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return StockBatchData(
       id: serializer.fromJson<String>(json['id']),
-      productId: serializer.fromJson<String>(json['productId']),
+      itemId: serializer.fromJson<String>(json['itemId']),
       originalQuantity: serializer.fromJson<double>(json['originalQuantity']),
       remainingQuantity: serializer.fromJson<double>(json['remainingQuantity']),
       unitCost: serializer.fromJson<int>(json['unitCost']),
@@ -7758,7 +7738,7 @@ class StockBatchData extends DataClass implements Insertable<StockBatchData> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'productId': serializer.toJson<String>(productId),
+      'itemId': serializer.toJson<String>(itemId),
       'originalQuantity': serializer.toJson<double>(originalQuantity),
       'remainingQuantity': serializer.toJson<double>(remainingQuantity),
       'unitCost': serializer.toJson<int>(unitCost),
@@ -7771,7 +7751,7 @@ class StockBatchData extends DataClass implements Insertable<StockBatchData> {
 
   StockBatchData copyWith({
     String? id,
-    String? productId,
+    String? itemId,
     double? originalQuantity,
     double? remainingQuantity,
     int? unitCost,
@@ -7781,7 +7761,7 @@ class StockBatchData extends DataClass implements Insertable<StockBatchData> {
     Value<String?> receivingItemId = const Value.absent(),
   }) => StockBatchData(
     id: id ?? this.id,
-    productId: productId ?? this.productId,
+    itemId: itemId ?? this.itemId,
     originalQuantity: originalQuantity ?? this.originalQuantity,
     remainingQuantity: remainingQuantity ?? this.remainingQuantity,
     unitCost: unitCost ?? this.unitCost,
@@ -7795,7 +7775,7 @@ class StockBatchData extends DataClass implements Insertable<StockBatchData> {
   StockBatchData copyWithCompanion(StockBatchCompanion data) {
     return StockBatchData(
       id: data.id.present ? data.id.value : this.id,
-      productId: data.productId.present ? data.productId.value : this.productId,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
       originalQuantity: data.originalQuantity.present
           ? data.originalQuantity.value
           : this.originalQuantity,
@@ -7822,7 +7802,7 @@ class StockBatchData extends DataClass implements Insertable<StockBatchData> {
   String toString() {
     return (StringBuffer('StockBatchData(')
           ..write('id: $id, ')
-          ..write('productId: $productId, ')
+          ..write('itemId: $itemId, ')
           ..write('originalQuantity: $originalQuantity, ')
           ..write('remainingQuantity: $remainingQuantity, ')
           ..write('unitCost: $unitCost, ')
@@ -7837,7 +7817,7 @@ class StockBatchData extends DataClass implements Insertable<StockBatchData> {
   @override
   int get hashCode => Object.hash(
     id,
-    productId,
+    itemId,
     originalQuantity,
     remainingQuantity,
     unitCost,
@@ -7851,7 +7831,7 @@ class StockBatchData extends DataClass implements Insertable<StockBatchData> {
       identical(this, other) ||
       (other is StockBatchData &&
           other.id == this.id &&
-          other.productId == this.productId &&
+          other.itemId == this.itemId &&
           other.originalQuantity == this.originalQuantity &&
           other.remainingQuantity == this.remainingQuantity &&
           other.unitCost == this.unitCost &&
@@ -7863,7 +7843,7 @@ class StockBatchData extends DataClass implements Insertable<StockBatchData> {
 
 class StockBatchCompanion extends UpdateCompanion<StockBatchData> {
   final Value<String> id;
-  final Value<String> productId;
+  final Value<String> itemId;
   final Value<double> originalQuantity;
   final Value<double> remainingQuantity;
   final Value<int> unitCost;
@@ -7874,7 +7854,7 @@ class StockBatchCompanion extends UpdateCompanion<StockBatchData> {
   final Value<int> rowid;
   const StockBatchCompanion({
     this.id = const Value.absent(),
-    this.productId = const Value.absent(),
+    this.itemId = const Value.absent(),
     this.originalQuantity = const Value.absent(),
     this.remainingQuantity = const Value.absent(),
     this.unitCost = const Value.absent(),
@@ -7886,7 +7866,7 @@ class StockBatchCompanion extends UpdateCompanion<StockBatchData> {
   });
   StockBatchCompanion.insert({
     required String id,
-    required String productId,
+    required String itemId,
     required double originalQuantity,
     required double remainingQuantity,
     required int unitCost,
@@ -7896,14 +7876,14 @@ class StockBatchCompanion extends UpdateCompanion<StockBatchData> {
     this.receivingItemId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
-       productId = Value(productId),
+       itemId = Value(itemId),
        originalQuantity = Value(originalQuantity),
        remainingQuantity = Value(remainingQuantity),
        unitCost = Value(unitCost),
        sourceTransactionId = Value(sourceTransactionId);
   static Insertable<StockBatchData> custom({
     Expression<String>? id,
-    Expression<String>? productId,
+    Expression<String>? itemId,
     Expression<double>? originalQuantity,
     Expression<double>? remainingQuantity,
     Expression<int>? unitCost,
@@ -7915,7 +7895,7 @@ class StockBatchCompanion extends UpdateCompanion<StockBatchData> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (productId != null) 'product_id': productId,
+      if (itemId != null) 'item_id': itemId,
       if (originalQuantity != null) 'original_quantity': originalQuantity,
       if (remainingQuantity != null) 'remaining_quantity': remainingQuantity,
       if (unitCost != null) 'unit_cost': unitCost,
@@ -7930,7 +7910,7 @@ class StockBatchCompanion extends UpdateCompanion<StockBatchData> {
 
   StockBatchCompanion copyWith({
     Value<String>? id,
-    Value<String>? productId,
+    Value<String>? itemId,
     Value<double>? originalQuantity,
     Value<double>? remainingQuantity,
     Value<int>? unitCost,
@@ -7942,7 +7922,7 @@ class StockBatchCompanion extends UpdateCompanion<StockBatchData> {
   }) {
     return StockBatchCompanion(
       id: id ?? this.id,
-      productId: productId ?? this.productId,
+      itemId: itemId ?? this.itemId,
       originalQuantity: originalQuantity ?? this.originalQuantity,
       remainingQuantity: remainingQuantity ?? this.remainingQuantity,
       unitCost: unitCost ?? this.unitCost,
@@ -7960,8 +7940,8 @@ class StockBatchCompanion extends UpdateCompanion<StockBatchData> {
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
-    if (productId.present) {
-      map['product_id'] = Variable<String>(productId.value);
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
     }
     if (originalQuantity.present) {
       map['original_quantity'] = Variable<double>(originalQuantity.value);
@@ -7996,7 +7976,7 @@ class StockBatchCompanion extends UpdateCompanion<StockBatchData> {
   String toString() {
     return (StringBuffer('StockBatchCompanion(')
           ..write('id: $id, ')
-          ..write('productId: $productId, ')
+          ..write('itemId: $itemId, ')
           ..write('originalQuantity: $originalQuantity, ')
           ..write('remainingQuantity: $remainingQuantity, ')
           ..write('unitCost: $unitCost, ')
@@ -10034,12 +10014,10 @@ class $StockCountItemTable extends StockCountItem
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _productIdMeta = const VerificationMeta(
-    'productId',
-  );
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
   @override
-  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
-    'product_id',
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
@@ -10083,7 +10061,7 @@ class $StockCountItemTable extends StockCountItem
   List<GeneratedColumn> get $columns => [
     id,
     stockCountId,
-    productId,
+    itemId,
     systemQtySnapshot,
     countedQty,
     difference,
@@ -10116,13 +10094,13 @@ class $StockCountItemTable extends StockCountItem
     } else if (isInserting) {
       context.missing(_stockCountIdMeta);
     }
-    if (data.containsKey('product_id')) {
+    if (data.containsKey('item_id')) {
       context.handle(
-        _productIdMeta,
-        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
       );
     } else if (isInserting) {
-      context.missing(_productIdMeta);
+      context.missing(_itemIdMeta);
     }
     if (data.containsKey('system_qty_snapshot')) {
       context.handle(
@@ -10168,9 +10146,9 @@ class $StockCountItemTable extends StockCountItem
         DriftSqlType.string,
         data['${effectivePrefix}stock_count_id'],
       )!,
-      productId: attachedDatabase.typeMapping.read(
+      itemId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}product_id'],
+        data['${effectivePrefix}item_id'],
       )!,
       systemQtySnapshot: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
@@ -10197,14 +10175,14 @@ class StockCountItemData extends DataClass
     implements Insertable<StockCountItemData> {
   final String id;
   final String stockCountId;
-  final String productId;
+  final String itemId;
   final double systemQtySnapshot;
   final double countedQty;
   final double difference;
   const StockCountItemData({
     required this.id,
     required this.stockCountId,
-    required this.productId,
+    required this.itemId,
     required this.systemQtySnapshot,
     required this.countedQty,
     required this.difference,
@@ -10214,7 +10192,7 @@ class StockCountItemData extends DataClass
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['stock_count_id'] = Variable<String>(stockCountId);
-    map['product_id'] = Variable<String>(productId);
+    map['item_id'] = Variable<String>(itemId);
     map['system_qty_snapshot'] = Variable<double>(systemQtySnapshot);
     map['counted_qty'] = Variable<double>(countedQty);
     map['difference'] = Variable<double>(difference);
@@ -10225,7 +10203,7 @@ class StockCountItemData extends DataClass
     return StockCountItemCompanion(
       id: Value(id),
       stockCountId: Value(stockCountId),
-      productId: Value(productId),
+      itemId: Value(itemId),
       systemQtySnapshot: Value(systemQtySnapshot),
       countedQty: Value(countedQty),
       difference: Value(difference),
@@ -10240,7 +10218,7 @@ class StockCountItemData extends DataClass
     return StockCountItemData(
       id: serializer.fromJson<String>(json['id']),
       stockCountId: serializer.fromJson<String>(json['stockCountId']),
-      productId: serializer.fromJson<String>(json['productId']),
+      itemId: serializer.fromJson<String>(json['itemId']),
       systemQtySnapshot: serializer.fromJson<double>(json['systemQtySnapshot']),
       countedQty: serializer.fromJson<double>(json['countedQty']),
       difference: serializer.fromJson<double>(json['difference']),
@@ -10252,7 +10230,7 @@ class StockCountItemData extends DataClass
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'stockCountId': serializer.toJson<String>(stockCountId),
-      'productId': serializer.toJson<String>(productId),
+      'itemId': serializer.toJson<String>(itemId),
       'systemQtySnapshot': serializer.toJson<double>(systemQtySnapshot),
       'countedQty': serializer.toJson<double>(countedQty),
       'difference': serializer.toJson<double>(difference),
@@ -10262,14 +10240,14 @@ class StockCountItemData extends DataClass
   StockCountItemData copyWith({
     String? id,
     String? stockCountId,
-    String? productId,
+    String? itemId,
     double? systemQtySnapshot,
     double? countedQty,
     double? difference,
   }) => StockCountItemData(
     id: id ?? this.id,
     stockCountId: stockCountId ?? this.stockCountId,
-    productId: productId ?? this.productId,
+    itemId: itemId ?? this.itemId,
     systemQtySnapshot: systemQtySnapshot ?? this.systemQtySnapshot,
     countedQty: countedQty ?? this.countedQty,
     difference: difference ?? this.difference,
@@ -10280,7 +10258,7 @@ class StockCountItemData extends DataClass
       stockCountId: data.stockCountId.present
           ? data.stockCountId.value
           : this.stockCountId,
-      productId: data.productId.present ? data.productId.value : this.productId,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
       systemQtySnapshot: data.systemQtySnapshot.present
           ? data.systemQtySnapshot.value
           : this.systemQtySnapshot,
@@ -10298,7 +10276,7 @@ class StockCountItemData extends DataClass
     return (StringBuffer('StockCountItemData(')
           ..write('id: $id, ')
           ..write('stockCountId: $stockCountId, ')
-          ..write('productId: $productId, ')
+          ..write('itemId: $itemId, ')
           ..write('systemQtySnapshot: $systemQtySnapshot, ')
           ..write('countedQty: $countedQty, ')
           ..write('difference: $difference')
@@ -10310,7 +10288,7 @@ class StockCountItemData extends DataClass
   int get hashCode => Object.hash(
     id,
     stockCountId,
-    productId,
+    itemId,
     systemQtySnapshot,
     countedQty,
     difference,
@@ -10321,7 +10299,7 @@ class StockCountItemData extends DataClass
       (other is StockCountItemData &&
           other.id == this.id &&
           other.stockCountId == this.stockCountId &&
-          other.productId == this.productId &&
+          other.itemId == this.itemId &&
           other.systemQtySnapshot == this.systemQtySnapshot &&
           other.countedQty == this.countedQty &&
           other.difference == this.difference);
@@ -10330,7 +10308,7 @@ class StockCountItemData extends DataClass
 class StockCountItemCompanion extends UpdateCompanion<StockCountItemData> {
   final Value<String> id;
   final Value<String> stockCountId;
-  final Value<String> productId;
+  final Value<String> itemId;
   final Value<double> systemQtySnapshot;
   final Value<double> countedQty;
   final Value<double> difference;
@@ -10338,7 +10316,7 @@ class StockCountItemCompanion extends UpdateCompanion<StockCountItemData> {
   const StockCountItemCompanion({
     this.id = const Value.absent(),
     this.stockCountId = const Value.absent(),
-    this.productId = const Value.absent(),
+    this.itemId = const Value.absent(),
     this.systemQtySnapshot = const Value.absent(),
     this.countedQty = const Value.absent(),
     this.difference = const Value.absent(),
@@ -10347,21 +10325,21 @@ class StockCountItemCompanion extends UpdateCompanion<StockCountItemData> {
   StockCountItemCompanion.insert({
     required String id,
     required String stockCountId,
-    required String productId,
+    required String itemId,
     required double systemQtySnapshot,
     required double countedQty,
     required double difference,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        stockCountId = Value(stockCountId),
-       productId = Value(productId),
+       itemId = Value(itemId),
        systemQtySnapshot = Value(systemQtySnapshot),
        countedQty = Value(countedQty),
        difference = Value(difference);
   static Insertable<StockCountItemData> custom({
     Expression<String>? id,
     Expression<String>? stockCountId,
-    Expression<String>? productId,
+    Expression<String>? itemId,
     Expression<double>? systemQtySnapshot,
     Expression<double>? countedQty,
     Expression<double>? difference,
@@ -10370,7 +10348,7 @@ class StockCountItemCompanion extends UpdateCompanion<StockCountItemData> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (stockCountId != null) 'stock_count_id': stockCountId,
-      if (productId != null) 'product_id': productId,
+      if (itemId != null) 'item_id': itemId,
       if (systemQtySnapshot != null) 'system_qty_snapshot': systemQtySnapshot,
       if (countedQty != null) 'counted_qty': countedQty,
       if (difference != null) 'difference': difference,
@@ -10381,7 +10359,7 @@ class StockCountItemCompanion extends UpdateCompanion<StockCountItemData> {
   StockCountItemCompanion copyWith({
     Value<String>? id,
     Value<String>? stockCountId,
-    Value<String>? productId,
+    Value<String>? itemId,
     Value<double>? systemQtySnapshot,
     Value<double>? countedQty,
     Value<double>? difference,
@@ -10390,7 +10368,7 @@ class StockCountItemCompanion extends UpdateCompanion<StockCountItemData> {
     return StockCountItemCompanion(
       id: id ?? this.id,
       stockCountId: stockCountId ?? this.stockCountId,
-      productId: productId ?? this.productId,
+      itemId: itemId ?? this.itemId,
       systemQtySnapshot: systemQtySnapshot ?? this.systemQtySnapshot,
       countedQty: countedQty ?? this.countedQty,
       difference: difference ?? this.difference,
@@ -10407,8 +10385,8 @@ class StockCountItemCompanion extends UpdateCompanion<StockCountItemData> {
     if (stockCountId.present) {
       map['stock_count_id'] = Variable<String>(stockCountId.value);
     }
-    if (productId.present) {
-      map['product_id'] = Variable<String>(productId.value);
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
     }
     if (systemQtySnapshot.present) {
       map['system_qty_snapshot'] = Variable<double>(systemQtySnapshot.value);
@@ -10430,7 +10408,7 @@ class StockCountItemCompanion extends UpdateCompanion<StockCountItemData> {
     return (StringBuffer('StockCountItemCompanion(')
           ..write('id: $id, ')
           ..write('stockCountId: $stockCountId, ')
-          ..write('productId: $productId, ')
+          ..write('itemId: $itemId, ')
           ..write('systemQtySnapshot: $systemQtySnapshot, ')
           ..write('countedQty: $countedQty, ')
           ..write('difference: $difference, ')
@@ -10445,11 +10423,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $StoreTable store = $StoreTable(this);
   late final $UserTable user = $UserTable(this);
-  late final $ProductCategoryTable productCategory = $ProductCategoryTable(
-    this,
-  );
+  late final $ItemCategoryTable itemCategory = $ItemCategoryTable(this);
   late final $UnitTable unit = $UnitTable(this);
-  late final $ProductTable product = $ProductTable(this);
+  late final $ItemTable item = $ItemTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
   late final $DeviceSequenceTable deviceSequence = $DeviceSequenceTable(this);
   late final $SaleTable sale = $SaleTable(this);
@@ -10478,9 +10454,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     store,
     user,
-    productCategory,
+    itemCategory,
     unit,
-    product,
+    item,
     settings,
     deviceSequence,
     sale,
@@ -10867,8 +10843,8 @@ typedef $$UserTableProcessedTableManager =
       UserData,
       PrefetchHooks Function()
     >;
-typedef $$ProductCategoryTableCreateCompanionBuilder =
-    ProductCategoryCompanion Function({
+typedef $$ItemCategoryTableCreateCompanionBuilder =
+    ItemCategoryCompanion Function({
       required String id,
       required String name,
       Value<int> sortOrder,
@@ -10877,8 +10853,8 @@ typedef $$ProductCategoryTableCreateCompanionBuilder =
       Value<String?> createdByName,
       Value<int> rowid,
     });
-typedef $$ProductCategoryTableUpdateCompanionBuilder =
-    ProductCategoryCompanion Function({
+typedef $$ItemCategoryTableUpdateCompanionBuilder =
+    ItemCategoryCompanion Function({
       Value<String> id,
       Value<String> name,
       Value<int> sortOrder,
@@ -10888,9 +10864,9 @@ typedef $$ProductCategoryTableUpdateCompanionBuilder =
       Value<int> rowid,
     });
 
-class $$ProductCategoryTableFilterComposer
-    extends Composer<_$AppDatabase, $ProductCategoryTable> {
-  $$ProductCategoryTableFilterComposer({
+class $$ItemCategoryTableFilterComposer
+    extends Composer<_$AppDatabase, $ItemCategoryTable> {
+  $$ItemCategoryTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -10928,9 +10904,9 @@ class $$ProductCategoryTableFilterComposer
   );
 }
 
-class $$ProductCategoryTableOrderingComposer
-    extends Composer<_$AppDatabase, $ProductCategoryTable> {
-  $$ProductCategoryTableOrderingComposer({
+class $$ItemCategoryTableOrderingComposer
+    extends Composer<_$AppDatabase, $ItemCategoryTable> {
+  $$ItemCategoryTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -10968,9 +10944,9 @@ class $$ProductCategoryTableOrderingComposer
   );
 }
 
-class $$ProductCategoryTableAnnotationComposer
-    extends Composer<_$AppDatabase, $ProductCategoryTable> {
-  $$ProductCategoryTableAnnotationComposer({
+class $$ItemCategoryTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ItemCategoryTable> {
+  $$ItemCategoryTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -10998,41 +10974,35 @@ class $$ProductCategoryTableAnnotationComposer
   );
 }
 
-class $$ProductCategoryTableTableManager
+class $$ItemCategoryTableTableManager
     extends
         RootTableManager<
           _$AppDatabase,
-          $ProductCategoryTable,
-          ProductCategoryData,
-          $$ProductCategoryTableFilterComposer,
-          $$ProductCategoryTableOrderingComposer,
-          $$ProductCategoryTableAnnotationComposer,
-          $$ProductCategoryTableCreateCompanionBuilder,
-          $$ProductCategoryTableUpdateCompanionBuilder,
+          $ItemCategoryTable,
+          ItemCategoryData,
+          $$ItemCategoryTableFilterComposer,
+          $$ItemCategoryTableOrderingComposer,
+          $$ItemCategoryTableAnnotationComposer,
+          $$ItemCategoryTableCreateCompanionBuilder,
+          $$ItemCategoryTableUpdateCompanionBuilder,
           (
-            ProductCategoryData,
-            BaseReferences<
-              _$AppDatabase,
-              $ProductCategoryTable,
-              ProductCategoryData
-            >,
+            ItemCategoryData,
+            BaseReferences<_$AppDatabase, $ItemCategoryTable, ItemCategoryData>,
           ),
-          ProductCategoryData,
+          ItemCategoryData,
           PrefetchHooks Function()
         > {
-  $$ProductCategoryTableTableManager(
-    _$AppDatabase db,
-    $ProductCategoryTable table,
-  ) : super(
+  $$ItemCategoryTableTableManager(_$AppDatabase db, $ItemCategoryTable table)
+    : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$ProductCategoryTableFilterComposer($db: db, $table: table),
+              $$ItemCategoryTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$ProductCategoryTableOrderingComposer($db: db, $table: table),
+              $$ItemCategoryTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$ProductCategoryTableAnnotationComposer($db: db, $table: table),
+              $$ItemCategoryTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -11042,7 +11012,7 @@ class $$ProductCategoryTableTableManager
                 Value<String?> createdBy = const Value.absent(),
                 Value<String?> createdByName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => ProductCategoryCompanion(
+              }) => ItemCategoryCompanion(
                 id: id,
                 name: name,
                 sortOrder: sortOrder,
@@ -11060,7 +11030,7 @@ class $$ProductCategoryTableTableManager
                 Value<String?> createdBy = const Value.absent(),
                 Value<String?> createdByName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => ProductCategoryCompanion.insert(
+              }) => ItemCategoryCompanion.insert(
                 id: id,
                 name: name,
                 sortOrder: sortOrder,
@@ -11077,25 +11047,21 @@ class $$ProductCategoryTableTableManager
       );
 }
 
-typedef $$ProductCategoryTableProcessedTableManager =
+typedef $$ItemCategoryTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $ProductCategoryTable,
-      ProductCategoryData,
-      $$ProductCategoryTableFilterComposer,
-      $$ProductCategoryTableOrderingComposer,
-      $$ProductCategoryTableAnnotationComposer,
-      $$ProductCategoryTableCreateCompanionBuilder,
-      $$ProductCategoryTableUpdateCompanionBuilder,
+      $ItemCategoryTable,
+      ItemCategoryData,
+      $$ItemCategoryTableFilterComposer,
+      $$ItemCategoryTableOrderingComposer,
+      $$ItemCategoryTableAnnotationComposer,
+      $$ItemCategoryTableCreateCompanionBuilder,
+      $$ItemCategoryTableUpdateCompanionBuilder,
       (
-        ProductCategoryData,
-        BaseReferences<
-          _$AppDatabase,
-          $ProductCategoryTable,
-          ProductCategoryData
-        >,
+        ItemCategoryData,
+        BaseReferences<_$AppDatabase, $ItemCategoryTable, ItemCategoryData>,
       ),
-      ProductCategoryData,
+      ItemCategoryData,
       PrefetchHooks Function()
     >;
 typedef $$UnitTableCreateCompanionBuilder =
@@ -11351,8 +11317,8 @@ typedef $$UnitTableProcessedTableManager =
       UnitData,
       PrefetchHooks Function()
     >;
-typedef $$ProductTableCreateCompanionBuilder =
-    ProductCompanion Function({
+typedef $$ItemTableCreateCompanionBuilder =
+    ItemCompanion Function({
       required String id,
       required String name,
       Value<String?> categoryId,
@@ -11368,8 +11334,8 @@ typedef $$ProductTableCreateCompanionBuilder =
       Value<String?> createdByName,
       Value<int> rowid,
     });
-typedef $$ProductTableUpdateCompanionBuilder =
-    ProductCompanion Function({
+typedef $$ItemTableUpdateCompanionBuilder =
+    ItemCompanion Function({
       Value<String> id,
       Value<String> name,
       Value<String?> categoryId,
@@ -11386,9 +11352,8 @@ typedef $$ProductTableUpdateCompanionBuilder =
       Value<int> rowid,
     });
 
-class $$ProductTableFilterComposer
-    extends Composer<_$AppDatabase, $ProductTable> {
-  $$ProductTableFilterComposer({
+class $$ItemTableFilterComposer extends Composer<_$AppDatabase, $ItemTable> {
+  $$ItemTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -11461,9 +11426,8 @@ class $$ProductTableFilterComposer
   );
 }
 
-class $$ProductTableOrderingComposer
-    extends Composer<_$AppDatabase, $ProductTable> {
-  $$ProductTableOrderingComposer({
+class $$ItemTableOrderingComposer extends Composer<_$AppDatabase, $ItemTable> {
+  $$ItemTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -11536,9 +11500,9 @@ class $$ProductTableOrderingComposer
   );
 }
 
-class $$ProductTableAnnotationComposer
-    extends Composer<_$AppDatabase, $ProductTable> {
-  $$ProductTableAnnotationComposer({
+class $$ItemTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ItemTable> {
+  $$ItemTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -11597,35 +11561,32 @@ class $$ProductTableAnnotationComposer
   );
 }
 
-class $$ProductTableTableManager
+class $$ItemTableTableManager
     extends
         RootTableManager<
           _$AppDatabase,
-          $ProductTable,
-          ProductData,
-          $$ProductTableFilterComposer,
-          $$ProductTableOrderingComposer,
-          $$ProductTableAnnotationComposer,
-          $$ProductTableCreateCompanionBuilder,
-          $$ProductTableUpdateCompanionBuilder,
-          (
-            ProductData,
-            BaseReferences<_$AppDatabase, $ProductTable, ProductData>,
-          ),
-          ProductData,
+          $ItemTable,
+          ItemData,
+          $$ItemTableFilterComposer,
+          $$ItemTableOrderingComposer,
+          $$ItemTableAnnotationComposer,
+          $$ItemTableCreateCompanionBuilder,
+          $$ItemTableUpdateCompanionBuilder,
+          (ItemData, BaseReferences<_$AppDatabase, $ItemTable, ItemData>),
+          ItemData,
           PrefetchHooks Function()
         > {
-  $$ProductTableTableManager(_$AppDatabase db, $ProductTable table)
+  $$ItemTableTableManager(_$AppDatabase db, $ItemTable table)
     : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$ProductTableFilterComposer($db: db, $table: table),
+              $$ItemTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$ProductTableOrderingComposer($db: db, $table: table),
+              $$ItemTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$ProductTableAnnotationComposer($db: db, $table: table),
+              $$ItemTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -11642,7 +11603,7 @@ class $$ProductTableTableManager
                 Value<String?> createdBy = const Value.absent(),
                 Value<String?> createdByName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => ProductCompanion(
+              }) => ItemCompanion(
                 id: id,
                 name: name,
                 categoryId: categoryId,
@@ -11674,7 +11635,7 @@ class $$ProductTableTableManager
                 Value<String?> createdBy = const Value.absent(),
                 Value<String?> createdByName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => ProductCompanion.insert(
+              }) => ItemCompanion.insert(
                 id: id,
                 name: name,
                 categoryId: categoryId,
@@ -11698,18 +11659,18 @@ class $$ProductTableTableManager
       );
 }
 
-typedef $$ProductTableProcessedTableManager =
+typedef $$ItemTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $ProductTable,
-      ProductData,
-      $$ProductTableFilterComposer,
-      $$ProductTableOrderingComposer,
-      $$ProductTableAnnotationComposer,
-      $$ProductTableCreateCompanionBuilder,
-      $$ProductTableUpdateCompanionBuilder,
-      (ProductData, BaseReferences<_$AppDatabase, $ProductTable, ProductData>),
-      ProductData,
+      $ItemTable,
+      ItemData,
+      $$ItemTableFilterComposer,
+      $$ItemTableOrderingComposer,
+      $$ItemTableAnnotationComposer,
+      $$ItemTableCreateCompanionBuilder,
+      $$ItemTableUpdateCompanionBuilder,
+      (ItemData, BaseReferences<_$AppDatabase, $ItemTable, ItemData>),
+      ItemData,
       PrefetchHooks Function()
     >;
 typedef $$SettingsTableCreateCompanionBuilder =
@@ -12297,8 +12258,8 @@ typedef $$SaleItemTableCreateCompanionBuilder =
     SaleItemCompanion Function({
       required String id,
       required String saleId,
-      required String productId,
-      required String productName,
+      required String itemId,
+      required String itemName,
       required double quantity,
       required int unitPrice,
       required int costPrice,
@@ -12313,8 +12274,8 @@ typedef $$SaleItemTableUpdateCompanionBuilder =
     SaleItemCompanion Function({
       Value<String> id,
       Value<String> saleId,
-      Value<String> productId,
-      Value<String> productName,
+      Value<String> itemId,
+      Value<String> itemName,
       Value<double> quantity,
       Value<int> unitPrice,
       Value<int> costPrice,
@@ -12345,13 +12306,13 @@ class $$SaleItemTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get productId => $composableBuilder(
-    column: $table.productId,
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get productName => $composableBuilder(
-    column: $table.productName,
+  ColumnFilters<String> get itemName => $composableBuilder(
+    column: $table.itemName,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -12415,13 +12376,13 @@ class $$SaleItemTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get productId => $composableBuilder(
-    column: $table.productId,
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get productName => $composableBuilder(
-    column: $table.productName,
+  ColumnOrderings<String> get itemName => $composableBuilder(
+    column: $table.itemName,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -12481,13 +12442,11 @@ class $$SaleItemTableAnnotationComposer
   GeneratedColumn<String> get saleId =>
       $composableBuilder(column: $table.saleId, builder: (column) => column);
 
-  GeneratedColumn<String> get productId =>
-      $composableBuilder(column: $table.productId, builder: (column) => column);
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
 
-  GeneratedColumn<String> get productName => $composableBuilder(
-    column: $table.productName,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get itemName =>
+      $composableBuilder(column: $table.itemName, builder: (column) => column);
 
   GeneratedColumn<double> get quantity =>
       $composableBuilder(column: $table.quantity, builder: (column) => column);
@@ -12549,8 +12508,8 @@ class $$SaleItemTableTableManager
               ({
                 Value<String> id = const Value.absent(),
                 Value<String> saleId = const Value.absent(),
-                Value<String> productId = const Value.absent(),
-                Value<String> productName = const Value.absent(),
+                Value<String> itemId = const Value.absent(),
+                Value<String> itemName = const Value.absent(),
                 Value<double> quantity = const Value.absent(),
                 Value<int> unitPrice = const Value.absent(),
                 Value<int> costPrice = const Value.absent(),
@@ -12563,8 +12522,8 @@ class $$SaleItemTableTableManager
               }) => SaleItemCompanion(
                 id: id,
                 saleId: saleId,
-                productId: productId,
-                productName: productName,
+                itemId: itemId,
+                itemName: itemName,
                 quantity: quantity,
                 unitPrice: unitPrice,
                 costPrice: costPrice,
@@ -12579,8 +12538,8 @@ class $$SaleItemTableTableManager
               ({
                 required String id,
                 required String saleId,
-                required String productId,
-                required String productName,
+                required String itemId,
+                required String itemName,
                 required double quantity,
                 required int unitPrice,
                 required int costPrice,
@@ -12593,8 +12552,8 @@ class $$SaleItemTableTableManager
               }) => SaleItemCompanion.insert(
                 id: id,
                 saleId: saleId,
-                productId: productId,
-                productName: productName,
+                itemId: itemId,
+                itemName: itemName,
                 quantity: quantity,
                 unitPrice: unitPrice,
                 costPrice: costPrice,
@@ -12876,8 +12835,8 @@ typedef $$ReceivingItemTableCreateCompanionBuilder =
     ReceivingItemCompanion Function({
       required String id,
       required String receivingId,
-      required String productId,
-      required String productName,
+      required String itemId,
+      required String itemName,
       required double quantity,
       required int costPrice,
       required String unitId,
@@ -12889,8 +12848,8 @@ typedef $$ReceivingItemTableUpdateCompanionBuilder =
     ReceivingItemCompanion Function({
       Value<String> id,
       Value<String> receivingId,
-      Value<String> productId,
-      Value<String> productName,
+      Value<String> itemId,
+      Value<String> itemName,
       Value<double> quantity,
       Value<int> costPrice,
       Value<String> unitId,
@@ -12918,13 +12877,13 @@ class $$ReceivingItemTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get productId => $composableBuilder(
-    column: $table.productId,
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get productName => $composableBuilder(
-    column: $table.productName,
+  ColumnFilters<String> get itemName => $composableBuilder(
+    column: $table.itemName,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -12973,13 +12932,13 @@ class $$ReceivingItemTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get productId => $composableBuilder(
-    column: $table.productId,
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get productName => $composableBuilder(
-    column: $table.productName,
+  ColumnOrderings<String> get itemName => $composableBuilder(
+    column: $table.itemName,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -13026,13 +12985,11 @@ class $$ReceivingItemTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get productId =>
-      $composableBuilder(column: $table.productId, builder: (column) => column);
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
 
-  GeneratedColumn<String> get productName => $composableBuilder(
-    column: $table.productName,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get itemName =>
+      $composableBuilder(column: $table.itemName, builder: (column) => column);
 
   GeneratedColumn<double> get quantity =>
       $composableBuilder(column: $table.quantity, builder: (column) => column);
@@ -13089,8 +13046,8 @@ class $$ReceivingItemTableTableManager
               ({
                 Value<String> id = const Value.absent(),
                 Value<String> receivingId = const Value.absent(),
-                Value<String> productId = const Value.absent(),
-                Value<String> productName = const Value.absent(),
+                Value<String> itemId = const Value.absent(),
+                Value<String> itemName = const Value.absent(),
                 Value<double> quantity = const Value.absent(),
                 Value<int> costPrice = const Value.absent(),
                 Value<String> unitId = const Value.absent(),
@@ -13100,8 +13057,8 @@ class $$ReceivingItemTableTableManager
               }) => ReceivingItemCompanion(
                 id: id,
                 receivingId: receivingId,
-                productId: productId,
-                productName: productName,
+                itemId: itemId,
+                itemName: itemName,
                 quantity: quantity,
                 costPrice: costPrice,
                 unitId: unitId,
@@ -13113,8 +13070,8 @@ class $$ReceivingItemTableTableManager
               ({
                 required String id,
                 required String receivingId,
-                required String productId,
-                required String productName,
+                required String itemId,
+                required String itemName,
                 required double quantity,
                 required int costPrice,
                 required String unitId,
@@ -13124,8 +13081,8 @@ class $$ReceivingItemTableTableManager
               }) => ReceivingItemCompanion.insert(
                 id: id,
                 receivingId: receivingId,
-                productId: productId,
-                productName: productName,
+                itemId: itemId,
+                itemName: itemName,
                 quantity: quantity,
                 costPrice: costPrice,
                 unitId: unitId,
@@ -13565,7 +13522,7 @@ typedef $$CustomerTableProcessedTableManager =
 typedef $$StockMovementTableCreateCompanionBuilder =
     StockMovementCompanion Function({
       required String id,
-      required String productId,
+      required String itemId,
       required double quantityChange,
       required String type,
       required String referenceType,
@@ -13576,7 +13533,7 @@ typedef $$StockMovementTableCreateCompanionBuilder =
 typedef $$StockMovementTableUpdateCompanionBuilder =
     StockMovementCompanion Function({
       Value<String> id,
-      Value<String> productId,
+      Value<String> itemId,
       Value<double> quantityChange,
       Value<String> type,
       Value<String> referenceType,
@@ -13599,8 +13556,8 @@ class $$StockMovementTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get productId => $composableBuilder(
-    column: $table.productId,
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -13644,8 +13601,8 @@ class $$StockMovementTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get productId => $composableBuilder(
-    column: $table.productId,
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -13687,8 +13644,8 @@ class $$StockMovementTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get productId =>
-      $composableBuilder(column: $table.productId, builder: (column) => column);
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
 
   GeneratedColumn<double> get quantityChange => $composableBuilder(
     column: $table.quantityChange,
@@ -13748,7 +13705,7 @@ class $$StockMovementTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String> productId = const Value.absent(),
+                Value<String> itemId = const Value.absent(),
                 Value<double> quantityChange = const Value.absent(),
                 Value<String> type = const Value.absent(),
                 Value<String> referenceType = const Value.absent(),
@@ -13757,7 +13714,7 @@ class $$StockMovementTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => StockMovementCompanion(
                 id: id,
-                productId: productId,
+                itemId: itemId,
                 quantityChange: quantityChange,
                 type: type,
                 referenceType: referenceType,
@@ -13768,7 +13725,7 @@ class $$StockMovementTableTableManager
           createCompanionCallback:
               ({
                 required String id,
-                required String productId,
+                required String itemId,
                 required double quantityChange,
                 required String type,
                 required String referenceType,
@@ -13777,7 +13734,7 @@ class $$StockMovementTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => StockMovementCompanion.insert(
                 id: id,
-                productId: productId,
+                itemId: itemId,
                 quantityChange: quantityChange,
                 type: type,
                 referenceType: referenceType,
@@ -13814,7 +13771,7 @@ typedef $$StockAdjustmentTableCreateCompanionBuilder =
     StockAdjustmentCompanion Function({
       required String id,
       required String refNo,
-      required String productId,
+      required String itemId,
       required double previousQuantity,
       required double newQuantity,
       required double quantityChange,
@@ -13827,7 +13784,7 @@ typedef $$StockAdjustmentTableUpdateCompanionBuilder =
     StockAdjustmentCompanion Function({
       Value<String> id,
       Value<String> refNo,
-      Value<String> productId,
+      Value<String> itemId,
       Value<double> previousQuantity,
       Value<double> newQuantity,
       Value<double> quantityChange,
@@ -13856,8 +13813,8 @@ class $$StockAdjustmentTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get productId => $composableBuilder(
-    column: $table.productId,
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -13911,8 +13868,8 @@ class $$StockAdjustmentTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get productId => $composableBuilder(
-    column: $table.productId,
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -13962,8 +13919,8 @@ class $$StockAdjustmentTableAnnotationComposer
   GeneratedColumn<String> get refNo =>
       $composableBuilder(column: $table.refNo, builder: (column) => column);
 
-  GeneratedColumn<String> get productId =>
-      $composableBuilder(column: $table.productId, builder: (column) => column);
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
 
   GeneratedColumn<double> get previousQuantity => $composableBuilder(
     column: $table.previousQuantity,
@@ -14029,7 +13986,7 @@ class $$StockAdjustmentTableTableManager
               ({
                 Value<String> id = const Value.absent(),
                 Value<String> refNo = const Value.absent(),
-                Value<String> productId = const Value.absent(),
+                Value<String> itemId = const Value.absent(),
                 Value<double> previousQuantity = const Value.absent(),
                 Value<double> newQuantity = const Value.absent(),
                 Value<double> quantityChange = const Value.absent(),
@@ -14040,7 +13997,7 @@ class $$StockAdjustmentTableTableManager
               }) => StockAdjustmentCompanion(
                 id: id,
                 refNo: refNo,
-                productId: productId,
+                itemId: itemId,
                 previousQuantity: previousQuantity,
                 newQuantity: newQuantity,
                 quantityChange: quantityChange,
@@ -14053,7 +14010,7 @@ class $$StockAdjustmentTableTableManager
               ({
                 required String id,
                 required String refNo,
-                required String productId,
+                required String itemId,
                 required double previousQuantity,
                 required double newQuantity,
                 required double quantityChange,
@@ -14064,7 +14021,7 @@ class $$StockAdjustmentTableTableManager
               }) => StockAdjustmentCompanion.insert(
                 id: id,
                 refNo: refNo,
-                productId: productId,
+                itemId: itemId,
                 previousQuantity: previousQuantity,
                 newQuantity: newQuantity,
                 quantityChange: quantityChange,
@@ -14347,7 +14304,7 @@ typedef $$OutboxEventTableProcessedTableManager =
 typedef $$StockBatchTableCreateCompanionBuilder =
     StockBatchCompanion Function({
       required String id,
-      required String productId,
+      required String itemId,
       required double originalQuantity,
       required double remainingQuantity,
       required int unitCost,
@@ -14360,7 +14317,7 @@ typedef $$StockBatchTableCreateCompanionBuilder =
 typedef $$StockBatchTableUpdateCompanionBuilder =
     StockBatchCompanion Function({
       Value<String> id,
-      Value<String> productId,
+      Value<String> itemId,
       Value<double> originalQuantity,
       Value<double> remainingQuantity,
       Value<int> unitCost,
@@ -14385,8 +14342,8 @@ class $$StockBatchTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get productId => $composableBuilder(
-    column: $table.productId,
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -14440,8 +14397,8 @@ class $$StockBatchTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get productId => $composableBuilder(
-    column: $table.productId,
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -14493,8 +14450,8 @@ class $$StockBatchTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get productId =>
-      $composableBuilder(column: $table.productId, builder: (column) => column);
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
 
   GeneratedColumn<double> get originalQuantity => $composableBuilder(
     column: $table.originalQuantity,
@@ -14562,7 +14519,7 @@ class $$StockBatchTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String> productId = const Value.absent(),
+                Value<String> itemId = const Value.absent(),
                 Value<double> originalQuantity = const Value.absent(),
                 Value<double> remainingQuantity = const Value.absent(),
                 Value<int> unitCost = const Value.absent(),
@@ -14573,7 +14530,7 @@ class $$StockBatchTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => StockBatchCompanion(
                 id: id,
-                productId: productId,
+                itemId: itemId,
                 originalQuantity: originalQuantity,
                 remainingQuantity: remainingQuantity,
                 unitCost: unitCost,
@@ -14586,7 +14543,7 @@ class $$StockBatchTableTableManager
           createCompanionCallback:
               ({
                 required String id,
-                required String productId,
+                required String itemId,
                 required double originalQuantity,
                 required double remainingQuantity,
                 required int unitCost,
@@ -14597,7 +14554,7 @@ class $$StockBatchTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => StockBatchCompanion.insert(
                 id: id,
-                productId: productId,
+                itemId: itemId,
                 originalQuantity: originalQuantity,
                 remainingQuantity: remainingQuantity,
                 unitCost: unitCost,
@@ -15673,7 +15630,7 @@ typedef $$StockCountItemTableCreateCompanionBuilder =
     StockCountItemCompanion Function({
       required String id,
       required String stockCountId,
-      required String productId,
+      required String itemId,
       required double systemQtySnapshot,
       required double countedQty,
       required double difference,
@@ -15683,7 +15640,7 @@ typedef $$StockCountItemTableUpdateCompanionBuilder =
     StockCountItemCompanion Function({
       Value<String> id,
       Value<String> stockCountId,
-      Value<String> productId,
+      Value<String> itemId,
       Value<double> systemQtySnapshot,
       Value<double> countedQty,
       Value<double> difference,
@@ -15709,8 +15666,8 @@ class $$StockCountItemTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get productId => $composableBuilder(
-    column: $table.productId,
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -15749,8 +15706,8 @@ class $$StockCountItemTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get productId => $composableBuilder(
-    column: $table.productId,
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -15787,8 +15744,8 @@ class $$StockCountItemTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get productId =>
-      $composableBuilder(column: $table.productId, builder: (column) => column);
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
 
   GeneratedColumn<double> get systemQtySnapshot => $composableBuilder(
     column: $table.systemQtySnapshot,
@@ -15845,7 +15802,7 @@ class $$StockCountItemTableTableManager
               ({
                 Value<String> id = const Value.absent(),
                 Value<String> stockCountId = const Value.absent(),
-                Value<String> productId = const Value.absent(),
+                Value<String> itemId = const Value.absent(),
                 Value<double> systemQtySnapshot = const Value.absent(),
                 Value<double> countedQty = const Value.absent(),
                 Value<double> difference = const Value.absent(),
@@ -15853,7 +15810,7 @@ class $$StockCountItemTableTableManager
               }) => StockCountItemCompanion(
                 id: id,
                 stockCountId: stockCountId,
-                productId: productId,
+                itemId: itemId,
                 systemQtySnapshot: systemQtySnapshot,
                 countedQty: countedQty,
                 difference: difference,
@@ -15863,7 +15820,7 @@ class $$StockCountItemTableTableManager
               ({
                 required String id,
                 required String stockCountId,
-                required String productId,
+                required String itemId,
                 required double systemQtySnapshot,
                 required double countedQty,
                 required double difference,
@@ -15871,7 +15828,7 @@ class $$StockCountItemTableTableManager
               }) => StockCountItemCompanion.insert(
                 id: id,
                 stockCountId: stockCountId,
-                productId: productId,
+                itemId: itemId,
                 systemQtySnapshot: systemQtySnapshot,
                 countedQty: countedQty,
                 difference: difference,
@@ -15909,11 +15866,10 @@ class $AppDatabaseManager {
   $$StoreTableTableManager get store =>
       $$StoreTableTableManager(_db, _db.store);
   $$UserTableTableManager get user => $$UserTableTableManager(_db, _db.user);
-  $$ProductCategoryTableTableManager get productCategory =>
-      $$ProductCategoryTableTableManager(_db, _db.productCategory);
+  $$ItemCategoryTableTableManager get itemCategory =>
+      $$ItemCategoryTableTableManager(_db, _db.itemCategory);
   $$UnitTableTableManager get unit => $$UnitTableTableManager(_db, _db.unit);
-  $$ProductTableTableManager get product =>
-      $$ProductTableTableManager(_db, _db.product);
+  $$ItemTableTableManager get item => $$ItemTableTableManager(_db, _db.item);
   $$SettingsTableTableManager get settings =>
       $$SettingsTableTableManager(_db, _db.settings);
   $$DeviceSequenceTableTableManager get deviceSequence =>

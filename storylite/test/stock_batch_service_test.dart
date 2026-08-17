@@ -23,10 +23,10 @@ void main() {
 
   group('StockBatch CRUD', () {
     test('createBatch inserts a batch', () async {
-      await _seedProduct(db, id: 'p1', name: 'Sugar');
+      await _seedItem(db, id: 'p1', name: 'Sugar');
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 100,
         unitCost: 4000,
         sourceTransactionId: 'tx-1',
@@ -34,7 +34,7 @@ void main() {
 
       final batches = await service.getOpenBatches('p1');
       expect(batches, hasLength(1));
-      expect(batches.first.productId, 'p1');
+      expect(batches.first.itemId, 'p1');
       expect(batches.first.originalQuantity, 100);
       expect(batches.first.remainingQuantity, 100);
       expect(batches.first.unitCost, 4000);
@@ -42,11 +42,11 @@ void main() {
     });
 
     test('createBatch stores expiry and receiving item link', () async {
-      await _seedProduct(db, id: 'p1', name: 'Sugar');
+      await _seedItem(db, id: 'p1', name: 'Sugar');
 
       final expiry = DateTime(2026, 12, 31);
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 100,
         unitCost: 4000,
         sourceTransactionId: 'tx-1',
@@ -60,16 +60,16 @@ void main() {
     });
 
     test('originalQuantity and unitCost are immutable', () async {
-      await _seedProduct(db, id: 'p1', name: 'Sugar');
+      await _seedItem(db, id: 'p1', name: 'Sugar');
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 100,
         unitCost: 4000,
         sourceTransactionId: 'tx-1',
       );
 
-      await service.consumeBatches(productId: 'p1', quantity: 30);
+      await service.consumeBatches(itemId: 'p1', quantity: 30);
 
       final batches = await service.getOpenBatches('p1');
       final batch = batches.first;
@@ -80,20 +80,20 @@ void main() {
     });
 
     test('fully consumed batch keeps remainingQuantity=0', () async {
-      await _seedProduct(db, id: 'p1', name: 'Sugar');
+      await _seedItem(db, id: 'p1', name: 'Sugar');
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 100,
         unitCost: 4000,
         sourceTransactionId: 'tx-1',
       );
 
-      await service.consumeBatches(productId: 'p1', quantity: 100);
+      await service.consumeBatches(itemId: 'p1', quantity: 100);
 
       final batches = await service.getOpenBatches('p1');
       expect(batches, isEmpty);
-      final all = await (db.select(db.stockBatch)..where((t) => t.productId.equals('p1')))
+      final all = await (db.select(db.stockBatch)..where((t) => t.itemId.equals('p1')))
           .get();
       expect(all.single.remainingQuantity, 0);
     });
@@ -101,17 +101,17 @@ void main() {
 
   group('FIFO consumption (no expiry tracked)', () {
     test('consumes from a single batch', () async {
-      await _seedProduct(db, id: 'p1', name: 'Sugar');
+      await _seedItem(db, id: 'p1', name: 'Sugar');
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 100,
         unitCost: 4000,
         sourceTransactionId: 'tx-1',
       );
 
       final consumed = await service.consumeBatches(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 30,
       );
 
@@ -124,24 +124,24 @@ void main() {
     });
 
     test('consumes from the oldest received batch first', () async {
-      await _seedProduct(db, id: 'p1', name: 'Sugar');
+      await _seedItem(db, id: 'p1', name: 'Sugar');
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 100,
         unitCost: 4000,
         sourceTransactionId: 'tx-1',
       );
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 50,
         unitCost: 4500,
         sourceTransactionId: 'tx-2',
       );
 
       final consumed = await service.consumeBatches(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 80,
       );
 
@@ -156,31 +156,31 @@ void main() {
     });
 
     test('spans batches oldest-first', () async {
-      await _seedProduct(db, id: 'p1', name: 'Sugar');
+      await _seedItem(db, id: 'p1', name: 'Sugar');
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 10,
         unitCost: 4000,
         sourceTransactionId: 'tx-1',
       );
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 20,
         unitCost: 4500,
         sourceTransactionId: 'tx-2',
       );
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 30,
         unitCost: 5000,
         sourceTransactionId: 'tx-3',
       );
 
       final consumed = await service.consumeBatches(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 35,
       );
 
@@ -203,23 +203,23 @@ void main() {
     });
 
     test('consumes an entire older batch before touching newer', () async {
-      await _seedProduct(db, id: 'p1', name: 'Sugar');
+      await _seedItem(db, id: 'p1', name: 'Sugar');
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 30,
         unitCost: 5000,
         sourceTransactionId: 'tx-old',
       );
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 40,
         unitCost: 6000,
         sourceTransactionId: 'tx-new',
       );
 
-      await service.consumeBatches(productId: 'p1', quantity: 30);
+      await service.consumeBatches(itemId: 'p1', quantity: 30);
 
       // The older batch is fully consumed (excluded from open batches), the
       // newer one is untouched.
@@ -232,10 +232,10 @@ void main() {
 
   group('FEFO consumption (expiry tracked)', () {
     test('consumes the soonest-expiring batch first', () async {
-      await _seedProduct(db, id: 'p1', name: 'Sugar', hasExpiryDate: true);
+      await _seedItem(db, id: 'p1', name: 'Sugar', hasExpiryDate: true);
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 100,
         unitCost: 4000,
         sourceTransactionId: 'tx-1',
@@ -243,14 +243,14 @@ void main() {
       );
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 50,
         unitCost: 4500,
         sourceTransactionId: 'tx-2',
         expiryDate: DateTime(2026, 6, 1),
       );
 
-      final consumed = await service.consumeBatches(productId: 'p1', quantity: 30);
+      final consumed = await service.consumeBatches(itemId: 'p1', quantity: 30);
 
       expect(consumed, hasLength(1));
       expect(consumed.first.unitCost, 4500);
@@ -258,35 +258,35 @@ void main() {
     });
 
     test('consumes batches without expiry last', () async {
-      await _seedProduct(db, id: 'p1', name: 'Sugar', hasExpiryDate: true);
+      await _seedItem(db, id: 'p1', name: 'Sugar', hasExpiryDate: true);
 
       // No expiry, received first.
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 100,
         unitCost: 4000,
         sourceTransactionId: 'tx-1',
       );
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 50,
         unitCost: 4500,
         sourceTransactionId: 'tx-2',
         expiryDate: DateTime(2026, 6, 1),
       );
 
-      final consumed = await service.consumeBatches(productId: 'p1', quantity: 30);
+      final consumed = await service.consumeBatches(itemId: 'p1', quantity: 30);
 
       expect(consumed, hasLength(1));
       expect(consumed.first.unitCost, 4500);
     });
 
     test('flags consumption of an expired batch', () async {
-      await _seedProduct(db, id: 'p1', name: 'Sugar', hasExpiryDate: true);
+      await _seedItem(db, id: 'p1', name: 'Sugar', hasExpiryDate: true);
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 100,
         unitCost: 4000,
         sourceTransactionId: 'tx-1',
@@ -294,28 +294,28 @@ void main() {
       );
 
       // FEFO exhausts the expired batch first.
-      final consumed = await service.consumeBatches(productId: 'p1', quantity: 100);
+      final consumed = await service.consumeBatches(itemId: 'p1', quantity: 100);
       expect(consumed.single.expired, isTrue);
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 100,
         unitCost: 4000,
         sourceTransactionId: 'tx-2',
         expiryDate: DateTime.now().add(const Duration(days: 30)),
       );
 
-      final fresh = await service.consumeBatches(productId: 'p1', quantity: 10);
+      final fresh = await service.consumeBatches(itemId: 'p1', quantity: 10);
       expect(fresh.single.expired, isFalse);
     });
   });
 
   group('Insufficient batches', () {
     test('throws when no batches exist', () async {
-      await _seedProduct(db, id: 'p1', name: 'Sugar');
+      await _seedItem(db, id: 'p1', name: 'Sugar');
 
       expect(
-        () => service.consumeBatches(productId: 'p1', quantity: 10),
+        () => service.consumeBatches(itemId: 'p1', quantity: 10),
         throwsA(isA<InsufficientStockException>().having(
           (e) => e.toString(),
           'message',
@@ -325,17 +325,17 @@ void main() {
     });
 
     test('throws when quantity exceeds on-hand', () async {
-      await _seedProduct(db, id: 'p1', name: 'Sugar');
+      await _seedItem(db, id: 'p1', name: 'Sugar');
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 50,
         unitCost: 4000,
         sourceTransactionId: 'tx-1',
       );
 
       expect(
-        () => service.consumeBatches(productId: 'p1', quantity: 100),
+        () => service.consumeBatches(itemId: 'p1', quantity: 100),
         throwsA(isA<InsufficientStockException>().having(
           (e) => e.toString(),
           'message',
@@ -345,17 +345,17 @@ void main() {
     });
 
     test('insufficient consume leaves batches untouched', () async {
-      await _seedProduct(db, id: 'p1', name: 'Sugar');
+      await _seedItem(db, id: 'p1', name: 'Sugar');
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 50,
         unitCost: 4000,
         sourceTransactionId: 'tx-1',
       );
 
       await expectLater(
-        service.consumeBatches(productId: 'p1', quantity: 100),
+        service.consumeBatches(itemId: 'p1', quantity: 100),
         throwsA(isA<InsufficientStockException>()),
       );
 
@@ -365,33 +365,33 @@ void main() {
 
   group('Inventory valuation', () {
     test('values remaining batches at cost', () async {
-      await _seedProduct(db, id: 'p1', name: 'Sugar');
-      await _seedProduct(db, id: 'p2', name: 'Salt');
+      await _seedItem(db, id: 'p1', name: 'Sugar');
+      await _seedItem(db, id: 'p2', name: 'Salt');
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 100,
         unitCost: 4000,
         sourceTransactionId: 'tx-1',
       );
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 50,
         unitCost: 4500,
         sourceTransactionId: 'tx-2',
       );
 
       await service.createBatch(
-        productId: 'p2',
+        itemId: 'p2',
         quantity: 30,
         unitCost: 2000,
         sourceTransactionId: 'tx-3',
       );
 
-      await service.consumeBatches(productId: 'p1', quantity: 120);
+      await service.consumeBatches(itemId: 'p1', quantity: 120);
 
-      final map = await service.getInventoryValueByProduct();
+      final map = await service.getInventoryValueByItem();
       expect(map['p1'], 30 * 4500);
       expect(map['p2'], 30 * 2000);
     });
@@ -399,23 +399,23 @@ void main() {
 
   group('Restore batches (sale void)', () {
     test('restores exactly the consumed batches', () async {
-      await _seedProduct(db, id: 'p1', name: 'Sugar');
+      await _seedItem(db, id: 'p1', name: 'Sugar');
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 100,
         unitCost: 4000,
         sourceTransactionId: 'tx-1',
       );
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 50,
         unitCost: 4500,
         sourceTransactionId: 'tx-2',
       );
 
-      final consumed = await service.consumeBatches(productId: 'p1', quantity: 120);
+      final consumed = await service.consumeBatches(itemId: 'p1', quantity: 120);
 
       await service.restoreBatches(
         consumed
@@ -429,16 +429,16 @@ void main() {
     });
 
     test('cannot restore a batch beyond its original quantity', () async {
-      await _seedProduct(db, id: 'p1', name: 'Sugar');
+      await _seedItem(db, id: 'p1', name: 'Sugar');
 
       final batchId = await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 100,
         unitCost: 4000,
         sourceTransactionId: 'tx-1',
       );
 
-      await service.consumeBatches(productId: 'p1', quantity: 40);
+      await service.consumeBatches(itemId: 'p1', quantity: 40);
 
       // Over-restoring clamps to originalQuantity instead of erroring.
       await service.restoreBatches(
@@ -452,7 +452,7 @@ void main() {
 
   group('Expiry queries', () {
     test('getExpiringBatches returns open batches within the window', () async {
-      await _seedProduct(db, id: 'p1', name: 'Milk', hasExpiryDate: true);
+      await _seedItem(db, id: 'p1', name: 'Milk', hasExpiryDate: true);
 
       final today = DateTime.now();
       final in5Days = DateTime(today.year, today.month, today.day)
@@ -463,21 +463,21 @@ void main() {
           .add(const Duration(days: 60));
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 10,
         unitCost: 4000,
         sourceTransactionId: 'tx-1',
         expiryDate: in5Days,
       );
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 10,
         unitCost: 4000,
         sourceTransactionId: 'tx-2',
         expiryDate: in10Days,
       );
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 10,
         unitCost: 4000,
         sourceTransactionId: 'tx-3',
@@ -485,16 +485,16 @@ void main() {
       );
 
       // FEFO consumes the +5 days batch first, leaving +10 and +60 open.
-      await service.consumeBatches(productId: 'p1', quantity: 10);
+      await service.consumeBatches(itemId: 'p1', quantity: 10);
 
       final expiring = await service.getExpiringBatches(days: 30);
       expect(expiring, hasLength(1));
       expect(expiring.single.expiryDate, in10Days);
     });
 
-    test('getSoonestExpiryByProduct returns the soonest open expiry', () async {
-      await _seedProduct(db, id: 'p1', name: 'Milk', hasExpiryDate: true);
-      await _seedProduct(db, id: 'p2', name: 'Salt');
+    test('getSoonestExpiryByItem returns the soonest open expiry', () async {
+      await _seedItem(db, id: 'p1', name: 'Milk', hasExpiryDate: true);
+      await _seedItem(db, id: 'p2', name: 'Salt');
 
       final today = DateTime.now();
       final in10Days = DateTime(today.year, today.month, today.day)
@@ -503,21 +503,21 @@ void main() {
           .add(const Duration(days: 3));
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 10,
         unitCost: 4000,
         sourceTransactionId: 'tx-1',
         expiryDate: in10Days,
       );
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 10,
         unitCost: 4000,
         sourceTransactionId: 'tx-2',
         expiryDate: in3Days,
       );
 
-      final map = await service.getSoonestExpiryByProduct();
+      final map = await service.getSoonestExpiryByItem();
       expect(map['p1'], in3Days);
       expect(map.containsKey('p2'), isFalse);
     });
@@ -525,24 +525,24 @@ void main() {
 
   group('End-to-end scenario', () {
     test('100@40 + 50@45, sell 120@60 = COGS 4900, Profit 2300', () async {
-      await _seedProduct(db, id: 'p1', name: 'Sugar', sellingPrice: 6000);
+      await _seedItem(db, id: 'p1', name: 'Sugar', sellingPrice: 6000);
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 100,
         unitCost: 4000,
         sourceTransactionId: 'tx-1',
       );
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 50,
         unitCost: 4500,
         sourceTransactionId: 'tx-2',
       );
 
       final consumed = await service.consumeBatches(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 120,
       );
 
@@ -553,33 +553,33 @@ void main() {
       final grossProfit = revenue - totalCogs;
       expect(grossProfit, 120 * 6000 - (100 * 4000 + 20 * 4500));
 
-      final map = await service.getInventoryValueByProduct();
+      final map = await service.getInventoryValueByItem();
       expect(map['p1'], 30 * 4500);
 
       expect(await service.getQuantityOnHand('p1'), 30);
     });
   });
 
-  group('Multiple products', () {
-    test('consumption is isolated per product', () async {
-      await _seedProduct(db, id: 'p1', name: 'Sugar');
-      await _seedProduct(db, id: 'p2', name: 'Salt');
+  group('Multiple items', () {
+    test('consumption is isolated per item', () async {
+      await _seedItem(db, id: 'p1', name: 'Sugar');
+      await _seedItem(db, id: 'p2', name: 'Salt');
 
       await service.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 100,
         unitCost: 4000,
         sourceTransactionId: 'tx-1',
       );
 
       await service.createBatch(
-        productId: 'p2',
+        itemId: 'p2',
         quantity: 50,
         unitCost: 3000,
         sourceTransactionId: 'tx-2',
       );
 
-      await service.consumeBatches(productId: 'p1', quantity: 30);
+      await service.consumeBatches(itemId: 'p1', quantity: 30);
 
       expect(await service.getQuantityOnHand('p1'), 70);
       expect(await service.getQuantityOnHand('p2'), 50);
@@ -587,7 +587,7 @@ void main() {
   });
 }
 
-Future<void> _seedProduct(
+Future<void> _seedItem(
   AppDatabase db, {
   required String id,
   required String name,
@@ -603,7 +603,7 @@ Future<void> _seedProduct(
         allowsDecimals: const Value(false),
       ));
 
-  await db.into(db.product).insert(ProductCompanion.insert(
+  await db.into(db.item).insert(ItemCompanion.insert(
         id: id,
         name: name,
         unitId: unitId,

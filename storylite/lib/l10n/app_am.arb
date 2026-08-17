@@ -5,11 +5,11 @@
   "sales": "ሽያጮች",
   "receipts": "ደረሰኞች",
   "stock": "ክምችት",
-  "products": "ምርቶች",
+  "items": "ዕቃዎች",
   "settings": "ቅንብሮች",
   "logout": "ውጣ",
-  "newProduct": "አዲስ ምርት",
-  "product": "ምርት",
+  "newItem": "አዲስ ዕቃ",
+  "item": "ዕቃ",
   "categories": "ምድቦች",
   "units": "መለኪያዎች",
   "newSale": "አዲስ ሽያጭ",
@@ -48,14 +48,14 @@
   "expiring": "ጊዜው የሚያበቃ",
   "expired": "ጊዜው ያለፈ",
   "expiredPrefix": "ጊዜው ያለፈ",
-  "productsWithoutSellingPrice": "{count, plural, =1{{count} ምርት ያለ መሸጫ ዋጋ} other{{count} ምርቶች ያለ መሸጫ ዋጋ}}",
-  "@productsWithoutSellingPrice": {
+  "itemsWithoutSellingPrice": "{count, plural, =1{{count} ዕቃ ያለ መሸጫ ዋጋ} other{{count} ዕቃዎች ያለ መሸጫ ዋጋ}}",
+  "@itemsWithoutSellingPrice": {
     "placeholders": {
       "count": {"type": "int"}
     }
   },
-  "productsNeedAttention": "{count, plural, =1{{count} ምርት ትኩረት ያስፈልገዋል} other{{count} ምርቶች ትኩረት ያስፈልጋቸዋል}}",
-  "@productsNeedAttention": {
+  "itemsNeedAttention": "{count, plural, =1{{count} ዕቃ ትኩረት ያስፈልገዋል} other{{count} ዕቃዎች ትኩረት ያስፈልጋቸዋል}}",
+  "@itemsNeedAttention": {
     "placeholders": {
       "count": {"type": "int"}
     }
@@ -99,16 +99,16 @@
       "count": {"type": "int"}
     }
   },
-  "searchProductHint": "የምርት ስም ወይም ኮድ ይፈልጉ",
+  "searchItemHint": "የዕቃ ስም ወይም ኮድ ይፈልጉ",
   "frequentlySold": "በተደጋጋሚ የሚሸጡ",
-  "allProducts": "ሁሉም ምርቶች",
+  "allItems": "ሁሉም ዕቃዎች",
   "searchResults": "የፍለጋ ውጤቶች ({count})",
   "@searchResults": {
     "placeholders": {
       "count": {"type": "int"}
     }
   },
-  "noProductsFound": "ምንም ምርት አልተገኘም",
+  "noItemsFound": "ምንም ዕቃ አልተገኘም",
   "stockCount": "ክምችት፦ {count} {unit}",
   "@stockCount": {
     "placeholders": {
@@ -124,7 +124,7 @@
   },
   "completeSale": "ሽያጩን ያጠናቅቁ",
   "reviewSale": "ሽያጭ ይገምግሙ",
-  "cartEmpty": "ቅርጫቱ ባዶ ነው",
+  "cartEmpty": "ቅርጹ ባዶ ነው",
   "total": "ድምር",
   "additionalOptions": "ተጨማሪ አማራጮች",
   "additionalOptionsDesc": "ደንበኛ፣ የክፍያ ዘዴ፣ ቅናሽ እና ማስታወሻዎች በቅርቡ ይመጣሉ።",
@@ -169,7 +169,6 @@
   "voidButton": "ሰርዝ",
   "saleVoidedStockRestored": "ሽያጭ ተሰርዟል፣ ክምችት ተመልሷል",
   "saleNotFound": "ሽያጩ አልተገኘም",
-  "items": "ዕቃዎች",
   "frequentlyReceived": "በተደጋጋሚ የሚቀርቡ",
   "addedStock": "ተጨምሯል፦ +{qty} @ {price}",
   "@addedStock": {
@@ -180,10 +179,10 @@
   },
   "edit": "አርትዕ",
   "receive": "ተቀበል",
-  "productAndUnitCount": "{productCount, plural, =1{{productCount} ምርት} other{{productCount} ምርቶች}} | {unitCount} ክፍሎች",
-  "@productAndUnitCount": {
+  "itemAndUnitCount": "{itemCount, plural, =1{{itemCount} ዕቃ} other{{itemCount} ዕቃዎች}} | {unitCount} ክፍሎች",
+  "@itemAndUnitCount": {
     "placeholders": {
-      "productCount": {"type": "int"},
+      "itemCount": {"type": "int"},
       "unitCount": {"type": "String"}
     }
   },
@@ -216,12 +215,12 @@
   "noReceiptsYet": "እስካሁን ምንም ደረሰኝ የለም",
   "receivedItemsWillAppear": "የተቀበሉት ዕቃዎች እዚህ ይታያሉ",
   "newReceipt": "አዲስ ደረሰኝ",
-  "searchProducts": "ምርቶችን ይፈልጉ...",
+  "searchItems": "ዕቃዎችን ይፈልጉ...",
   "inactive": "ያልነቃ",
-  "noProductsYet": "እስካሁን ምንም ምርት የለም",
-  "productsAfterReceiving": "ዕቃ ከተቀበሉ በኋላ ምርቶች ይታያሉ",
+  "noItemsYet": "እስካሁን ምንም ዕቃ የለም",
+  "itemsAfterReceiving": "ዕቃ ከተቀበሉ በኋላ ዕቃዎች ይታያሉ",
   "noPrice": "ዋጋ የለም",
-  "expiredProduct": "ጊዜው ያለፈ",
+  "expiredItem": "ጊዜው ያለፈ",
   "expiresDate": "የሚያበቃው {date}",
   "@expiresDate": {
     "placeholders": {
@@ -234,7 +233,7 @@
       "date": {"type": "String"}
     }
   },
-  "productName": "የምርት ስም",
+  "itemName": "የዕቃ ስም",
   "category": "ምድብ",
   "unit": "መለኪያ",
   "costPrice": "የመግዣ ዋጋ (ETB)",
@@ -246,12 +245,12 @@
   "expiryDate": "የሚያበቃበት ቀን",
   "notSet": "አልተቀመጠም",
   "none": "ምንም",
-  "createProduct": "ምርት ይፍጠሩ",
-  "updateProduct": "ምርት ያዘምኑ",
-  "activateProduct": "ምርት ያንቁ",
-  "deactivateProduct": "ምርት ያቦዝኑ",
-  "productActivated": "ምርት ነቅቷል",
-  "productDeactivated": "ምርት ቦዝኗል",
+  "createItem": "ዕቃ ይፍጠሩ",
+  "updateItem": "ዕቃ ያዝምኑ",
+  "activateItem": "ዕቃ ያንቁ",
+  "deactivateItem": "ዕቃ ያቦዝኑ",
+  "itemActivated": "ዕቃ ነቅቷል",
+  "itemDeactivated": "ዕቃ ቦዝኗል",
   "newCategory": "አዲስ ምድብ",
   "categoryName": "የምድብ ስም",
   "addCategory": "ምድብ ጨምር",
@@ -264,7 +263,7 @@
   "customUnit": "ብጁ",
   "addCustomUnit": "ብጁ መለኪያ ጨምር",
   "search": "ፈልግ...",
-  "noProductsInStock": "በክምችት ውስጥ ምንም ምርት የለም",
+  "noItemsInStock": "በክምችት ውስጥ ምንም ዕቃ የለም",
   "currentStockCount": "አሁን ያለ ክምችት፦ {count}",
   "@currentStockCount": {
     "placeholders": {
@@ -311,10 +310,10 @@
   "allEvents": "ሁሉም",
   "eventSaleCreated": "ሽያጭ ተፈጠረ",
   "eventSaleVoided": "ሽያጭ ተሰርዟል",
-  "eventReceivingCreated": "እቃዎች ተቀብለዋል",
+  "eventReceivingCreated": "ዕቃዎች ተቀብለዋል",
   "eventStockAdjusted": "ክምችት ተስተካክሏል",
-  "eventProductCreated": "ምርት ተፈጠረ",
-  "eventProductUpdated": "ምርት ተሻሽሏል",
+  "eventItemCreated": "ዕቃ ተፈጠረ",
+  "eventItemUpdated": "ዕቃ ተሻሽሏል",
   "eventCategoryCreated": "ምድብ ተፈጠረ",
   "eventUnitCreated": "ክፍል ተፈጠረ",
   "eventUserCreated": "ተጠቃሚ ተፈጠረ",

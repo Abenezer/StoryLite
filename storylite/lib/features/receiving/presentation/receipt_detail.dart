@@ -9,7 +9,7 @@ import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/quantity.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../products/application/product_service.dart';
+import '../../items/application/item_service.dart';
 import '../application/receiving_service.dart';
 
 class ReceiptDetailScreen extends StatefulWidget {
@@ -39,7 +39,7 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
     final db = context.read<AppDatabase>();
     final outboxService = OutboxService(db);
     final receivingService =
-        ReceivingService(db, outboxService, ProductService(db));
+        ReceivingService(db, outboxService, ItemService(db));
 
     final items = await receivingService.getReceivingItems(widget.receiptId);
     final header = await receivingService.getReceiving(widget.receiptId);
@@ -163,7 +163,7 @@ class _ReceiptDetailScreenState extends State<ReceiptDetailScreen> {
               final item = _items[index];
               final expiry = _itemExpiries[item.id];
               return ListTile(
-                title: Text(item.productName),
+                title: Text(item.itemName),
                 subtitle: Text(
                   '${item.quantity} ${item.unitSymbol} x ${formatEtb(item.costPrice)} = ${formatEtb((item.costPrice * item.quantity).round())}',
                 ),

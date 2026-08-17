@@ -6,13 +6,13 @@ import '../../../core/services/outbox_service.dart';
 import '../../../core/services/stock_batch_service.dart';
 import '../../../core/services/counterparty_service.dart';
 import '../../../core/utils/ref_no.dart';
-import '../../products/application/product_service.dart';
+import '../../items/application/item_service.dart';
 
 const _uuid = Uuid();
 
 class ReceivingInput {
-  final String? productId;
-  final String? productName;
+  final String? itemId;
+  final String? itemName;
   final String? categoryId;
   final String unitId;
   final double quantity;
@@ -20,8 +20,8 @@ class ReceivingInput {
   final DateTime? expiryDate;
 
   ReceivingInput({
-    this.productId,
-    this.productName,
+    this.itemId,
+    this.itemName,
     this.categoryId,
     required this.unitId,
     required this.quantity,
@@ -33,10 +33,10 @@ class ReceivingInput {
 class ReceivingService {
   final AppDatabase _db;
   final OutboxService _outboxService;
-  final ProductService _productService;
+  final ItemService _itemService;
   final ActorResolver _actors;
 
-  ReceivingService(this._db, this._outboxService, this._productService)
+  ReceivingService(this._db, this._outboxService, this._itemService)
       : _actors = ActorResolver(_db);
 
   Future<ReceivingData> receiveItems({
@@ -72,30 +72,30 @@ class ReceivingService {
       int totalCost = 0;
 
       for (final item in items) {
-        final unit = await _productService.getUnit(item.unitId);
+        final unit = await _itemService.getUnit(item.unitId);
         final unitName = unit?.name ?? '';
         final unitSymbol = unit?.symbol ?? '';
         totalCost += (item.costPrice * item.quantity).round();
 
-        String productId;
-        String productName;
+        String itemId;
+        String itemName;
 
-        if (item.productId != null) {
-          productId = item.productId!;
-          final existingProduct = await _productService.getProduct(item.productId!);
-          productName = existingProduct?.name ?? item.productName ?? '';
+        if (item.itemId != null) {
+          itemId = item.itemId!;
+          final existingItem = await _itemService.getItem(item.itemId!);
+          itemName = existingItem?.name ?? item.itemName ?? '';
 
-          // Update the product master cost to the latest received cost so
+          // Update the item master cost to the latest received cost so
           // future receipts default to the most recent unit cost.
-          await (_db.update(_db.product)..where((p) => p.id.equals(productId)))
-              .write(ProductCompanion(costPrice: Value(item.costPrice)));
+          await (_db.update(_db.item)..where((p) => p.id.equals(itemId)))
+              .write(ItemCompanion(costPrice: Value(item.costPrice)));
         } else {
-          productId = _uuid.v7();
-          productName = item.productName ?? '';
+          itemId = _uuid.v7();
+          itemName = item.itemName ?? '';
 
-          await _db.into(_db.product).insert(ProductCompanion.insert(
-            id: productId,
-            name: productName,
+          await _db.into(_db.item).insert(ItemCompanion.insert(
+            id: itemId,
+            name: itemName,
             categoryId: item.categoryId != null ? Value(item.categoryId!) : const Value.absent(),
             unitId: item.unitId,
             costPrice: item.costPrice,
@@ -105,10 +105,10 @@ class ReceivingService {
           ));
 
           await _db.into(_db.outboxEvent).insert(_outboxService.createEvent(
-            eventType: 'product_created',
-            aggregateType: 'product',
-            aggregateId: productId,
-            payload: {'name': productName},
+            eventType: 'item_created',
+            aggregateType: 'item',
+            aggregateId: itemId,
+            payload: {'name': itemName},
             actorId: createdBy.isEmpty ? null : createdBy,
             actorName: await _actors.actorName(createdBy),
             deviceId: deviceId,
@@ -119,8 +119,8 @@ class ReceivingService {
         await _db.into(_db.receivingItem).insert(ReceivingItemCompanion.insert(
           id: receivingItemId,
           receivingId: receivingId,
-          productId: productId,
-          productName: productName,
+          itemId: itemId,
+          itemName: itemName,
           quantity: item.quantity,
           costPrice: item.costPrice,
           unitId: item.unitId,
@@ -130,7 +130,7 @@ class ReceivingService {
 
         await _db.into(_db.stockMovement).insert(StockMovementCompanion.insert(
           id: _uuid.v7(),
-          productId: productId,
+          itemId: itemId,
           quantityChange: item.quantity,
           type: 'receiving',
           referenceType: 'receiving',
@@ -138,7 +138,7 @@ class ReceivingService {
         ));
 
         await StockBatchService(_db).createBatch(
-          productId: productId,
+          itemId: itemId,
           quantity: item.quantity,
           unitCost: item.costPrice,
           sourceTransactionId: receivingId,

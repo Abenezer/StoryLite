@@ -15,7 +15,7 @@ class User extends Table {
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
-class ProductCategory extends Table {
+class ItemCategory extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
@@ -35,7 +35,7 @@ class Unit extends Table {
   TextColumn get createdByName => text().nullable()();
 }
 
-class Product extends Table {
+class Item extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();
   TextColumn get categoryId => text().nullable()();
@@ -99,8 +99,8 @@ class Customer extends Table {
 class SaleItem extends Table {
   TextColumn get id => text()();
   TextColumn get saleId => text()();
-  TextColumn get productId => text()();
-  TextColumn get productName => text()();
+  TextColumn get itemId => text()();
+  TextColumn get itemName => text()();
   RealColumn get quantity => real()();
   IntColumn get unitPrice => integer()();
   IntColumn get costPrice => integer()();
@@ -124,8 +124,8 @@ class Receiving extends Table {
 class ReceivingItem extends Table {
   TextColumn get id => text()();
   TextColumn get receivingId => text()();
-  TextColumn get productId => text()();
-  TextColumn get productName => text()();
+  TextColumn get itemId => text()();
+  TextColumn get itemName => text()();
   RealColumn get quantity => real()();
   IntColumn get costPrice => integer()();
   TextColumn get unitId => text()();
@@ -135,7 +135,7 @@ class ReceivingItem extends Table {
 
 class StockBatch extends Table {
   TextColumn get id => text()();
-  TextColumn get productId => text()();
+  TextColumn get itemId => text()();
   RealColumn get originalQuantity => real()();
   RealColumn get remainingQuantity => real()();
   IntColumn get unitCost => integer()();
@@ -160,7 +160,7 @@ class SaleItemBatch extends Table {
 
 class StockMovement extends Table {
   TextColumn get id => text()();
-  TextColumn get productId => text()();
+  TextColumn get itemId => text()();
   RealColumn get quantityChange => real()();
   TextColumn get type => text()(); // receiving | sale | sale_void | adjustment
   TextColumn get referenceType => text()(); // sale | receiving | adjustment
@@ -171,7 +171,7 @@ class StockMovement extends Table {
 class StockAdjustment extends Table {
   TextColumn get id => text()();
   TextColumn get refNo => text()();
-  TextColumn get productId => text()();
+  TextColumn get itemId => text()();
   RealColumn get previousQuantity => real()();
   RealColumn get newQuantity => real()();
   RealColumn get quantityChange => real()();
@@ -234,13 +234,13 @@ class StockCount extends Table {
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
-/// One counted product on a stock count. `systemQtySnapshot` is captured at
+/// One counted item on a stock count. `systemQtySnapshot` is captured at
 /// count time but hidden during the blind-count step; `difference` is the
 /// signed adjustment needed to make on hand match the physical count.
 class StockCountItem extends Table {
   TextColumn get id => text()();
   TextColumn get stockCountId => text()();
-  TextColumn get productId => text()();
+  TextColumn get itemId => text()();
   RealColumn get systemQtySnapshot => real()();
   RealColumn get countedQty => real()();
   RealColumn get difference => real()();

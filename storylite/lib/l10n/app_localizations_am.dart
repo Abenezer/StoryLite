@@ -27,19 +27,16 @@ class AppLocalizationsAm extends AppLocalizations {
   String get stock => 'ክምችት';
 
   @override
-  String get products => 'ምርቶች';
-
-  @override
   String get settings => 'ቅንብሮች';
 
   @override
   String get logout => 'ውጣ';
 
   @override
-  String get newProduct => 'አዲስ ምርት';
+  String get newItem => 'አዲስ ዕቃ';
 
   @override
-  String get product => 'ምርት';
+  String get item => 'ዕቃ';
 
   @override
   String get categories => 'ምድቦች';
@@ -156,23 +153,23 @@ class AppLocalizationsAm extends AppLocalizations {
   String get expiredPrefix => 'ጊዜው ያለፈ';
 
   @override
-  String productsWithoutSellingPrice(int count) {
+  String itemsWithoutSellingPrice(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ምርቶች ያለ መሸጫ ዋጋ',
-      one: '$count ምርት ያለ መሸጫ ዋጋ',
+      other: '$count ዕቃዎች ያለ መሸጫ ዋጋ',
+      one: '$count ዕቃ ያለ መሸጫ ዋጋ',
     );
     return '$_temp0';
   }
 
   @override
-  String productsNeedAttention(int count) {
+  String itemsNeedAttention(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ምርቶች ትኩረት ያስፈልጋቸዋል',
-      one: '$count ምርት ትኩረት ያስፈልገዋል',
+      other: '$count ዕቃዎች ትኩረት ያስፈልጋቸዋል',
+      one: '$count ዕቃ ትኩረት ያስፈልገዋል',
     );
     return '$_temp0';
   }
@@ -268,13 +265,13 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String get searchProductHint => 'የምርት ስም ወይም ኮድ ይፈልጉ';
+  String get searchItemHint => 'የዕቃ ስም ወይም ኮድ ይፈልጉ';
 
   @override
   String get frequentlySold => 'በተደጋጋሚ የሚሸጡ';
 
   @override
-  String get allProducts => 'ሁሉም ምርቶች';
+  String get allItems => 'ሁሉም ዕቃዎች';
 
   @override
   String searchResults(int count) {
@@ -282,7 +279,7 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String get noProductsFound => 'ምንም ምርት አልተገኘም';
+  String get noItemsFound => 'ምንም ዕቃ አልተገኘም';
 
   @override
   String stockCount(num count, String unit) {
@@ -307,7 +304,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get reviewSale => 'ሽያጭ ይገምግሙ';
 
   @override
-  String get cartEmpty => 'ቅርጫቱ ባዶ ነው';
+  String get cartEmpty => 'ቅርጹ ባዶ ነው';
 
   @override
   String get total => 'ድምር';
@@ -414,12 +411,12 @@ class AppLocalizationsAm extends AppLocalizations {
   String get receive => 'ተቀበል';
 
   @override
-  String productAndUnitCount(int productCount, String unitCount) {
+  String itemAndUnitCount(int itemCount, String unitCount) {
     String _temp0 = intl.Intl.pluralLogic(
-      productCount,
+      itemCount,
       locale: localeName,
-      other: '$productCount ምርቶች',
-      one: '$productCount ምርት',
+      other: '$itemCount ዕቃዎች',
+      one: '$itemCount ዕቃ',
     );
     return '$_temp0 | $unitCount ክፍሎች';
   }
@@ -484,22 +481,22 @@ class AppLocalizationsAm extends AppLocalizations {
   String get newReceipt => 'አዲስ ደረሰኝ';
 
   @override
-  String get searchProducts => 'ምርቶችን ይፈልጉ...';
+  String get searchItems => 'ዕቃዎችን ይፈልጉ...';
 
   @override
   String get inactive => 'ያልነቃ';
 
   @override
-  String get noProductsYet => 'እስካሁን ምንም ምርት የለም';
+  String get noItemsYet => 'እስካሁን ምንም ዕቃ የለም';
 
   @override
-  String get productsAfterReceiving => 'ዕቃ ከተቀበሉ በኋላ ምርቶች ይታያሉ';
+  String get itemsAfterReceiving => 'ዕቃ ከተቀበሉ በኋላ ዕቃዎች ይታያሉ';
 
   @override
   String get noPrice => 'ዋጋ የለም';
 
   @override
-  String get expiredProduct => 'ጊዜው ያለፈ';
+  String get expiredItem => 'ጊዜው ያለፈ';
 
   @override
   String expiresDate(String date) {
@@ -512,7 +509,7 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String get productName => 'የምርት ስም';
+  String get itemName => 'የዕቃ ስም';
 
   @override
   String get category => 'ምድብ';
@@ -548,22 +545,22 @@ class AppLocalizationsAm extends AppLocalizations {
   String get none => 'ምንም';
 
   @override
-  String get createProduct => 'ምርት ይፍጠሩ';
+  String get createItem => 'ዕቃ ይፍጠሩ';
 
   @override
-  String get updateProduct => 'ምርት ያዘምኑ';
+  String get updateItem => 'ዕቃ ያዝምኑ';
 
   @override
-  String get activateProduct => 'ምርት ያንቁ';
+  String get activateItem => 'ዕቃ ያንቁ';
 
   @override
-  String get deactivateProduct => 'ምርት ያቦዝኑ';
+  String get deactivateItem => 'ዕቃ ያቦዝኑ';
 
   @override
-  String get productActivated => 'ምርት ነቅቷል';
+  String get itemActivated => 'ዕቃ ነቅቷል';
 
   @override
-  String get productDeactivated => 'ምርት ቦዝኗል';
+  String get itemDeactivated => 'ዕቃ ቦዝኗል';
 
   @override
   String get newCategory => 'አዲስ ምድብ';
@@ -602,7 +599,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get search => 'ፈልግ...';
 
   @override
-  String get noProductsInStock => 'በክምችት ውስጥ ምንም ምርት የለም';
+  String get noItemsInStock => 'በክምችት ውስጥ ምንም ዕቃ የለም';
 
   @override
   String currentStockCount(String count) {
@@ -730,16 +727,16 @@ class AppLocalizationsAm extends AppLocalizations {
   String get eventSaleVoided => 'ሽያጭ ተሰርዟል';
 
   @override
-  String get eventReceivingCreated => 'እቃዎች ተቀብለዋል';
+  String get eventReceivingCreated => 'ዕቃዎች ተቀብለዋል';
 
   @override
   String get eventStockAdjusted => 'ክምችት ተስተካክሏል';
 
   @override
-  String get eventProductCreated => 'ምርት ተፈጠረ';
+  String get eventItemCreated => 'ዕቃ ተፈጠረ';
 
   @override
-  String get eventProductUpdated => 'ምርት ተሻሽሏል';
+  String get eventItemUpdated => 'ዕቃ ተሻሽሏል';
 
   @override
   String get eventCategoryCreated => 'ምድብ ተፈጠረ';

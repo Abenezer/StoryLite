@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/session_provider.dart';
-import '../application/product_service.dart';
+import '../application/item_service.dart';
 
 class CategoryListScreen extends StatefulWidget {
   const CategoryListScreen({super.key});
@@ -12,7 +12,7 @@ class CategoryListScreen extends StatefulWidget {
 }
 
 class _CategoryListScreenState extends State<CategoryListScreen> {
-  List<ProductCategoryData> _categories = [];
+  List<ItemCategoryData> _categories = [];
   bool _loading = true;
 
   @override
@@ -23,8 +23,8 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
 
   Future<void> _loadCategories() async {
     final db = context.read<AppDatabase>();
-    final productService = ProductService(db);
-    final categories = await productService.getCategories();
+    final itemService = ItemService(db);
+    final categories = await itemService.getCategories();
     if (mounted) setState(() { _categories = categories; _loading = false; });
   }
 
@@ -51,8 +51,8 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
 
     if (name != null && name.isNotEmpty) {
       final db = context.read<AppDatabase>();
-      final productService = ProductService(db);
-      await productService.createCategory(name,
+      final itemService = ItemService(db);
+      await itemService.createCategory(name,
           createdBy: context.read<SessionProvider>().userId ?? '');
       _loadCategories();
     }

@@ -8,9 +8,10 @@ import '../l10n/app_localizations.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/dashboard/presentation/dashboard.dart';
-import '../features/products/presentation/product_list.dart';
-import '../features/products/presentation/product_form.dart';import '../features/products/presentation/category_list.dart';
-import '../features/products/presentation/unit_list.dart';
+import '../features/items/presentation/item_list.dart';
+import '../features/items/presentation/item_form.dart';
+import '../features/items/presentation/category_list.dart';
+import '../features/items/presentation/unit_list.dart';
 import '../features/sales/presentation/create_sale.dart';
 import '../features/sales/presentation/sale_list.dart';
 import '../features/sales/presentation/sale_detail.dart';
@@ -72,17 +73,17 @@ GoRouter createRouter() {
         },
       ),
       GoRoute(
-        path: '/products',
+        path: '/items',
         pageBuilder: (context, state) {
           final l10n = AppLocalizations.of(context);
           final statusFilter = ValueNotifier<String>('all');
           return MaterialPage(
             child: ScaffoldWithSidebar(
-              titleWidget: _ProductsTitleFilter(filter: statusFilter),
+              titleWidget: _ItemsTitleFilter(filter: statusFilter),
               actions: [
                 IconButton(
                   icon: const Icon(Icons.add),
-                  onPressed: () => context.push('/products/new'),
+                   onPressed: () => context.push('/items/new'),
                 ),
                 IconButton(
                   icon: const Icon(Icons.category),
@@ -94,37 +95,37 @@ GoRouter createRouter() {
                 ),
               ],
               floatingActionButton: FloatingActionButton(
-                onPressed: () => context.push('/products/new'),
-                tooltip: l10n.newProduct,
+                onPressed: () => context.push('/items/new'),
+                tooltip: l10n.newItem,
                 child: const Icon(Icons.add),
               ),
-              body: ProductListScreen(statusFilter: statusFilter),
+              body: ItemListScreen(statusFilter: statusFilter),
             ),
           );
         },
       ),
       GoRoute(
-        path: '/products/new',
+        path: '/items/new',
         pageBuilder: (context, state) {
           final l10n = AppLocalizations.of(context);
           final initialName = state.uri.queryParameters['name'];
           return MaterialPage(
             child: ScaffoldWithSidebar(
-              title: l10n.newProduct,
-              body: ProductFormScreen(initialName: initialName),
+              title: l10n.newItem,
+              body: ItemFormScreen(initialName: initialName),
             ),
           );
         },
       ),
       GoRoute(
-        path: '/products/:id',
+        path: '/items/:id',
         pageBuilder: (context, state) {
           final id = state.pathParameters['id']!;
           final l10n = AppLocalizations.of(context);
           return MaterialPage(
             child: ScaffoldWithSidebar(
-              title: l10n.product,
-              body: ProductFormScreen(productId: id),
+              title: l10n.item,
+              body: ItemFormScreen(itemId: id),
             ),
           );
         },
@@ -252,26 +253,26 @@ GoRouter createRouter() {
         },
       ),
       GoRoute(
-        path: '/stock/adjust/:productId',
+        path: '/stock/adjust/:itemId',
         pageBuilder: (context, state) {
-          final productId = state.pathParameters['productId']!;
+          final itemId = state.pathParameters['itemId']!;
           final l10n = AppLocalizations.of(context);
           return MaterialPage(
             child: ScaffoldWithSidebar(
               title: l10n.adjustStock,
-              body: StockAdjustmentScreen(productId: productId),
+              body: StockAdjustmentScreen(itemId: itemId),
             ),
           );
         },
       ),
       GoRoute(
-        path: '/stock/batches/:productId',
+        path: '/stock/batches/:itemId',
         pageBuilder: (context, state) {
-          final productId = state.pathParameters['productId']!;
+          final itemId = state.pathParameters['itemId']!;
           return MaterialPage(
             child: ScaffoldWithSidebar(
               title: 'Batch Breakdown',
-              body: StockBatchesScreen(productId: productId),
+              body: StockBatchesScreen(itemId: itemId),
             ),
           );
         },
@@ -452,11 +453,11 @@ GoRouter createRouter() {
 }
 
 /// AppBar title that doubles as an All / Active / Inactive status filter for
-/// the product list. The selected value is shared with the list via [filter].
-class _ProductsTitleFilter extends StatelessWidget {
+/// the item list. The selected value is shared with the list via [filter].
+class _ItemsTitleFilter extends StatelessWidget {
   final ValueNotifier<String> filter;
 
-  const _ProductsTitleFilter({required this.filter});
+  const _ItemsTitleFilter({required this.filter});
 
   @override
   Widget build(BuildContext context) {
@@ -466,9 +467,9 @@ class _ProductsTitleFilter extends StatelessWidget {
         return PopupMenuButton<String>(
           initialValue: value,
           onSelected: (v) => filter.value = v,
-          tooltip: 'Filter products',
+          tooltip: 'Filter items',
           itemBuilder: (context) => [
-            for (final entry in productStatusLabels.entries)
+            for (final entry in itemStatusLabels.entries)
               PopupMenuItem(
                 value: entry.key,
                 child: Text(entry.value),
@@ -478,7 +479,7 @@ class _ProductsTitleFilter extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                productStatusLabels[value] ?? 'All',
+                itemStatusLabels[value] ?? 'All',
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: Theme.of(context).colorScheme.onSurface,
                     ),

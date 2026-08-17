@@ -8,23 +8,23 @@ adjustments), and the parties those documents touch (supplier, customer).
 
 ### Catalogue
 
-**Product**:
+**Item**:
 Something the store buys and sells, with a cost price, a selling price, and a unit of
-measure. Products can be made inactive.
+measure. Items can be made inactive.
 
 **Category**:
-An optional grouping of products.
+An optional grouping of items.
 
 **Unit of measure**:
-The unit products are counted in (piece, kg, litre), which may allow decimals.
+The unit items are counted in (piece, kg, litre), which may allow decimals.
 _Avoid_: unit (when meaning a quantity, or per-unit money)
 
 **Selling price**:
-The price a product is sold at. Zero is a legitimate state on newly created products and
+The price an item is sold at. Zero is a legitimate state on newly created items and
 drives a dashboard alert.
 
-**On-the-fly product creation**:
-Creating a product during receiving when the received product doesn't exist yet. Its selling
+**On-the-fly item creation**:
+Creating an item during receiving when the received item doesn't exist yet. Its selling
 price starts at 0 until the owner sets it.
 
 ### Money
@@ -33,9 +33,9 @@ price starts at 0 until the owner sets it.
 The currency all money is stored and shown in.
 
 **Cost price**:
-The per-unit purchase cost kept on the product record, updated to the latest received cost.
+The per-unit purchase cost kept on the item record, updated to the latest received cost.
 A convenience copy — not used for COGS or inventory valuation.
-_Avoid_: unit cost (when talking about the product record)
+_Avoid_: unit cost (when talking about the item record)
 
 **Payment method**:
 Whether a sale settles the drawer (`cash`) or defers it as a customer obligation
@@ -63,7 +63,7 @@ explanatory owner movement.
 
 **Stock count**:
 An informative reconciliation of on hand against a physical count: it captures each
-product's system quantity, records what was physically counted, and applies every
+item's system quantity, records what was physically counted, and applies every
 difference as a signed stock adjustment in one transaction.
 
 **Drawer balance**:
@@ -75,7 +75,7 @@ store holds.
 **Stock batch**:
 A received batch of inventory with an immutable unit cost, an original and a remaining
 quantity, and an optional expiry date. COGS and inventory valuation come from batches,
-never from a product's cost price.
+never from an item's cost price.
 _Avoid_: cost layer, lot
 
 **Unit cost**:
@@ -91,7 +91,7 @@ Cost of goods sold — the per-line cost of a sale, derived from the batches a s
 see Cost accounting.
 
 **On hand**:
-The current on-shelf quantity of a product, derived as the sum of its open batches'
+The current on-shelf quantity of an item, derived as the sum of its open batches'
 remaining quantities. Changes only through business operations — receiving, sale, sale
 void, adjustment.
 _Avoid_: inventory (when meaning a quantity)
@@ -101,12 +101,12 @@ see On hand.
 
 **Expiry date**:
 The date a batch's goods are no longer saleable, captured per batch during receiving when
-the product tracks expiry. A sale consuming an expired batch completes but surfaces a
-warning naming the product.
+the item tracks expiry. A sale consuming an expired batch completes but surfaces a
+warning naming the item.
 
 **hasExpiryDate**:
-The product flag that turns the receiving expiry prompt on. When set, sales consume the
-product FEFO (soonest expiry first, untracked batches last). Defaults to false.
+The item flag that turns the receiving expiry prompt on. When set, sales consume the
+item FEFO (soonest expiry first, untracked batches last). Defaults to false.
 
 ### Documents
 
@@ -118,9 +118,9 @@ _Avoid_: receipt, purchase order
 A sales transaction with one or more line items; deducts stock and consumes stock batches.
 
 **Line item**:
-A single product line on a document (sale or receiving), snapshotting the product's name,
+A single item line on a document (sale or receiving), snapshotting the item's name,
 price, unit, and cost at the time the document was made.
-_Avoid_: item
+_Avoid_: item (when meaning a line on a document — use "line item")
 
 **Sale void**:
 Rendering a sale inactive by compensation rather than deletion: stock is restored to

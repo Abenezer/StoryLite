@@ -77,9 +77,9 @@ Database _openV3Database() {
 const _v7Tables = {
   'store',
   'user',
-  'product_category',
+  'item_category',
   'unit',
-  'product',
+  'item',
   'settings',
   'device_sequence',
   'sale',
@@ -133,7 +133,7 @@ void main() {
 
       final db = AppDatabase.forTesting(NativeDatabase.opened(sqlite));
 
-      expect(db.schemaVersion, 7);
+      expect(db.schemaVersion, 8);
 
       // Legacy tables are gone.
       final legacyTables = await db.customSelect(
@@ -154,13 +154,13 @@ void main() {
       expect(names.containsAll(_v7NewTables), isTrue);
 
       // Legacy data was discarded, not migrated.
-      final products = await (db.select(db.product)).get();
+      final products = await (db.select(db.item)).get();
       expect(products, isEmpty);
 
       // The new batch model tables are usable.
       await db.into(db.stockBatch).insert(StockBatchCompanion.insert(
         id: 'b1',
-        productId: 'p1',
+        itemId: 'p1',
         originalQuantity: 10,
         remainingQuantity: 10,
         unitCost: 40,
@@ -183,7 +183,7 @@ void main() {
 
       final db = AppDatabase.forTesting(NativeDatabase.opened(sqlite));
 
-      expect(db.schemaVersion, 7);
+      expect(db.schemaVersion, 8);
 
       // receiving survived with the current (post-rename) columns but no rows.
       final columns = await db.customSelect('PRAGMA table_info(receiving)').get();
@@ -246,7 +246,7 @@ void main() {
       await db.into(db.stockCountItem).insert(StockCountItemCompanion.insert(
             id: 'sci1',
             stockCountId: 'sc1',
-            productId: 'p1',
+        itemId: 'p1',
             systemQtySnapshot: 10,
             countedQty: 7,
             difference: -3,

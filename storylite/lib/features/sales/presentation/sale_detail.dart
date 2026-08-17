@@ -136,7 +136,7 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
       rows: [
         for (final item in _items)
           [
-            item.productName,
+            item.itemName,
             formatQty(item.quantity),
             item.unitSymbol,
             formatEtb(item.unitPrice),
@@ -278,7 +278,7 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
             itemBuilder: (context, index) {
               final item = _items[index];
               return ListTile(
-                title: Text(item.productName),
+                title: Text(item.itemName),
                 subtitle: Text(
                   '${item.quantity} ${item.unitSymbol} x ${formatEtb(item.unitPrice)} = ${formatEtb(item.subtotal)}  |  Cost: ${formatEtb(item.cogs)}',
                 ),

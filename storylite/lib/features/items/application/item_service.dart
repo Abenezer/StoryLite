@@ -8,18 +8,18 @@ import '../../inventory/application/stock_service.dart';
 
 const _uuid = Uuid();
 
-class ProductService {
+class ItemService {
   final AppDatabase _db;
   final OutboxService _outbox;
   final ActorResolver _actors;
   final StockBatchService _batchService;
 
-  ProductService(this._db)
+  ItemService(this._db)
       : _outbox = OutboxService(_db),
         _actors = ActorResolver(_db),
         _batchService = StockBatchService(_db);
 
-  Future<ProductData> createProduct({
+  Future<ItemData> createItem({
     required String name,
     String? categoryId,
     required String unitId,
@@ -33,7 +33,7 @@ class ProductService {
   }) async {
     final id = _uuid.v7();
     await _db.transaction(() async {
-      await _db.into(_db.product).insert(ProductCompanion.insert(
+      await _db.into(_db.item).insert(ItemCompanion.insert(
         id: id,
         name: name,
         categoryId: categoryId != null ? Value(categoryId) : const Value.absent(),
@@ -48,8 +48,8 @@ class ProductService {
       ));
 
       await _db.into(_db.outboxEvent).insert(_outbox.createEvent(
-        eventType: 'product_created',
-        aggregateType: 'product',
+        eventType: 'item_created',
+        aggregateType: 'item',
         aggregateId: id,
         payload: {'name': name},
         actorId: createdBy.isEmpty ? null : createdBy,
@@ -59,7 +59,7 @@ class ProductService {
 
       if (initialStock > 0) {
         await _bookInitialStock(
-          productId: id,
+          itemId: id,
           quantity: initialStock,
           unitCost: costPrice,
           createdBy: createdBy,
@@ -67,29 +67,29 @@ class ProductService {
       }
     });
 
-    return (_db.select(_db.product)..where((p) => p.id.equals(id))).getSingle();
+    return (_db.select(_db.item)..where((p) => p.id.equals(id))).getSingle();
   }
 
   /// Books the create-form "Initial Stock" as a stock adjustment in the same
-  /// transaction as the product insert. Reuses the single-writer adjustment
+  /// transaction as the item insert. Reuses the single-writer adjustment
   /// path ([StockService.adjustStock]) so the movement history, batch-at-cost,
   /// refNo and outbox event all follow the same rules as a manual adjustment.
   Future<void> _bookInitialStock({
-    required String productId,
+    required String itemId,
     required double quantity,
     required int unitCost,
     required String createdBy,
   }) async {
     await StockService(_db, _outbox).adjustStock(
       createdBy: createdBy,
-      productId: productId,
+      itemId: itemId,
       quantityChange: quantity,
       reason: 'Initial stock',
       unitCost: unitCost,
     );
   }
 
-  Future<void> updateProduct({
+  Future<void> updateItem({
     required String id,
     required String name,
     String? categoryId,
@@ -102,11 +102,11 @@ class ProductService {
     required String createdBy,
   }) async {
     await _db.transaction(() async {
-      final before = await (_db.select(_db.product)..where((p) => p.id.equals(id))).getSingleOrNull();
+      final before = await (_db.select(_db.item)..where((p) => p.id.equals(id))).getSingleOrNull();
       if (before == null) return;
 
-      await (_db.update(_db.product)..where((p) => p.id.equals(id))).write(
-        ProductCompanion(
+      await (_db.update(_db.item)..where((p) => p.id.equals(id))).write(
+        ItemCompanion(
           name: Value(name),
           categoryId: categoryId != null ? Value(categoryId) : const Value.absent(),
           unitId: Value(unitId),
@@ -119,8 +119,8 @@ class ProductService {
       );
 
       await _db.into(_db.outboxEvent).insert(_outbox.createEvent(
-        eventType: 'product_updated',
-        aggregateType: 'product',
+        eventType: 'item_updated',
+        aggregateType: 'item',
         aggregateId: id,
         payload: {'name': name},
         actorId: createdBy.isEmpty ? null : createdBy,
@@ -135,12 +135,12 @@ class ProductService {
     });
   }
 
-  Future<ProductData?> getProduct(String id) async {
-    return (_db.select(_db.product)..where((p) => p.id.equals(id))).getSingleOrNull();
+  Future<ItemData?> getItem(String id) async {
+    return (_db.select(_db.item)..where((p) => p.id.equals(id))).getSingleOrNull();
   }
 
-  Future<List<ProductData>> getProducts({String? search, String? categoryId, bool showOnlyInactive = false, bool showAll = false}) async {
-    var query = _db.select(_db.product);
+  Future<List<ItemData>> getItems({String? search, String? categoryId, bool showOnlyInactive = false, bool showAll = false}) async {
+    var query = _db.select(_db.item);
 
     if (!showAll) {
       query = query..where((p) => p.isActive.equals(!showOnlyInactive));
@@ -156,14 +156,14 @@ class ProductService {
     return query.get();
   }
 
-  Future<List<ProductData>> getInactiveProducts({String? search}) async {
-    return (_db.select(_db.product)
+  Future<List<ItemData>> getInactiveItems({String? search}) async {
+    return (_db.select(_db.item)
       ..where((p) => p.isActive.equals(false)))
         .get();
   }
 
-  Future<List<ProductData>> getZeroPriceProducts() async {
-    return (_db.select(_db.product)
+  Future<List<ItemData>> getZeroPriceItems() async {
+    return (_db.select(_db.item)
       ..where((p) => p.sellingPrice.equals(0) & p.isActive.equals(true)))
         .get();
   }
@@ -174,31 +174,31 @@ class ProductService {
     return _batchService.getExpiringBatches(days: daysThreshold);
   }
 
-  /// Soonest open-batch expiry per product. Used for the product list badge.
-  Future<Map<String, DateTime>> getSoonestOpenExpiryByProduct() {
-    return _batchService.getSoonestExpiryByProduct();
+  /// Soonest open-batch expiry per item. Used for the item list badge.
+  Future<Map<String, DateTime>> getSoonestOpenExpiryByItem() {
+    return _batchService.getSoonestExpiryByItem();
   }
 
-  Future<List<ProductWithStock>> getLowStockProducts() async {
-    final allProducts = await getProductsWithStock();
-    return allProducts.where((p) {
-      return p.product.lowStockThreshold != null &&
-          p.quantityOnHand <= p.product.lowStockThreshold!;
+  Future<List<ItemWithStock>> getLowStockItems() async {
+    final allItems = await getItemsWithStock();
+    return allItems.where((p) {
+      return p.item.lowStockThreshold != null &&
+          p.quantityOnHand <= p.item.lowStockThreshold!;
     }).toList();
   }
 
-  Future<List<ProductWithStock>> getProductsWithStock({String? search, bool showOnlyInactive = false, bool showAll = false}) async {
-    final products = await getProducts(search: search, showOnlyInactive: showOnlyInactive, showAll: showAll);
-    final onHand = await _batchService.getQuantityOnHandByProduct();
+  Future<List<ItemWithStock>> getItemsWithStock({String? search, bool showOnlyInactive = false, bool showAll = false}) async {
+    final items = await getItems(search: search, showOnlyInactive: showOnlyInactive, showAll: showAll);
+    final onHand = await _batchService.getQuantityOnHandByItem();
     final batchCounts = await _batchService.getOpenBatchCounts();
     final units = await _db.select(_db.unit).get();
 
     final unitMap = {for (final u in units) u.id: u};
 
-    return products.map((p) {
+    return items.map((p) {
       final unit = unitMap[p.unitId];
-      return ProductWithStock(
-        product: p,
+      return ItemWithStock(
+        item: p,
         quantityOnHand: onHand[p.id] ?? 0,
         openBatchCount: batchCounts[p.id] ?? 0,
         unitSymbol: unit?.symbol ?? '',
@@ -207,62 +207,62 @@ class ProductService {
     }).toList();
   }
 
-  /// Products that have been sold before, most-frequently-sold first.
+  /// Items that have been sold before, most-frequently-sold first.
   /// Used by the point-of-sale quick-select section.
-  Future<List<ProductWithStock>> getFrequentlySoldProducts({
+  Future<List<ItemWithStock>> getFrequentlySoldItems({
     int limit = 8,
   }) async {
-    final allByFreq = await _productsBySellFrequency();
+    final allByFreq = await _itemsBySellFrequency();
     return allByFreq.take(limit).toList();
   }
 
-  Future<List<ProductWithStock>> _productsBySellFrequency() async {
-    final active = await getProductsWithStock(search: null, showOnlyInactive: false);
+  Future<List<ItemWithStock>> _itemsBySellFrequency() async {
+    final active = await getItemsWithStock(search: null, showOnlyInactive: false);
     final saleItems = await _db.select(_db.saleItem).get();
 
     final counts = <String, int>{};
     for (final si in saleItems) {
-      counts[si.productId] = (counts[si.productId] ?? 0) + 1;
+      counts[si.itemId] = (counts[si.itemId] ?? 0) + 1;
     }
 
-    final result = active.where((p) => counts.containsKey(p.product.id)).toList()
-      ..sort((a, b) => (counts[b.product.id] ?? 0).compareTo(counts[a.product.id] ?? 0));
+    final result = active.where((p) => counts.containsKey(p.item.id)).toList()
+      ..sort((a, b) => (counts[b.item.id] ?? 0).compareTo(counts[a.item.id] ?? 0));
 
     return result;
   }
 
-  /// Products that have been received before, most-frequently-received first.
+  /// Items that have been received before, most-frequently-received first.
   /// Used by the receiving screen quick-select section.
-  Future<List<ProductWithStock>> getFrequentlyReceivedProducts({
+  Future<List<ItemWithStock>> getFrequentlyReceivedItems({
     int limit = 8,
   }) async {
-    final active = await getProductsWithStock(search: null, showOnlyInactive: false);
+    final active = await getItemsWithStock(search: null, showOnlyInactive: false);
     final receivingItems = await _db.select(_db.receivingItem).get();
 
     final counts = <String, int>{};
     for (final ri in receivingItems) {
-      counts[ri.productId] = (counts[ri.productId] ?? 0) + 1;
+      counts[ri.itemId] = (counts[ri.itemId] ?? 0) + 1;
     }
 
-    final result = active.where((p) => counts.containsKey(p.product.id)).toList()
-      ..sort((a, b) => (counts[b.product.id] ?? 0).compareTo(counts[a.product.id] ?? 0));
+    final result = active.where((p) => counts.containsKey(p.item.id)).toList()
+      ..sort((a, b) => (counts[b.item.id] ?? 0).compareTo(counts[a.item.id] ?? 0));
 
     return result.take(limit).toList();
   }
 
-  Future<void> toggleActive(String productId, bool isActive, {required String createdBy}) async {
+  Future<void> toggleActive(String itemId, bool isActive, {required String createdBy}) async {
     await _db.transaction(() async {
-      final before = await (_db.select(_db.product)..where((p) => p.id.equals(productId))).getSingleOrNull();
+      final before = await (_db.select(_db.item)..where((p) => p.id.equals(itemId))).getSingleOrNull();
       if (before == null) return;
 
-      await (_db.update(_db.product)..where((p) => p.id.equals(productId))).write(
-        ProductCompanion(isActive: Value(isActive)),
+      await (_db.update(_db.item)..where((p) => p.id.equals(itemId))).write(
+        ItemCompanion(isActive: Value(isActive)),
       );
 
       await _db.into(_db.outboxEvent).insert(_outbox.createEvent(
-        eventType: 'product_updated',
-        aggregateType: 'product',
-        aggregateId: productId,
+        eventType: 'item_updated',
+        aggregateType: 'item',
+        aggregateId: itemId,
         payload: {'name': before.name},
         actorId: createdBy.isEmpty ? null : createdBy,
         actorName: await _actors.actorName(createdBy),
@@ -313,15 +313,15 @@ class ProductService {
     return (_db.select(_db.unit)..where((u) => u.id.equals(id))).getSingle();
   }
 
-  Future<List<ProductCategoryData>> getCategories() async {
-    return (_db.select(_db.productCategory)..orderBy([(c) => OrderingTerm(expression: c.sortOrder)])).get();
+  Future<List<ItemCategoryData>> getCategories() async {
+    return (_db.select(_db.itemCategory)..orderBy([(c) => OrderingTerm(expression: c.sortOrder)])).get();
   }
 
-  Future<ProductCategoryData> createCategory(String name, {required String createdBy}) async {
-    final maxOrder = await (_db.select(_db.productCategory)..orderBy([(c) => OrderingTerm(expression: c.sortOrder, mode: OrderingMode.desc)])..limit(1)).getSingleOrNull();
+  Future<ItemCategoryData> createCategory(String name, {required String createdBy}) async {
+    final maxOrder = await (_db.select(_db.itemCategory)..orderBy([(c) => OrderingTerm(expression: c.sortOrder, mode: OrderingMode.desc)])..limit(1)).getSingleOrNull();
     final id = _uuid.v7();
     await _db.transaction(() async {
-      await _db.into(_db.productCategory).insert(ProductCategoryCompanion.insert(
+      await _db.into(_db.itemCategory).insert(ItemCategoryCompanion.insert(
         id: id,
         name: name,
         sortOrder: Value((maxOrder?.sortOrder ?? 0) + 1),
@@ -331,7 +331,7 @@ class ProductService {
 
       await _db.into(_db.outboxEvent).insert(_outbox.createEvent(
         eventType: 'category_created',
-        aggregateType: 'product_category',
+        aggregateType: 'item_category',
         aggregateId: id,
         payload: {'name': name},
         actorId: createdBy.isEmpty ? null : createdBy,
@@ -339,16 +339,16 @@ class ProductService {
         deviceId: await _actors.deviceId(),
       ));
     });
-    return (_db.select(_db.productCategory)..where((c) => c.id.equals(id))).getSingle();
+    return (_db.select(_db.itemCategory)..where((c) => c.id.equals(id))).getSingle();
   }
 
   Future<void> deleteCategory(String id, {required String createdBy}) async {
-    await (_db.delete(_db.productCategory)..where((c) => c.id.equals(id))).go();
+    await (_db.delete(_db.itemCategory)..where((c) => c.id.equals(id))).go();
   }
 }
 
-class ProductWithStock {
-  final ProductData product;
+class ItemWithStock {
+  final ItemData item;
   final double quantityOnHand;
 
   /// Number of open batches behind the on-hand quantity. Shown on the stock
@@ -357,8 +357,8 @@ class ProductWithStock {
   final String unitSymbol;
   final String unitName;
 
-  ProductWithStock({
-    required this.product,
+  ItemWithStock({
+    required this.item,
     required this.quantityOnHand,
     required this.openBatchCount,
     required this.unitSymbol,

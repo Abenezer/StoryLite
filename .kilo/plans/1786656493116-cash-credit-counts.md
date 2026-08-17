@@ -98,7 +98,7 @@ class StockCount extends Table {
 class StockCountItem extends Table {
   TextColumn get id => text()();
   TextColumn get stockCountId => text()();
-  TextColumn get productId => text()();
+  TextColumn get itemId => text()();
   RealColumn get systemQtySnapshot => real()();
   RealColumn get countedQty => real()();
   RealColumn get difference => real()();
@@ -217,20 +217,20 @@ Reuses existing `StockService.adjustStock` (stock batches are the authority, ADR
 
 ### Service: `StockCountService` (`features/inventory/application/`)
 - `createStockCount({countDate, note, countedBy})` → mint SCOUNT refNo.
-- `addCountedItem(id, productId, countedQty)`: capture `systemQtySnapshot` =
-  `StockBatchService.getQuantityOnHand(productId)` (captured but **hidden** during blind
+- `addCountedItem(id, itemId, countedQty)`: capture `systemQtySnapshot` =
+  `StockBatchService.getQuantityOnHand(itemId)` (captured but **hidden** during blind
   count Q3), store `countedQty`, `difference = systemQtySnapshot - countedQty`.
 - `applyReconciliation({countId, createdBy})`: for each item with nonzero
   `difference`, call `StockService.adjustStock(quantityChange: -difference,
   reason: 'stock count $refNo', createdBy)`. Do it **in one transaction** grouping all
-  item adjustments (single Adjustment per product, matching per-product `StockAdjustment`).
+  item adjustments (single Adjustment per item, matching per-item `StockAdjustment`).
   `difference = system - counted`; if count has fewer than system, quantityChange is
   negative (consume), if more, positive (open batch).
 - `getCounts()`, `getCount(id)`, `getCountItems(countId)`.
 
 ### UI (under inventory feature)
 - Stock list gets a "Start count" action.
-- Count session flow: pick products → **blind count** (product name + input, system qty
+- Count session flow: pick items → **blind count** (item name + input, system qty
   hidden) → review (system vs counted vs diff now visible) → apply reconciliation →
   back to stock list, reload-on-pop (`await context.push(...)` + refresh per AGENTS.md).
 
@@ -251,7 +251,7 @@ Reuses existing `StockService.adjustStock` (stock batches are the authority, ADR
     IN row; voiding cash sale authors OUT/REFUND/saleId row and nets to zero; voiding
     credit sale authors no cash row; balance reflects both.
   - `stock_count_test.dart` — blind count snapshot hidden/review revealed, reconciliation
-    creates per-product adjustments with correct sign, insufficient/differential edge.
+    creates per-item adjustments with correct sign, insufficient/differential edge.
   - `migration_test.dart` update for v7 wipe + `_v7Tables` allowlist.
 
 ---

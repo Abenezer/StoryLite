@@ -8,7 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:storylite/core/database/database.dart';
 import 'package:storylite/core/services/session_provider.dart';
 import 'package:storylite/core/services/stock_batch_service.dart';
-import 'package:storylite/features/products/presentation/product_form.dart';
+import 'package:storylite/features/items/presentation/item_form.dart';
 
 void main() {
   late AppDatabase db;
@@ -44,9 +44,9 @@ void main() {
       routes: [
         GoRoute(path: '/', builder: (context, state) => const _Launcher()),
         GoRoute(
-            path: '/products/new',
+            path: '/items/new',
             builder: (context, state) =>
-                const Scaffold(body: ProductFormScreen())),
+                const Scaffold(body: ItemFormScreen())),
       ],
     );
     return MultiProvider(
@@ -60,7 +60,7 @@ void main() {
 
   Future<void> _fillRequiredFields(WidgetTester tester) async {
     await tester.enterText(
-        find.widgetWithText(TextFormField, 'Product Name'), 'Sugar');
+        find.widgetWithText(TextFormField, 'Item Name'), 'Sugar');
     // The Unit dropdown is the second dropdown on the form.
     await tester.tap(find.bySubtype<DropdownButtonFormField<dynamic>>().at(1));
     await tester.pumpAndSettle();
@@ -90,11 +90,11 @@ void main() {
     await tester.enterText(
         find.widgetWithText(TextFormField, 'Initial Stock (quantity)'), '-3');
 
-    await tester.tap(find.text('Create Product'));
+    await tester.tap(find.text('Create Item'));
     await tester.pumpAndSettle();
 
     expect(find.text('Must be zero or more'), findsOneWidget);
-    expect(await (db.select(db.product)).get(), isEmpty);
+    expect(await (db.select(db.item)).get(), isEmpty);
     expect(await (db.select(db.stockBatch)).get(), isEmpty);
   });
 
@@ -105,12 +105,12 @@ void main() {
     await tester.enterText(
         find.widgetWithText(TextFormField, 'Initial Stock (quantity)'), '0');
 
-    await tester.tap(find.text('Create Product'));
+    await tester.tap(find.text('Create Item'));
     await tester.pumpAndSettle();
 
-    final products = await (db.select(db.product)).get();
-    expect(products, hasLength(1));
-    expect(await StockBatchService(db).getQuantityOnHand(products.single.id), 0);
+    final items = await (db.select(db.item)).get();
+    expect(items, hasLength(1));
+    expect(await StockBatchService(db).getQuantityOnHand(items.single.id), 0);
   });
 
   testWidgets('add new category creates the category and selects it',
@@ -129,19 +129,19 @@ void main() {
     await tester.pumpAndSettle();
 
     // The new category is created and selected in the dropdown.
-    final categories = await (db.select(db.productCategory)).get();
+    final categories = await (db.select(db.itemCategory)).get();
     expect(categories, hasLength(1));
     expect(categories.single.name, 'Beverages');
     expect(find.text('Beverages'), findsOneWidget);
 
     // Creating the product files it under the new category.
     await _fillRequiredFields(tester);
-    await tester.tap(find.text('Create Product'));
+    await tester.tap(find.text('Create Item'));
     await tester.pumpAndSettle();
 
-    final products = await (db.select(db.product)).get();
-    expect(products, hasLength(1));
-    expect(products.single.categoryId, categories.single.id);
+    final items = await (db.select(db.item)).get();
+    expect(items, hasLength(1));
+    expect(items.single.categoryId, categories.single.id);
   });
 }
 
@@ -161,7 +161,7 @@ class _LauncherState extends State<_Launcher> {
     if (!_pushed) {
       _pushed = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) context.push('/products/new');
+        if (mounted) context.push('/items/new');
       });
     }
   }

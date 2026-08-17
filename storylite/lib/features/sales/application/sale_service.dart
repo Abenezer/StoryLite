@@ -11,12 +11,12 @@ import '../../../core/utils/ref_no.dart';
 const _uuid = Uuid();
 
 class SaleItemInput {
-  final String productId;
+  final String itemId;
   final double quantity;
   final int? overrideUnitPrice;
 
   SaleItemInput({
-    required this.productId,
+    required this.itemId,
     required this.quantity,
     this.overrideUnitPrice,
   });
@@ -26,14 +26,14 @@ class CreateSaleResult {
   final SaleData sale;
   final List<SaleItemData> items;
 
-  /// Distinct product names whose sold stock came (at least partly) from an
+  /// Distinct item names whose sold stock came (at least partly) from an
   /// already-expired batch. Surfaces the non-blocking expired-stock warning.
-  final List<String> expiredProductNames;
+  final List<String> expiredItemNames;
 
   CreateSaleResult({
     required this.sale,
     required this.items,
-    this.expiredProductNames = const [],
+    this.expiredItemNames = const [],
   });
 }
 
@@ -69,37 +69,37 @@ class SaleService {
       int totalAmount = 0;
       final saleItemCompanions = <SaleItemCompanion>[];
       final ledgerRows = <SaleItemBatchCompanion>[];
-      final expiredProductNames = <String>{};
+      final expiredItemNames = <String>{};
 
       for (final input in items) {
-        final product = await (_db.select(
-          _db.product,
-        )..where((p) => p.id.equals(input.productId))).getSingle();
+        final item = await (_db.select(
+          _db.item,
+        )..where((p) => p.id.equals(input.itemId))).getSingle();
 
         final unit = await (_db.select(
           _db.unit,
-        )..where((u) => u.id.equals(product.unitId))).getSingle();
+        )..where((u) => u.id.equals(item.unitId))).getSingle();
 
         final currentStock = await batchService.getQuantityOnHand(
-          input.productId,
+          input.itemId,
         );
         if (currentStock < input.quantity) {
           throw Exception(
-            'Insufficient stock for ${product.name}: have $currentStock ${unit.symbol}, need ${input.quantity} ${unit.symbol}',
+            'Insufficient stock for ${item.name}: have $currentStock ${unit.symbol}, need ${input.quantity} ${unit.symbol}',
           );
         }
 
-        int unitPrice = input.overrideUnitPrice ?? product.sellingPrice;
+        int unitPrice = input.overrideUnitPrice ?? item.sellingPrice;
 
-        if (input.overrideUnitPrice != null && !product.allowPriceOverride) {
-          unitPrice = product.sellingPrice;
+        if (input.overrideUnitPrice != null && !item.allowPriceOverride) {
+          unitPrice = item.sellingPrice;
         }
 
         final subtotal = (unitPrice * input.quantity).round();
         totalAmount += subtotal;
 
         final consumptions = await batchService.consumeBatches(
-          productId: input.productId,
+          itemId: input.itemId,
           quantity: input.quantity,
         );
 
@@ -108,7 +108,7 @@ class SaleService {
           (sum, c) => sum + c.consumedCost,
         );
         if (consumptions.any((c) => c.expired)) {
-          expiredProductNames.add(product.name);
+          expiredItemNames.add(item.name);
         }
 
         final saleItemId = _uuid.v7();
@@ -116,11 +116,11 @@ class SaleService {
           SaleItemCompanion.insert(
             id: saleItemId,
             saleId: saleId,
-            productId: input.productId,
-            productName: product.name,
+            itemId: input.itemId,
+            itemName: item.name,
             quantity: input.quantity,
             unitPrice: unitPrice,
-            costPrice: product.costPrice,
+            costPrice: item.costPrice,
             subtotal: subtotal,
             cogs: Value(cogs),
             unitId: unit.id,
@@ -189,7 +189,7 @@ class SaleService {
             .insert(
               StockMovementCompanion.insert(
                 id: _uuid.v7(),
-                productId: input.productId,
+                itemId: input.itemId,
                 quantityChange: -input.quantity,
                 type: 'sale',
                 referenceType: 'sale',
@@ -223,7 +223,7 @@ class SaleService {
       result = CreateSaleResult(
         sale: sale,
         items: saleItems,
-        expiredProductNames: expiredProductNames.toList(),
+        expiredItemNames: expiredItemNames.toList(),
       );
     });
 
@@ -275,7 +275,7 @@ class SaleService {
             .insert(
               StockMovementCompanion.insert(
                 id: _uuid.v7(),
-                productId: item.productId,
+                itemId: item.itemId,
                 quantityChange: item.quantity,
                 type: 'sale_void',
                 referenceType: 'sale',

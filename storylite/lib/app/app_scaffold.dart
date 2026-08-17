@@ -86,11 +86,11 @@ class ScaffoldWithSidebar extends StatelessWidget {
           ),
           _DrawerItem(
             icon: Icons.shopping_cart,
-            title: l10n.products,
-            selected: currentRoute.startsWith('/products') || currentRoute.startsWith('/categories') || currentRoute.startsWith('/units'),
+            title: l10n.items,
+            selected: currentRoute.startsWith('/items') || currentRoute.startsWith('/categories') || currentRoute.startsWith('/units'),
             onTap: () {
               Navigator.pop(context);
-              context.push('/products');
+              context.push('/items');
             },
           ),
           _DrawerItem(

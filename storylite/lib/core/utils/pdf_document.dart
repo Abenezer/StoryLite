@@ -45,7 +45,7 @@ class PdfDocument {
 const pdfAlignRight = pw.Alignment.centerRight;
 
 // Bundled fonts (Apache-2.0 Droid Sans): a Latin face for the base text and an
-// Ethiopic face in the fallback list so Amharic product/customer names render
+// Ethiopic face in the fallback list so Amharic item/customer names render
 // instead of throwing on characters the base-14 Helvetica cannot encode.
 const _latinFontPath = 'assets/fonts/DroidSans.ttf';
 const _latinBoldFontPath = 'assets/fonts/DroidSans-Bold.ttf';

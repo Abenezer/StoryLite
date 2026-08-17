@@ -11,9 +11,9 @@ part 'database.g.dart';
 @DriftDatabase(tables: [
   Store,
   User,
-  ProductCategory,
+  ItemCategory,
   Unit,
-  Product,
+  Item,
   Settings,
   DeviceSequence,
   Sale,
@@ -44,7 +44,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration {
@@ -53,11 +53,9 @@ class AppDatabase extends _$AppDatabase {
         await m.createAll();
       },
       onUpgrade: (m, from, to) async {
-        // v6 introduced the batch model (StockBatch replacing Stock and
-        // InventoryCostLayer, per-batch expiry). v7 adds the cash ledger and
-        // the count tables. Early development: discard all existing data and
-        // recreate the current schema from scratch.
-        if (from < 7) {
+        // v8 renamed Product→Item tables/columns. Early development: discard
+        // all existing data and recreate the current schema from scratch.
+        if (from < 8) {
           final rows = await customSelect(
             "SELECT name FROM sqlite_master "
             "WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",

@@ -24,8 +24,8 @@ void main() {
       key: 'deviceId',
       value: '1',
     ));
-    await _seedProduct(db, id: 'p1', name: 'Milk', hasExpiryDate: true);
-    await _seedProduct(db, id: 'p2', name: 'Sugar');
+    await _seedItem(db, id: 'p1', name: 'Milk', hasExpiryDate: true);
+    await _seedItem(db, id: 'p2', name: 'Sugar');
   });
 
   tearDown(() async {
@@ -46,14 +46,14 @@ void main() {
     test('writes one ledger row per consumed batch', () async {
       await seedUser('owner1', 'Owner', 'owner');
       await batches.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 100,
         unitCost: 4000,
         sourceTransactionId: 'rx-1',
         expiryDate: DateTime(2027, 6, 1),
       );
       await batches.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 50,
         unitCost: 4500,
         sourceTransactionId: 'rx-2',
@@ -62,7 +62,7 @@ void main() {
 
       final result = await saleService.createSale(
         createdBy: 'owner1',
-        items: [SaleItemInput(productId: 'p1', quantity: 120)],
+        items: [SaleItemInput(itemId: 'p1', quantity: 120)],
       );
 
       final ledger = await (db.select(db.saleItemBatch)).get();
@@ -83,14 +83,14 @@ void main() {
     test('void restores exactly the ledger batches and keeps the rows', () async {
       await seedUser('owner1', 'Owner', 'owner');
       await batches.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 100,
         unitCost: 4000,
         sourceTransactionId: 'rx-1',
         expiryDate: DateTime(2027, 6, 1),
       );
       await batches.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 50,
         unitCost: 4500,
         sourceTransactionId: 'rx-2',
@@ -99,7 +99,7 @@ void main() {
 
       final result = await saleService.createSale(
         createdBy: 'owner1',
-        items: [SaleItemInput(productId: 'p1', quantity: 120)],
+        items: [SaleItemInput(itemId: 'p1', quantity: 120)],
       );
 
       expect(await batches.getQuantityOnHand('p1'), 30);
@@ -109,7 +109,7 @@ void main() {
       // Exactly the consumed batches are restored.
       expect(await batches.getQuantityOnHand('p1'), 150);
       final batchesForP1 = await (db.select(db.stockBatch)
-            ..where((t) => t.productId.equals('p1')))
+            ..where((t) => t.itemId.equals('p1')))
           .get();
       expect(batchesForP1, hasLength(2));
       expect(batchesForP1[0].remainingQuantity, 100);
@@ -120,16 +120,16 @@ void main() {
       expect(ledger, hasLength(2));
     });
 
-    test('void restores cross-batch consumption for a non-expiry product', () async {
+    test('void restores cross-batch consumption for a non-expiry item', () async {
       await seedUser('owner1', 'Owner', 'owner');
       await batches.createBatch(
-        productId: 'p2',
+        itemId: 'p2',
         quantity: 30,
         unitCost: 5000,
         sourceTransactionId: 'rx-old',
       );
       await batches.createBatch(
-        productId: 'p2',
+        itemId: 'p2',
         quantity: 40,
         unitCost: 6000,
         sourceTransactionId: 'rx-new',
@@ -137,7 +137,7 @@ void main() {
 
       final result = await saleService.createSale(
         createdBy: 'owner1',
-        items: [SaleItemInput(productId: 'p2', quantity: 30)],
+        items: [SaleItemInput(itemId: 'p2', quantity: 30)],
       );
 
       expect(await batches.getQuantityOnHand('p2'), 40);
@@ -146,7 +146,7 @@ void main() {
 
       expect(await batches.getQuantityOnHand('p2'), 70);
       final all = await (db.select(db.stockBatch)
-            ..where((t) => t.productId.equals('p2')))
+            ..where((t) => t.itemId.equals('p2')))
           .get();
       expect(all.first.remainingQuantity, 30);
       expect(all[1].remainingQuantity, 40);
@@ -158,7 +158,7 @@ void main() {
         () async {
       await seedUser('owner1', 'Owner', 'owner');
       await batches.createBatch(
-        productId: 'p2',
+        itemId: 'p2',
         quantity: 100,
         unitCost: 4000,
         sourceTransactionId: 'rx-1',
@@ -166,7 +166,7 @@ void main() {
 
       final result = await saleService.createSale(
         createdBy: 'owner1',
-        items: [SaleItemInput(productId: 'p2', quantity: 10)],
+        items: [SaleItemInput(itemId: 'p2', quantity: 10)],
       );
 
       final rows = await (db.select(db.cashTransaction)).get();
@@ -197,7 +197,7 @@ void main() {
         () async {
       await seedUser('owner1', 'Owner', 'owner');
       await batches.createBatch(
-        productId: 'p2',
+        itemId: 'p2',
         quantity: 100,
         unitCost: 4000,
         sourceTransactionId: 'rx-1',
@@ -205,7 +205,7 @@ void main() {
 
       final result = await saleService.createSale(
         createdBy: 'owner1',
-        items: [SaleItemInput(productId: 'p2', quantity: 10)],
+        items: [SaleItemInput(itemId: 'p2', quantity: 10)],
         customer: 'Mulu',
         paymentMethod: 'credit',
       );
@@ -220,10 +220,10 @@ void main() {
   });
 
   group('Expired stock warning', () {
-    test('sale of expired stock surfaces the product name', () async {
+    test('sale of expired stock surfaces the item name', () async {
       await seedUser('owner1', 'Owner', 'owner');
       await batches.createBatch(
-        productId: 'p1',
+        itemId: 'p1',
         quantity: 100,
         unitCost: 4000,
         sourceTransactionId: 'rx-1',
@@ -232,16 +232,16 @@ void main() {
 
       final result = await saleService.createSale(
         createdBy: 'owner1',
-        items: [SaleItemInput(productId: 'p1', quantity: 10)],
+        items: [SaleItemInput(itemId: 'p1', quantity: 10)],
       );
 
-      expect(result.expiredProductNames, contains('Milk'));
+      expect(result.expiredItemNames, contains('Milk'));
     });
 
     test('fresh stock produces no warning', () async {
       await seedUser('owner1', 'Owner', 'owner');
       await batches.createBatch(
-        productId: 'p2',
+        itemId: 'p2',
         quantity: 100,
         unitCost: 4000,
         sourceTransactionId: 'rx-1',
@@ -249,15 +249,15 @@ void main() {
 
       final result = await saleService.createSale(
         createdBy: 'owner1',
-        items: [SaleItemInput(productId: 'p2', quantity: 10)],
+        items: [SaleItemInput(itemId: 'p2', quantity: 10)],
       );
 
-      expect(result.expiredProductNames, isEmpty);
+      expect(result.expiredItemNames, isEmpty);
     });
   });
 }
 
-Future<void> _seedProduct(
+Future<void> _seedItem(
   AppDatabase db, {
   required String id,
   required String name,
@@ -270,7 +270,7 @@ Future<void> _seedProduct(
     symbol: 'pc',
     allowsDecimals: const Value(false),
   ));
-  await db.into(db.product).insert(ProductCompanion.insert(
+  await db.into(db.item).insert(ItemCompanion.insert(
     id: id,
     name: name,
     unitId: unitId,

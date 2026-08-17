@@ -7,7 +7,7 @@ import 'package:storylite/core/services/auth_service.dart';
 import 'package:storylite/core/services/counterparty_service.dart';
 import 'package:storylite/core/services/outbox_service.dart';
 import 'package:storylite/features/inventory/application/stock_service.dart';
-import 'package:storylite/features/products/application/product_service.dart';
+import 'package:storylite/features/items/application/item_service.dart';
 import 'package:storylite/features/receiving/application/receiving_service.dart';
 import 'package:storylite/features/sales/application/sale_service.dart';
 
@@ -66,7 +66,7 @@ void main() {
 
     await saleService.createSale(
       createdBy: 'op1',
-      items: [SaleItemInput(productId: 'p1', quantity: 2)],
+      items: [SaleItemInput(itemId: 'p1', quantity: 2)],
     );
 
     await expectAuditEnvelope('sale_created', 'sale',
@@ -79,7 +79,7 @@ void main() {
     final saleService = SaleService(db, outbox);
     final sale = await saleService.createSale(
       createdBy: 'op1',
-      items: [SaleItemInput(productId: 'p1', quantity: 1)],
+      items: [SaleItemInput(itemId: 'p1', quantity: 1)],
     );
 
     await saleService.voidSale(sale.sale.id, createdBy: 'owner1');
@@ -93,13 +93,13 @@ void main() {
   test('receiving_created event carries actor, device and total cost',
       () async {
     final receivingService =
-        ReceivingService(db, outbox, ProductService(db));
+        ReceivingService(db, outbox, ItemService(db));
 
     await receivingService.receiveItems(
       createdBy: 'op1',
       items: [
         ReceivingInput(
-          productId: 'p1',
+          itemId: 'p1',
           unitId: 'u1',
           quantity: 10,
           costPrice: 4000,
@@ -119,7 +119,7 @@ void main() {
 
     await stockService.adjustStock(
       createdBy: 'op1',
-      productId: 'p1',
+      itemId: 'p1',
       quantityChange: -3,
       reason: 'damaged',
     );
@@ -139,13 +139,13 @@ void main() {
     final saleService = SaleService(db, outbox);
     await saleService.createSale(
       createdBy: 'op1',
-      items: [SaleItemInput(productId: 'p1', quantity: 1)],
+      items: [SaleItemInput(itemId: 'p1', quantity: 1)],
     );
 
     await auth.deleteUser('op1', actingUserId: 'owner1');
     await saleService.createSale(
       createdBy: 'owner1',
-      items: [SaleItemInput(productId: 'p1', quantity: 1)],
+      items: [SaleItemInput(itemId: 'p1', quantity: 1)],
     );
 
     final rows = await (db.select(db.outboxEvent)
@@ -161,22 +161,22 @@ void main() {
   });
 
   group('entity events', () {
-    test('product_created records the creator and product_updated records price change',
+    test('item_created records the creator and item_updated records price change',
         () async {
-      final productService = ProductService(db);
+      final itemService = ItemService(db);
 
-      final product = await productService.createProduct(
+      final item = await itemService.createItem(
         name: 'Pasta',
         unitId: 'u1',
         costPrice: 1500,
         sellingPrice: 2500,
         createdBy: 'op1',
       );
-      expect(product.createdBy, 'op1');
-      expect(product.createdByName, 'Operator One');
+      expect(item.createdBy, 'op1');
+      expect(item.createdByName, 'Operator One');
 
-      await productService.updateProduct(
-        id: product.id,
+      await itemService.updateItem(
+        id: item.id,
         name: 'Pasta',
         unitId: 'u1',
         costPrice: 1800,
@@ -186,30 +186,30 @@ void main() {
         createdBy: 'owner1',
       );
 
-      await expectAuditEnvelope('product_created', 'product',
+      await expectAuditEnvelope('item_created', 'item',
           actorId: 'op1', actorName: 'Operator One');
-      await expectAuditEnvelope('product_updated', 'product',
+      await expectAuditEnvelope('item_updated', 'item',
           actorId: 'owner1', actorName: 'Owner');
-      final payload = await lastPayload('product_updated');
+      final payload = await lastPayload('item_updated');
       expect(payload['detail']['costPrice'], {'from': 1500, 'to': 1800});
       expect(payload['detail']['sellingPrice'], {'from': 2500, 'to': 3000});
     });
 
     test('toggleActive records isActive before/after', () async {
-      final productService = ProductService(db);
+      final itemService = ItemService(db);
 
-      await productService.toggleActive('p1', false, createdBy: 'op1');
+      await itemService.toggleActive('p1', false, createdBy: 'op1');
 
-      await expectAuditEnvelope('product_updated', 'product',
+      await expectAuditEnvelope('item_updated', 'item',
           actorId: 'op1', actorName: 'Operator One');
-      final payload = await lastPayload('product_updated');
+      final payload = await lastPayload('item_updated');
       expect(payload['detail']['isActive'], {'from': true, 'to': false});
     });
 
     test('unit_created and category_created events fire', () async {
-      final productService = ProductService(db);
+      final itemService = ItemService(db);
 
-      final unit = await productService.createUnit(
+      final unit = await itemService.createUnit(
         name: 'Box',
         symbol: 'bx',
         allowsDecimals: false,
@@ -218,14 +218,14 @@ void main() {
       expect(unit.createdBy, 'op1');
       expect(unit.createdByName, 'Operator One');
 
-      final category = await productService.createCategory('Drinks',
+      final category = await itemService.createCategory('Drinks',
           createdBy: 'owner1');
       expect(category.createdBy, 'owner1');
       expect(category.createdByName, 'Owner');
 
       await expectAuditEnvelope('unit_created', 'unit',
           actorId: 'op1', actorName: 'Operator One');
-      await expectAuditEnvelope('category_created', 'product_category',
+      await expectAuditEnvelope('category_created', 'item_category',
           actorId: 'owner1', actorName: 'Owner');
     });
 
@@ -305,17 +305,17 @@ void main() {
       expect(reused.id, supplier.id);
     });
 
-    test('on-the-fly product creation during receiving fires product_created',
+    test('on-the-fly item creation during receiving fires item_created',
         () async {
       final receivingService =
-          ReceivingService(db, outbox, ProductService(db));
+          ReceivingService(db, outbox, ItemService(db));
 
       await receivingService.receiveItems(
         createdBy: 'op1',
         items: [
           ReceivingInput(
-            productId: null,
-            productName: 'New Item',
+            itemId: null,
+            itemName: 'New Item',
             unitId: 'u1',
             quantity: 5,
             costPrice: 2000,
@@ -324,16 +324,16 @@ void main() {
       );
 
       final rows = await (db.select(db.outboxEvent)
-            ..where((e) => e.eventType.equals('product_created')))
+            ..where((e) => e.eventType.equals('item_created')))
           .get();
       expect(rows, hasLength(1));
       final payload = jsonDecode(rows.single.payload) as Map<String, dynamic>;
       expect(payload['name'], 'New Item');
       expect(payload['actorName'], 'Operator One');
 
-      final product = await ProductService(db).getProduct(rows.single.aggregateId);
-      expect(product!.createdBy, 'op1');
-      expect(product.createdByName, 'Operator One');
+      final item = await ItemService(db).getItem(rows.single.aggregateId);
+      expect(item!.createdBy, 'op1');
+      expect(item.createdByName, 'Operator One');
     });
   });
 }
@@ -364,12 +364,12 @@ Future<void> _seed(AppDatabase db) async {
     name: 'Kilogram',
     symbol: 'kg',
   ));
-  await db.into(db.product).insert(ProductCompanion.insert(
+  await db.into(db.item).insert(ItemCompanion.insert(
     id: 'p1',
     name: 'Sugar',
     unitId: 'u1',
     costPrice: 3000,
     sellingPrice: 5000,
   ));
-  await seedBatch(db, productId: 'p1', quantity: 10, unitCost: 3000);
+  await seedBatch(db, itemId: 'p1', quantity: 10, unitCost: 3000);
 }

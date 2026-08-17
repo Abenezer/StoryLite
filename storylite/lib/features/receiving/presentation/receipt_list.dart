@@ -6,7 +6,7 @@ import '../../../core/database/database.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
-import '../../products/application/product_service.dart';
+import '../../items/application/item_service.dart';
 import '../application/receiving_service.dart';
 
 class ReceiptListScreen extends StatefulWidget {
@@ -50,7 +50,7 @@ class _ReceiptListScreenState extends State<ReceiptListScreen> with RouteAware {
     final db = context.read<AppDatabase>();
     final outboxService = OutboxService(db);
     final receivingService =
-        ReceivingService(db, outboxService, ProductService(db));
+        ReceivingService(db, outboxService, ItemService(db));
 
     final receipts = await receivingService.getReceivings();
 

@@ -31,9 +31,9 @@ lib/
     ├── onboarding/     — First-run wizard: store name, owner, PIN, device ID
     ├── auth/           — PIN login, user selection
     ├── dashboard/      — Owner: sales/revenue/profit/stock alerts. Operator: action cards
-    ├── products/       — CRUD, categories, units, hasExpiryDate flag, active/inactive filter
+    ├── items/          — CRUD, categories, units, hasExpiryDate flag, active/inactive filter
     ├── sales/          — Create sale (transactional), void sale (compensating movements)
-    ├── receiving/      — Receive items (per-batch expiry capture), on-the-fly product creation
+    ├── receiving/      — Receive items (per-batch expiry capture), on-the-fly item creation
     ├── inventory/      — Stock list + batch breakdown, stock adjustment (transactional)
     └── settings/       — Store info, user management (owner-only)
 ```
@@ -49,7 +49,7 @@ architectural decisions behind them live in `docs/adr/`:
 - `0004` — stock batches are the cost authority for COGS and inventory value (FEFO when expiry is tracked)
 - `0005` — sale void is compensation, not deletion
 - `0006` — outbox written in-transaction, write-only in V1
-- `0007` — receiving is the on-the-fly product creation path
+- `0007` — receiving is the on-the-fly item creation path
 - `0008` — suppliers and customers are name-only parties with nullable document links
 - `0010` — `StockBatch` replaces `Stock` + `InventoryCostLayer`; expiry is per batch; `SaleItemBatch` ledger enables exact void restore
 
@@ -62,14 +62,14 @@ Run the whole suite with `flutter test`. Tests use an in-memory SQLite DB via
 
 - `test/stock_batch_service_test.dart` — batch unit tests: CRUD immutability, oldest-first
   FIFO and FEFO (soonest-expiry first, untracked batches last) consumption,
-  insufficient-stock errors, inventory valuation, exact void restore, per-product
+  insufficient-stock errors, inventory valuation, exact void restore, per-item
   isolation, expiring-batch queries, and an end-to-end scenario
   (100@40 + 50@45 → sell 120@60 = COGS 4900, profit 2300).
 - `test/sale_void_ledger_test.dart` — `SaleItemBatch` ledger rows per consumed batch, exact
   batch restore on void (ledger kept append-only), expired-stock sale warning.
 - `test/stock_list_test.dart` — stock list shows derived on-hand + open-batch count and
   navigates to the batch breakdown screen.
-- `test/receive_items_test.dart` — receiving widget flow, including on-the-fly product creation.
+- `test/receive_items_test.dart` — receiving widget flow, including on-the-fly item creation.
 - `test/create_sale_test.dart` — create-sale widget flow with a `GoRouter` + provider test harness.
 - `test/receiving_overflow_test.dart` — receiving quantity overflow guard.
 - `test/counterparty_service_test.dart` — supplier/customer look-up-or-create, autocomplete
@@ -91,8 +91,8 @@ batch layer. For manual app checks, build + serve as above and open `http://loca
 - Open stock batches inside the same transaction as the receiving/adjustment operation.
 
 **Never do:**
-- Re-read Product prices when computing SaleItem values — use historical snapshots (ADR-0004).
-- Mutate `StockBatch.remainingQuantity` (or read historical Product prices) outside
+- Re-read Item prices when computing SaleItem values — use historical snapshots (ADR-0004).
+- Mutate `StockBatch.remainingQuantity` (or read historical Item prices) outside
   `StockBatchService` — batches are the cost authority (ADR-0004, ADR-0010).
 - Use npm, yarn, or pip — this is a pure Flutter/Dart project managed by `flutter pub`.
 - Introduce cloud sync, backend, or network calls in V1.

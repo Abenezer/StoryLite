@@ -27,19 +27,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stock => 'Stock';
 
   @override
-  String get products => 'Products';
-
-  @override
   String get settings => 'Settings';
 
   @override
   String get logout => 'Logout';
 
   @override
-  String get newProduct => 'New Product';
+  String get newItem => 'New Item';
 
   @override
-  String get product => 'Product';
+  String get item => 'Item';
 
   @override
   String get categories => 'Categories';
@@ -157,23 +154,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expiredPrefix => 'EXPIRED';
 
   @override
-  String productsWithoutSellingPrice(int count) {
+  String itemsWithoutSellingPrice(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count products without selling price',
-      one: '$count product without selling price',
+      other: '$count items without selling price',
+      one: '$count item without selling price',
     );
     return '$_temp0';
   }
 
   @override
-  String productsNeedAttention(int count) {
+  String itemsNeedAttention(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count products need attention',
-      one: '$count product needs attention',
+      other: '$count items need attention',
+      one: '$count item needs attention',
     );
     return '$_temp0';
   }
@@ -269,13 +266,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get searchProductHint => 'Search product name or code (SKU)';
+  String get searchItemHint => 'Search item name or code (SKU)';
 
   @override
   String get frequentlySold => 'Frequently Sold';
 
   @override
-  String get allProducts => 'All Products';
+  String get allItems => 'All Items';
 
   @override
   String searchResults(int count) {
@@ -283,7 +280,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get noProductsFound => 'No products found';
+  String get noItemsFound => 'No items found';
 
   @override
   String stockCount(num count, String unit) {
@@ -415,12 +412,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receive => 'Receive';
 
   @override
-  String productAndUnitCount(int productCount, String unitCount) {
+  String itemAndUnitCount(int itemCount, String unitCount) {
     String _temp0 = intl.Intl.pluralLogic(
-      productCount,
+      itemCount,
       locale: localeName,
-      other: '$productCount Products',
-      one: '$productCount Product',
+      other: '$itemCount Items',
+      one: '$itemCount Item',
     );
     return '$_temp0 | $unitCount Units';
   }
@@ -485,23 +482,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newReceipt => 'New Receipt';
 
   @override
-  String get searchProducts => 'Search products...';
+  String get searchItems => 'Search items...';
 
   @override
   String get inactive => 'Inactive';
 
   @override
-  String get noProductsYet => 'No products yet';
+  String get noItemsYet => 'No items yet';
 
   @override
-  String get productsAfterReceiving =>
-      'Products will appear after receiving items';
+  String get itemsAfterReceiving => 'Items will appear after receiving';
 
   @override
   String get noPrice => 'No price';
 
   @override
-  String get expiredProduct => 'Expired';
+  String get expiredItem => 'Expired';
 
   @override
   String expiresDate(String date) {
@@ -514,7 +510,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get productName => 'Product Name';
+  String get itemName => 'Item Name';
 
   @override
   String get category => 'Category';
@@ -551,22 +547,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get none => 'None';
 
   @override
-  String get createProduct => 'Create Product';
+  String get createItem => 'Create Item';
 
   @override
-  String get updateProduct => 'Update Product';
+  String get updateItem => 'Update Item';
 
   @override
-  String get activateProduct => 'Activate Product';
+  String get activateItem => 'Activate Item';
 
   @override
-  String get deactivateProduct => 'Deactivate Product';
+  String get deactivateItem => 'Deactivate Item';
 
   @override
-  String get productActivated => 'Product activated';
+  String get itemActivated => 'Item activated';
 
   @override
-  String get productDeactivated => 'Product deactivated';
+  String get itemDeactivated => 'Item deactivated';
 
   @override
   String get newCategory => 'New Category';
@@ -605,7 +601,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get search => 'Search...';
 
   @override
-  String get noProductsInStock => 'No products in stock';
+  String get noItemsInStock => 'No items in stock';
 
   @override
   String currentStockCount(String count) {
@@ -739,10 +735,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventStockAdjusted => 'Stock adjusted';
 
   @override
-  String get eventProductCreated => 'Product created';
+  String get eventItemCreated => 'Item created';
 
   @override
-  String get eventProductUpdated => 'Product updated';
+  String get eventItemUpdated => 'Item updated';
 
   @override
   String get eventCategoryCreated => 'Category created';

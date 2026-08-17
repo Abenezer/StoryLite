@@ -1,6 +1,6 @@
 # 02 — Schema v5 prefactor
 
-**What to build:** The database foundation for the audit trail. Schema version bumps to 5 with no data backfill (app is in development): the outbox event gains a `status` column defaulting to `pending`; `operatorId` is renamed to `createdBy` on Sale, Receiving, and StockAdjustment; Product, ProductCategory, Unit, Supplier, and Customer gain nullable `createdBy` plus a nullable creator-name snapshot column. Child rows (line items, stock movements, cost layers, stock) carry no creator — the actor derives from the parent. Drift code is regenerated and every call site that referenced `operatorId` is updated so the whole app compiles and existing tests pass unchanged. A migration test covers the v4→v5 change.
+**What to build:** The database foundation for the audit trail. Schema version bumps to 5 with no data backfill (app is in development): the outbox event gains a `status` column defaulting to `pending`; `operatorId` is renamed to `createdBy` on Sale, Receiving, and StockAdjustment; Item, ItemCategory, Unit, Supplier, and Customer gain nullable `createdBy` plus a nullable creator-name snapshot column. Child rows (line items, stock movements, cost layers, stock) carry no creator — the actor derives from the parent. Drift code is regenerated and every call site that referenced `operatorId` is updated so the whole app compiles and existing tests pass unchanged. A migration test covers the v4→v5 change.
 
 **Blocked by:** None — can start immediately.
 

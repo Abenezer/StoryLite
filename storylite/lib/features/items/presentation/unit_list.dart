@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/session_provider.dart';
-import '../application/product_service.dart';
+import '../application/item_service.dart';
 
 class UnitListScreen extends StatefulWidget {
   const UnitListScreen({super.key});
@@ -23,8 +23,8 @@ class _UnitListScreenState extends State<UnitListScreen> {
 
   Future<void> _loadUnits() async {
     final db = context.read<AppDatabase>();
-    final productService = ProductService(db);
-    final units = await productService.getUnits();
+    final itemService = ItemService(db);
+    final units = await itemService.getUnits();
     if (mounted) setState(() { _units = units; _loading = false; });
   }
 
@@ -72,8 +72,8 @@ class _UnitListScreenState extends State<UnitListScreen> {
 
     if (result == true && nameController.text.trim().isNotEmpty && symbolController.text.trim().isNotEmpty) {
       final db = context.read<AppDatabase>();
-      final productService = ProductService(db);
-      await productService.createUnit(
+      final itemService = ItemService(db);
+      await itemService.createUnit(
         name: nameController.text.trim(),
         symbol: symbolController.text.trim(),
         allowsDecimals: allowsDecimals,

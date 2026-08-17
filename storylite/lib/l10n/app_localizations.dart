@@ -130,12 +130,6 @@ abstract class AppLocalizations {
   /// **'Stock'**
   String get stock;
 
-  /// No description provided for @products.
-  ///
-  /// In en, this message translates to:
-  /// **'Products'**
-  String get products;
-
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:
@@ -148,17 +142,17 @@ abstract class AppLocalizations {
   /// **'Logout'**
   String get logout;
 
-  /// No description provided for @newProduct.
+  /// No description provided for @newItem.
   ///
   /// In en, this message translates to:
-  /// **'New Product'**
-  String get newProduct;
+  /// **'New Item'**
+  String get newItem;
 
-  /// No description provided for @product.
+  /// No description provided for @item.
   ///
   /// In en, this message translates to:
-  /// **'Product'**
-  String get product;
+  /// **'Item'**
+  String get item;
 
   /// No description provided for @categories.
   ///
@@ -388,17 +382,17 @@ abstract class AppLocalizations {
   /// **'EXPIRED'**
   String get expiredPrefix;
 
-  /// No description provided for @productsWithoutSellingPrice.
+  /// No description provided for @itemsWithoutSellingPrice.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{{count} product without selling price} other{{count} products without selling price}}'**
-  String productsWithoutSellingPrice(int count);
+  /// **'{count, plural, =1{{count} item without selling price} other{{count} items without selling price}}'**
+  String itemsWithoutSellingPrice(int count);
 
-  /// No description provided for @productsNeedAttention.
+  /// No description provided for @itemsNeedAttention.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{{count} product needs attention} other{{count} products need attention}}'**
-  String productsNeedAttention(int count);
+  /// **'{count, plural, =1{{count} item needs attention} other{{count} items need attention}}'**
+  String itemsNeedAttention(int count);
 
   /// No description provided for @overview.
   ///
@@ -544,11 +538,11 @@ abstract class AppLocalizations {
   /// **'{count} days ago'**
   String daysAgo(int count);
 
-  /// No description provided for @searchProductHint.
+  /// No description provided for @searchItemHint.
   ///
   /// In en, this message translates to:
-  /// **'Search product name or code (SKU)'**
-  String get searchProductHint;
+  /// **'Search item name or code (SKU)'**
+  String get searchItemHint;
 
   /// No description provided for @frequentlySold.
   ///
@@ -556,11 +550,11 @@ abstract class AppLocalizations {
   /// **'Frequently Sold'**
   String get frequentlySold;
 
-  /// No description provided for @allProducts.
+  /// No description provided for @allItems.
   ///
   /// In en, this message translates to:
-  /// **'All Products'**
-  String get allProducts;
+  /// **'All Items'**
+  String get allItems;
 
   /// No description provided for @searchResults.
   ///
@@ -568,11 +562,11 @@ abstract class AppLocalizations {
   /// **'Search results ({count})'**
   String searchResults(int count);
 
-  /// No description provided for @noProductsFound.
+  /// No description provided for @noItemsFound.
   ///
   /// In en, this message translates to:
-  /// **'No products found'**
-  String get noProductsFound;
+  /// **'No items found'**
+  String get noItemsFound;
 
   /// No description provided for @stockCount.
   ///
@@ -778,11 +772,11 @@ abstract class AppLocalizations {
   /// **'Receive'**
   String get receive;
 
-  /// No description provided for @productAndUnitCount.
+  /// No description provided for @itemAndUnitCount.
   ///
   /// In en, this message translates to:
-  /// **'{productCount, plural, =1{{productCount} Product} other{{productCount} Products}} | {unitCount} Units'**
-  String productAndUnitCount(int productCount, String unitCount);
+  /// **'{itemCount, plural, =1{{itemCount} Item} other{{itemCount} Items}} | {unitCount} Units'**
+  String itemAndUnitCount(int itemCount, String unitCount);
 
   /// No description provided for @postReceipt.
   ///
@@ -892,11 +886,11 @@ abstract class AppLocalizations {
   /// **'New Receipt'**
   String get newReceipt;
 
-  /// No description provided for @searchProducts.
+  /// No description provided for @searchItems.
   ///
   /// In en, this message translates to:
-  /// **'Search products...'**
-  String get searchProducts;
+  /// **'Search items...'**
+  String get searchItems;
 
   /// No description provided for @inactive.
   ///
@@ -904,17 +898,17 @@ abstract class AppLocalizations {
   /// **'Inactive'**
   String get inactive;
 
-  /// No description provided for @noProductsYet.
+  /// No description provided for @noItemsYet.
   ///
   /// In en, this message translates to:
-  /// **'No products yet'**
-  String get noProductsYet;
+  /// **'No items yet'**
+  String get noItemsYet;
 
-  /// No description provided for @productsAfterReceiving.
+  /// No description provided for @itemsAfterReceiving.
   ///
   /// In en, this message translates to:
-  /// **'Products will appear after receiving items'**
-  String get productsAfterReceiving;
+  /// **'Items will appear after receiving'**
+  String get itemsAfterReceiving;
 
   /// No description provided for @noPrice.
   ///
@@ -922,11 +916,11 @@ abstract class AppLocalizations {
   /// **'No price'**
   String get noPrice;
 
-  /// No description provided for @expiredProduct.
+  /// No description provided for @expiredItem.
   ///
   /// In en, this message translates to:
   /// **'Expired'**
-  String get expiredProduct;
+  String get expiredItem;
 
   /// No description provided for @expiresDate.
   ///
@@ -940,11 +934,11 @@ abstract class AppLocalizations {
   /// **'Exp: {date}'**
   String expPrefix(String date);
 
-  /// No description provided for @productName.
+  /// No description provided for @itemName.
   ///
   /// In en, this message translates to:
-  /// **'Product Name'**
-  String get productName;
+  /// **'Item Name'**
+  String get itemName;
 
   /// No description provided for @category.
   ///
@@ -1012,41 +1006,41 @@ abstract class AppLocalizations {
   /// **'None'**
   String get none;
 
-  /// No description provided for @createProduct.
+  /// No description provided for @createItem.
   ///
   /// In en, this message translates to:
-  /// **'Create Product'**
-  String get createProduct;
+  /// **'Create Item'**
+  String get createItem;
 
-  /// No description provided for @updateProduct.
+  /// No description provided for @updateItem.
   ///
   /// In en, this message translates to:
-  /// **'Update Product'**
-  String get updateProduct;
+  /// **'Update Item'**
+  String get updateItem;
 
-  /// No description provided for @activateProduct.
+  /// No description provided for @activateItem.
   ///
   /// In en, this message translates to:
-  /// **'Activate Product'**
-  String get activateProduct;
+  /// **'Activate Item'**
+  String get activateItem;
 
-  /// No description provided for @deactivateProduct.
+  /// No description provided for @deactivateItem.
   ///
   /// In en, this message translates to:
-  /// **'Deactivate Product'**
-  String get deactivateProduct;
+  /// **'Deactivate Item'**
+  String get deactivateItem;
 
-  /// No description provided for @productActivated.
+  /// No description provided for @itemActivated.
   ///
   /// In en, this message translates to:
-  /// **'Product activated'**
-  String get productActivated;
+  /// **'Item activated'**
+  String get itemActivated;
 
-  /// No description provided for @productDeactivated.
+  /// No description provided for @itemDeactivated.
   ///
   /// In en, this message translates to:
-  /// **'Product deactivated'**
-  String get productDeactivated;
+  /// **'Item deactivated'**
+  String get itemDeactivated;
 
   /// No description provided for @newCategory.
   ///
@@ -1120,11 +1114,11 @@ abstract class AppLocalizations {
   /// **'Search...'**
   String get search;
 
-  /// No description provided for @noProductsInStock.
+  /// No description provided for @noItemsInStock.
   ///
   /// In en, this message translates to:
-  /// **'No products in stock'**
-  String get noProductsInStock;
+  /// **'No items in stock'**
+  String get noItemsInStock;
 
   /// No description provided for @currentStockCount.
   ///
@@ -1384,17 +1378,17 @@ abstract class AppLocalizations {
   /// **'Stock adjusted'**
   String get eventStockAdjusted;
 
-  /// No description provided for @eventProductCreated.
+  /// No description provided for @eventItemCreated.
   ///
   /// In en, this message translates to:
-  /// **'Product created'**
-  String get eventProductCreated;
+  /// **'Item created'**
+  String get eventItemCreated;
 
-  /// No description provided for @eventProductUpdated.
+  /// No description provided for @eventItemUpdated.
   ///
   /// In en, this message translates to:
-  /// **'Product updated'**
-  String get eventProductUpdated;
+  /// **'Item updated'**
+  String get eventItemUpdated;
 
   /// No description provided for @eventCategoryCreated.
   ///

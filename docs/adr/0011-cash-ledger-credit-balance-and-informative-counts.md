@@ -45,7 +45,7 @@ fixing a short or surplus drawer is an explicit, deliberate owner action — boo
 explanatory movement.
 
 A stock count works the same way at the batch layer: it opens a count session that captures
-each selected product's hidden system on-hand snapshot, records the physical count, and on
+each selected item's hidden system on-hand snapshot, records the physical count, and on
 apply turns every non-zero difference into the appropriate signed adjustment through the
 existing adjustment path, all in one transaction. A count can only be applied once.
 

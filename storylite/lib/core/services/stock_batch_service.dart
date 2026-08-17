@@ -16,7 +16,7 @@ class BatchConsumption {
   final double consumedQuantity;
 
   /// True when the consumed batch's expiry date was before today (only set for
-  /// products with an expiry date; always false otherwise).
+  /// items with an expiry date; always false otherwise).
   final bool expired;
 
   int get consumedCost => (unitCost * consumedQuantity).round();
@@ -32,7 +32,7 @@ class BatchRestore {
 
 /// StockBatch is the single source of truth for on-hand quantity, cost and
 /// expiry (ADR-0004). On-hand quantity is always derived from the sum of
-/// `remainingQuantity` across a product's batches; it is never stored.
+/// `remainingQuantity` across an item's batches; it is never stored.
 class StockBatchService {
   StockBatchService(this._db);
 
@@ -41,7 +41,7 @@ class StockBatchService {
   /// Creates a fresh batch for a received or adjusted-in quantity. Returns the
   /// new batch id.
   Future<String> createBatch({
-    required String productId,
+    required String itemId,
     required double quantity,
     required int unitCost,
     required String sourceTransactionId,
@@ -52,7 +52,7 @@ class StockBatchService {
     await _db.into(_db.stockBatch).insert(
           StockBatchCompanion.insert(
             id: id,
-            productId: productId,
+            itemId: itemId,
             originalQuantity: quantity,
             remainingQuantity: quantity,
             unitCost: unitCost,
@@ -65,31 +65,31 @@ class StockBatchService {
     return id;
   }
 
-  /// Consumes [quantity] from a product's batches.
+  /// Consumes [quantity] from an item's batches.
   ///
-  /// Products with `hasExpiryDate` are consumed FEFO (soonest expiry first,
+  /// Items with `hasExpiryDate` are consumed FEFO (soonest expiry first,
   /// batches without an expiry last, ties broken by oldest receivedAt);
   /// everyone else FIFO by receivedAt.
   ///
   /// Throws [InsufficientStockException] when total on-hand is lower than
   /// [quantity] before consuming anything.
   Future<List<BatchConsumption>> consumeBatches({
-    required String productId,
+    required String itemId,
     required double quantity,
   }) async {
-    final product = await (_db.select(_db.product)
-          ..where((t) => t.id.equals(productId)))
+    final item = await (_db.select(_db.item)
+          ..where((t) => t.id.equals(itemId)))
         .getSingleOrNull();
-    if (product == null) {
-      throw InsufficientStockException('Product $productId does not exist');
+    if (item == null) {
+      throw InsufficientStockException('Item $itemId does not exist');
     }
 
-    final batches = await _openBatchesFor(productId, fefo: product.hasExpiryDate);
+    final batches = await _openBatchesFor(itemId, fefo: item.hasExpiryDate);
 
     final onHand = batches.fold<double>(0, (sum, b) => sum + b.remainingQuantity);
     if (onHand < quantity) {
       throw InsufficientStockException(
-        'Insufficient stock for $productId: need $quantity, have $onHand',
+        'Insufficient stock for $itemId: need $quantity, have $onHand',
       );
     }
 
@@ -144,73 +144,73 @@ class StockBatchService {
     }
   }
 
-  /// Derived on-hand quantity for one product.
-  Future<double> getQuantityOnHand(String productId) async {
+  /// Derived on-hand quantity for one item.
+  Future<double> getQuantityOnHand(String itemId) async {
     final sumExpr = _db.stockBatch.remainingQuantity.sum();
     final query = _db.selectOnly(_db.stockBatch)
       ..addColumns([sumExpr])
-      ..where(_db.stockBatch.productId.equals(productId));
+      ..where(_db.stockBatch.itemId.equals(itemId));
     final row = await query.getSingle();
     return row.read(sumExpr) ?? 0;
   }
 
-  /// Derived on-hand quantity for all products that have any batch.
-  Future<Map<String, double>> getQuantityOnHandByProduct() async {
-    final productCol = _db.stockBatch.productId;
+  /// Derived on-hand quantity for all items that have any batch.
+  Future<Map<String, double>> getQuantityOnHandByItem() async {
+    final itemCol = _db.stockBatch.itemId;
     final sumExpr = _db.stockBatch.remainingQuantity.sum();
     final query = _db.selectOnly(_db.stockBatch)
-      ..addColumns([productCol, sumExpr])
-      ..groupBy([productCol]);
+      ..addColumns([itemCol, sumExpr])
+      ..groupBy([itemCol]);
     final rows = await query.get();
     return {
-      for (final row in rows) row.read(productCol)!: row.read(sumExpr) ?? 0,
+      for (final row in rows) row.read(itemCol)!: row.read(sumExpr) ?? 0,
     };
   }
 
-  /// All batches for a product with any remaining quantity, oldest received
+  /// All batches for an item with any remaining quantity, oldest received
   /// first.
-  Future<List<StockBatchData>> getOpenBatches(String productId) async {
+  Future<List<StockBatchData>> getOpenBatches(String itemId) async {
     final query = _db.select(_db.stockBatch)
-      ..where((t) => t.productId.equals(productId) & t.remainingQuantity.isBiggerThanValue(0))
+      ..where((t) => t.itemId.equals(itemId) & t.remainingQuantity.isBiggerThanValue(0))
       ..orderBy([(t) => OrderingTerm.asc(t.receivedAt)]);
     return query.get();
   }
 
-  /// Number of open batches per product (any product with at least one batch
+  /// Number of open batches per item (any item with at least one batch
   /// that has remaining quantity).
   Future<Map<String, int>> getOpenBatchCounts() async {
-    final productCol = _db.stockBatch.productId;
+    final itemCol = _db.stockBatch.itemId;
     final countExpr = _db.stockBatch.id.count();
     final query = _db.selectOnly(_db.stockBatch)
-      ..addColumns([productCol, countExpr])
+      ..addColumns([itemCol, countExpr])
       ..where(_db.stockBatch.remainingQuantity.isBiggerThanValue(0))
-      ..groupBy([productCol]);
+      ..groupBy([itemCol]);
     final rows = await query.get();
     return {
-      for (final row in rows) row.read(productCol)!: row.read(countExpr) ?? 0,
+      for (final row in rows) row.read(itemCol)!: row.read(countExpr) ?? 0,
     };
   }
 
-  /// Soonest expiry among each product's open batches. Only includes products
+  /// Soonest expiry among each item's open batches. Only includes items
   /// with an open batch that has an expiry date.
-  Future<Map<String, DateTime>> getSoonestExpiryByProduct() async {
-    final productCol = _db.stockBatch.productId;
+  Future<Map<String, DateTime>> getSoonestExpiryByItem() async {
+    final itemCol = _db.stockBatch.itemId;
     final minExpr = _db.stockBatch.expiryDate.min();
     final query = _db.selectOnly(_db.stockBatch)
-      ..addColumns([productCol, minExpr])
+      ..addColumns([itemCol, minExpr])
       ..where(
         _db.stockBatch.expiryDate.isNotNull() &
             _db.stockBatch.remainingQuantity.isBiggerThanValue(0),
       )
-      ..groupBy([productCol]);
+      ..groupBy([itemCol]);
     final rows = await query.get();
     return {
-      for (final row in rows) row.read(productCol)!: row.read(minExpr)!,
+      for (final row in rows) row.read(itemCol)!: row.read(minExpr)!,
     };
   }
 
   /// Expiry dates captured on a receipt, keyed by receiving item id. Only
-  /// includes items whose product tracks expiry.
+  /// includes items whose item tracks expiry.
   Future<Map<String, DateTime>> getExpiriesForReceiving(String receivingId) async {
     final itemIds = await (_db.selectOnly(_db.receivingItem)
       ..addColumns([_db.receivingItem.id])
@@ -230,7 +230,7 @@ class StockBatchService {
     };
   }
 
-  /// Open batches across all products that expire within the next [days] days
+  /// Open batches across all items that expire within the next [days] days
   /// (or are already expired), ordered by expiry. Used by the dashboard.
   Future<List<StockBatchData>> getExpiringBatches({int days = 30}) async {
     final cutoff = _startOfDay(DateTime.now()).add(Duration(days: days));
@@ -244,30 +244,30 @@ class StockBatchService {
     return query.get();
   }
 
-  /// Inventory value (cost basis) for all products, keyed by product id.
-  Future<Map<String, int>> getInventoryValueByProduct() async {
-    final productCol = _db.stockBatch.productId;
+  /// Inventory value (cost basis) for all items, keyed by item id.
+  Future<Map<String, int>> getInventoryValueByItem() async {
+    final itemCol = _db.stockBatch.itemId;
     final valueExpr =
         (_db.stockBatch.remainingQuantity * _db.stockBatch.unitCost.cast<double>()).sum();
     final query = _db.selectOnly(_db.stockBatch)
-      ..addColumns([productCol, valueExpr])
-      ..groupBy([productCol]);
+      ..addColumns([itemCol, valueExpr])
+      ..groupBy([itemCol]);
     final rows = await query.get();
     return {
-      for (final row in rows) row.read(productCol)!: row.read(valueExpr)?.round() ?? 0,
+      for (final row in rows) row.read(itemCol)!: row.read(valueExpr)?.round() ?? 0,
     };
   }
 
-  Future<List<StockBatchData>> _openBatchesFor(String productId,
+  Future<List<StockBatchData>> _openBatchesFor(String itemId,
       {required bool fefo}) async {
     final t = _db.stockBatch;
     if (fefo) {
-      // Nulls last so products with an expiry date always consume the soonest
+      // Nulls last so items with an expiry date always consume the soonest
       // expiring stock first, and untracked-expiry batches only as a fallback.
       // receivedAt is stored at second granularity; the monotonic batch id
       // tiebreaks equal-timestamp batches in creation order.
       final query = _db.select(t)
-        ..where((t) => t.productId.equals(productId) & t.remainingQuantity.isBiggerThanValue(0))
+        ..where((t) => t.itemId.equals(itemId) & t.remainingQuantity.isBiggerThanValue(0))
         ..orderBy([
           (t) => OrderingTerm.asc(t.expiryDate.isNull()),
           (t) => OrderingTerm.asc(t.expiryDate),
@@ -277,7 +277,7 @@ class StockBatchService {
       return query.get();
     }
     final query = _db.select(t)
-      ..where((t) => t.productId.equals(productId) & t.remainingQuantity.isBiggerThanValue(0))
+      ..where((t) => t.itemId.equals(itemId) & t.remainingQuantity.isBiggerThanValue(0))
       ..orderBy([
         (t) => OrderingTerm.asc(t.receivedAt),
         (t) => OrderingTerm.asc(t.id),

@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/utils/date_format.dart';
-import '../../products/application/product_service.dart';
+import '../../items/application/item_service.dart';
 
 class ExpiringBatchItem {
-  final String productId;
-  final String productName;
+  final String itemId;
+  final String itemName;
   final double remainingQuantity;
   final String unitSymbol;
   final DateTime expiryDate;
 
   const ExpiringBatchItem({
-    required this.productId,
-    required this.productName,
+    required this.itemId,
+    required this.itemName,
     required this.remainingQuantity,
     required this.unitSymbol,
     required this.expiryDate,
@@ -20,15 +20,15 @@ class ExpiringBatchItem {
 }
 
 class AttentionSection extends StatefulWidget {
-  final List<ProductWithStock> lowStockProducts;
-  final List<ExpiringBatchItem> expiringProducts;
-  final int zeroPriceProducts;
+  final List<ItemWithStock> lowStockItems;
+  final List<ExpiringBatchItem> expiringItems;
+  final int zeroPriceItems;
 
   const AttentionSection({
     super.key,
-    required this.lowStockProducts,
-    required this.expiringProducts,
-    required this.zeroPriceProducts,
+    required this.lowStockItems,
+    required this.expiringItems,
+    required this.zeroPriceItems,
   });
 
   @override
@@ -40,9 +40,9 @@ class _AttentionSectionState extends State<AttentionSection> {
 
   @override
   Widget build(BuildContext context) {
-    final alertCount = widget.lowStockProducts.length +
-        widget.expiringProducts.length +
-        widget.zeroPriceProducts;
+    final alertCount = widget.lowStockItems.length +
+        widget.expiringItems.length +
+        widget.zeroPriceItems;
 
     if (alertCount == 0) return const SizedBox.shrink();
 
@@ -51,9 +51,9 @@ class _AttentionSectionState extends State<AttentionSection> {
     final redContainer = isDark ? Colors.red.shade900.withValues(alpha: 0.4) : Colors.red.shade50;
     final redStrong = isDark ? Colors.red.shade300 : Colors.red.shade700;
 
-    final hasExpanded = widget.lowStockProducts.isNotEmpty ||
-        widget.expiringProducts.isNotEmpty ||
-        widget.zeroPriceProducts > 0;
+    final hasExpanded = widget.lowStockItems.isNotEmpty ||
+        widget.expiringItems.isNotEmpty ||
+        widget.zeroPriceItems > 0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -125,7 +125,7 @@ class _AttentionSectionState extends State<AttentionSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (widget.zeroPriceProducts > 0)
+          if (widget.zeroPriceItems > 0)
             Card(
               color: redContainer,
               child: Padding(
@@ -136,7 +136,7 @@ class _AttentionSectionState extends State<AttentionSection> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        '${widget.zeroPriceProducts} products without selling price',
+                        '${widget.zeroPriceItems} items without selling price',
                         style: TextStyle(color: redAccent),
                       ),
                     ),
@@ -144,7 +144,7 @@ class _AttentionSectionState extends State<AttentionSection> {
                 ),
               ),
             ),
-          if (widget.lowStockProducts.isNotEmpty) ...[
+          if (widget.lowStockItems.isNotEmpty) ...[
             const SizedBox(height: 12),
             Card(
               color: orangeContainer,
@@ -163,21 +163,21 @@ class _AttentionSectionState extends State<AttentionSection> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    ...widget.lowStockProducts.take(3).map(
+                    ...widget.lowStockItems.take(3).map(
                           (p) => ListTile(
                             dense: true,
-                            title: Text(p.product.name),
+                            title: Text(p.item.name),
                             trailing: Text(
                               '${_fmtQty(p.quantityOnHand)} ${p.unitSymbol}',
                               style: TextStyle(color: orangeStrong),
                             ),
-                            onTap: () => context.push('/products/${p.product.id}'),
+                            onTap: () => context.push('/items/${p.item.id}'),
                           ),
                         ),
-                    if (widget.lowStockProducts.length > 3) ...[
+                    if (widget.lowStockItems.length > 3) ...[
                       const SizedBox(height: 4),
                       Text(
-                        '${widget.lowStockProducts.length} products need attention',
+                        '${widget.lowStockItems.length} items need attention',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
@@ -188,7 +188,7 @@ class _AttentionSectionState extends State<AttentionSection> {
               ),
             ),
           ],
-          if (widget.expiringProducts.isNotEmpty) ...[
+          if (widget.expiringItems.isNotEmpty) ...[
             const SizedBox(height: 12),
             Card(
               color: redContainer,
@@ -207,12 +207,12 @@ class _AttentionSectionState extends State<AttentionSection> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    ...widget.expiringProducts.take(5).map((b) {
+                    ...widget.expiringItems.take(5).map((b) {
                       final isExpired =
                           b.expiryDate.isBefore(DateTime.now());
                       return ListTile(
                         dense: true,
-                        title: Text(b.productName),
+                        title: Text(b.itemName),
                         subtitle: Text(
                             '${_fmtQty(b.remainingQuantity)} ${b.unitSymbol}'),
                         trailing: Text(
@@ -225,7 +225,7 @@ class _AttentionSectionState extends State<AttentionSection> {
                                 isExpired ? FontWeight.w600 : FontWeight.normal,
                           ),
                         ),
-                        onTap: () => context.push('/products/${b.productId}'),
+                        onTap: () => context.push('/items/${b.itemId}'),
                       );
                     }),
                   ],

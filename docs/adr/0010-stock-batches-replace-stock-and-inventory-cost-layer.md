@@ -1,13 +1,13 @@
 # Stock batches replace Stock + InventoryCostLayer; expiry is per batch
 
 The schema's split between `Stock` (quantity) and `InventoryCostLayer` (cost authority, per
-ADR-0004) let the two drift apart and hid that a product's on-hand quantity may span
+ADR-0004) let the two drift apart and hid that an item's on-hand quantity may span
 multiple costs and expiry dates. One `StockBatch` table replaces both: each batch records
 `originalQuantity`, `remainingQuantity`, `unitCost`, `receivedAt`, its source document, and
 a nullable `expiryDate`. On-hand quantity is derived as the sum of `remainingQuantity` and
 is never stored.
 
-Expiry moves from the product record onto individual batches. A product gains a
+Expiry moves from the item record onto individual batches. An item gains a
 `hasExpiryDate` flag (default false) that gates the receiving prompt; when set, each
 receiving line captures an expiry date per batch and sales consume FEFO (soonest-expiring
 first, untracked batches last). Batches created before the flag is set simply have a null

@@ -5,10 +5,10 @@ import 'package:storylite/core/database/database.dart';
 
 const seedUuid = Uuid();
 
-/// Seeds a fresh, fully-open stock batch for a product.
+/// Seeds a fresh, fully-open stock batch for an item.
 Future<String> seedBatch(
   AppDatabase db, {
-  required String productId,
+  required String itemId,
   required double quantity,
   required int unitCost,
   DateTime? receivedAt,
@@ -18,7 +18,7 @@ Future<String> seedBatch(
   final id = seedUuid.v7();
   await db.into(db.stockBatch).insert(StockBatchCompanion.insert(
         id: id,
-        productId: productId,
+        itemId: itemId,
         originalQuantity: quantity,
         remainingQuantity: quantity,
         unitCost: unitCost,

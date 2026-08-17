@@ -45,17 +45,17 @@ void main() {
     );
   }
 
-  testWidgets('products load into the point-of-sale list', (tester) async {
+  testWidgets('items load into the point-of-sale list', (tester) async {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
     expect(find.text('Sugar'), findsWidgets);
-    expect(find.text('All Products'), findsOneWidget);
+    expect(find.text('All Items'), findsOneWidget);
     expect(find.textContaining('Stock: 23'), findsWidgets);
     expect(find.byIcon(Icons.add), findsNWidgets(2));
   });
 
-  testWidgets('tapping add once puts product in cart and shows cart bar',
+  testWidgets('tapping add once puts item in cart and shows cart bar',
       (tester) async {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
@@ -66,7 +66,7 @@ void main() {
     // Stepper becomes [-] 1 [+]
     expect(find.text('1'), findsWidgets);
     // Sticky cart bar appears
-    expect(find.textContaining('1 Product'), findsOneWidget);
+    expect(find.textContaining('1 Item'), findsOneWidget);
     expect(find.textContaining('ETB 50.00'), findsWidgets);
     // Frequently sold may also appear; cart bar total reflects one Sugar.
     expect(find.text(formatEtb(5000)), findsWidgets);
@@ -113,7 +113,7 @@ void main() {
     expect(find.text(formatEtb(20000)), findsWidgets);
   });
 
-  testWidgets('override-price product shows editable price and uses it',
+  testWidgets('override-price item shows editable price and uses it',
       (tester) async {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
@@ -131,12 +131,12 @@ void main() {
     await tester.tap(find.text('Set Price'));
     await tester.pumpAndSettle();
 
-    // Setting a price adds the product to the cart (1 unit) at the override price.
-    expect(find.textContaining('1 Product'), findsOneWidget);
+    // Setting a price adds the item to the cart (1 unit) at the override price.
+    expect(find.textContaining('1 Item'), findsOneWidget);
     expect(find.text(formatEtb(3000)), findsWidgets);
 
     // Open checkout: the line shows the overridden price.
-    await tester.tap(find.textContaining('1 Product'));
+    await tester.tap(find.textContaining('1 Item'));
     await tester.pumpAndSettle();
     expect(find.textContaining('ETB 30.00 each (override)'), findsOneWidget);
 
@@ -147,7 +147,7 @@ void main() {
 
     final saleItems = await (db.select(db.saleItem)).get();
     expect(saleItems, hasLength(1));
-    expect(saleItems.first.productId, 'p2');
+    expect(saleItems.first.itemId, 'p2');
     expect(saleItems.first.unitPrice, 3000); // ETB 30.00 override
   });
 
@@ -159,11 +159,11 @@ void main() {
     await tester.tap(find.byIcon(Icons.add).first);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.textContaining('1 Product'));
+    await tester.tap(find.textContaining('1 Item'));
     await tester.pumpAndSettle();
 
     expect(find.text('Review sale'), findsOneWidget);
-    expect(find.text('Products'), findsOneWidget);
+    expect(find.text('Items'), findsOneWidget);
     expect(find.text('Items: 1'), findsNothing); // summary uses rows
     expect(find.text('1'), findsWidgets);
   });
@@ -178,7 +178,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.add).first);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.textContaining('1 Product'));
+    await tester.tap(find.textContaining('1 Item'));
     await tester.pumpAndSettle();
 
     await tester.tap(
@@ -214,7 +214,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.add).first);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.textContaining('1 Product'));
+    await tester.tap(find.textContaining('1 Item'));
     await tester.pumpAndSettle();
 
     await tester.enterText(
@@ -241,7 +241,7 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.add).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('1 Product'));
+    await tester.tap(find.textContaining('1 Item'));
     await tester.pumpAndSettle();
 
     await tester.tap(
@@ -263,7 +263,7 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.add).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('1 Product'));
+    await tester.tap(find.textContaining('1 Item'));
     await tester.pumpAndSettle();
 
     // Switch to Credit; the complete button is disabled without a customer.
@@ -312,15 +312,15 @@ Future<void> _seed(AppDatabase db) async {
         symbol: 'kg',
         allowsDecimals: const Value(false),
       ));
-  await db.into(db.product).insert(ProductCompanion.insert(
+  await db.into(db.item).insert(ItemCompanion.insert(
         id: 'p1',
         name: 'Sugar',
         unitId: 'u1',
         costPrice: 3000,
         sellingPrice: 5000,
       ));
-  await seedBatch(db, productId: 'p1', quantity: 23, unitCost: 3000);
-  await db.into(db.product).insert(ProductCompanion.insert(
+  await seedBatch(db, itemId: 'p1', quantity: 23, unitCost: 3000);
+  await db.into(db.item).insert(ItemCompanion.insert(
         id: 'p2',
         name: 'Soap',
         unitId: 'u1',
@@ -328,7 +328,7 @@ Future<void> _seed(AppDatabase db) async {
         sellingPrice: 2500,
         allowPriceOverride: const Value(true),
       ));
-  await seedBatch(db, productId: 'p2', quantity: 15, unitCost: 1000);
+  await seedBatch(db, itemId: 'p2', quantity: 15, unitCost: 1000);
 }
 
 /// Home route that pushes the point-of-sale screen, mirroring real navigation

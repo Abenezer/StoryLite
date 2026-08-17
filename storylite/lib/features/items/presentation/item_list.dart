@@ -4,29 +4,29 @@ import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
-import '../application/product_service.dart';
+import '../application/item_service.dart';
 
 /// Canonical All / Active / Inactive status filter keys and their labels,
 /// shared by the AppBar title dropdown and the list's status summary.
-const productStatusLabels = <String, String>{
+const itemStatusLabels = <String, String>{
   'all': 'All',
   'active': 'Active',
   'inactive': 'Inactive',
 };
 
-class ProductListScreen extends StatefulWidget {
+class ItemListScreen extends StatefulWidget {
   /// Shared All / Active / Inactive filter, driven by the AppBar title menu.
-  /// When null the list defaults to active products only.
+  /// When null the list defaults to active items only.
   final ValueNotifier<String>? statusFilter;
 
-  const ProductListScreen({super.key, this.statusFilter});
+  const ItemListScreen({super.key, this.statusFilter});
 
   @override
-  State<ProductListScreen> createState() => _ProductListScreenState();
+  State<ItemListScreen> createState() => _ItemListScreenState();
 }
 
-class _ProductListScreenState extends State<ProductListScreen> {
-  List<ProductWithStock> _products = [];
+class _ItemListScreenState extends State<ItemListScreen> {
+  List<ItemWithStock> _items = [];
   Map<String, DateTime> _soonestExpiry = {};
   bool _loading = true;
   String _search = '';
@@ -36,7 +36,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
   void initState() {
     super.initState();
     widget.statusFilter?.addListener(_onFilterChanged);
-    _loadProducts();
+    _loadItems();
   }
 
   @override
@@ -47,7 +47,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
 
   void _onFilterChanged() {
     setState(() => _loading = true);
-    _loadProducts();
+    _loadItems();
   }
 
   @override
@@ -57,32 +57,32 @@ class _ProductListScreenState extends State<ProductListScreen> {
     if (route != null && route.isCurrent) {
       final now = DateTime.now();
       if (_lastRefresh != null && now.difference(_lastRefresh!).inMilliseconds > 500) {
-        _refreshProducts();
+        _refreshItems();
       }
       _lastRefresh = now;
     }
   }
 
-  Future<void> _refreshProducts() async {
+  Future<void> _refreshItems() async {
     setState(() => _loading = true);
-    await _loadProducts();
+    await _loadItems();
   }
 
   bool get _showAll => widget.statusFilter?.value == 'all';
   bool get _showOnlyInactive => widget.statusFilter?.value == 'inactive';
 
-  Future<void> _loadProducts() async {
+  Future<void> _loadItems() async {
     final db = context.read<AppDatabase>();
-    final productService = ProductService(db);
-    final products = await productService.getProductsWithStock(
+    final itemService = ItemService(db);
+    final items = await itemService.getItemsWithStock(
       search: _search.isEmpty ? null : _search,
       showOnlyInactive: _showOnlyInactive,
       showAll: _showAll,
     );
-    final soonestExpiry = await productService.getSoonestOpenExpiryByProduct();
+    final soonestExpiry = await itemService.getSoonestOpenExpiryByItem();
     if (mounted) {
       setState(() {
-        _products = products;
+        _items = items;
         _soonestExpiry = soonestExpiry;
         _loading = false;
       });
@@ -103,9 +103,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
     }).join(' ');
   }
 
-  void _addSearchedProduct() {
+  void _addSearchedItem() {
     final name = _titleCase(_search.trim());
-    context.push('/products/new?name=${Uri.encodeQueryComponent(name)}');
+    context.push('/items/new?name=${Uri.encodeQueryComponent(name)}');
   }
 
   Widget _buildEmptyState() {
@@ -115,14 +115,14 @@ class _ProductListScreenState extends State<ProductListScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            searching ? 'No products match "${_search.trim()}"' : 'No products yet',
+            searching ? 'No items match "${_search.trim()}"' : 'No items yet',
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
           Text(
             searching
-                ? 'Add a new product with this name'
-                : 'Products will appear after receiving items',
+                ? 'Add a new item with this name'
+                : 'Items will appear after receiving',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -130,9 +130,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
           if (searching) ...[
             const SizedBox(height: 16),
             FilledButton.icon(
-              onPressed: _addSearchedProduct,
+              onPressed: _addSearchedItem,
               icon: const Icon(Icons.add),
-              label: const Text('Add product'),
+              label: const Text('Add item'),
             ),
           ],
         ],
@@ -148,7 +148,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
           padding: const EdgeInsets.all(16),
           child: TextField(
             decoration: InputDecoration(
-              hintText: 'Search products...',
+              hintText: 'Search items...',
               prefixIcon: const Icon(Icons.search),
               suffixIcon: _search.isNotEmpty
                   ? IconButton(
@@ -156,7 +156,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                       onPressed: () {
                         setState(() => _search = '');
                         _loading = true;
-                        _loadProducts();
+    _loadItems();
                       },
                     )
                   : null,
@@ -166,7 +166,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                 _search = v;
                 _loading = true;
               });
-              _loadProducts();
+              _loadItems();
             },
           ),
         ),
@@ -175,7 +175,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
           child: Align(
             alignment: Alignment.centerLeft,
             child: Text(
-              'Status: ${productStatusLabels[widget.statusFilter?.value] ?? 'Active'}',
+              'Status: ${itemStatusLabels[widget.statusFilter?.value] ?? 'Active'}',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -185,13 +185,13 @@ class _ProductListScreenState extends State<ProductListScreen> {
         Expanded(
           child: _loading
               ? const Center(child: CircularProgressIndicator())
-              : _products.isEmpty
+              : _items.isEmpty
                   ? _buildEmptyState()
                   : ListView.builder(
-                      itemCount: _products.length,
+                      itemCount: _items.length,
                       itemBuilder: (context, index) {
-                        final item = _products[index];
-                        final p = item.product;
+                        final item = _items[index];
+                        final p = item.item;
                         final isLowStock = p.lowStockThreshold != null &&
                             item.quantityOnHand <= p.lowStockThreshold!;
                         final isZeroPrice = p.sellingPrice == 0;
@@ -314,8 +314,8 @@ class _ProductListScreenState extends State<ProductListScreen> {
                             ],
                           ),
                           onTap: () async {
-                            await context.push('/products/${p.id}');
-                            if (mounted) _refreshProducts();
+                            await context.push('/items/${p.id}');
+                            if (mounted) _refreshItems();
                           },
                         );
                       },

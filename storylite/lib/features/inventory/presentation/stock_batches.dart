@@ -8,20 +8,20 @@ import '../../../core/utils/money.dart';
 import '../../../core/utils/qty_format.dart';
 import '../../../l10n/app_localizations.dart';
 
-/// Batch breakdown for one product: every open stock batch with remaining
+/// Batch breakdown for one item: every open stock batch with remaining
 /// quantity, unit cost, received date and expiry. On-hand quantity is the sum
 /// of the rows (derived, never stored).
 class StockBatchesScreen extends StatefulWidget {
-  const StockBatchesScreen({super.key, required this.productId});
+  const StockBatchesScreen({super.key, required this.itemId});
 
-  final String productId;
+  final String itemId;
 
   @override
   State<StockBatchesScreen> createState() => _StockBatchesScreenState();
 }
 
 class _StockBatchesScreenState extends State<StockBatchesScreen> {
-  ProductData? _product;
+  ItemData? _item;
   List<StockBatchData> _batches = [];
   bool _loading = true;
 
@@ -34,13 +34,13 @@ class _StockBatchesScreenState extends State<StockBatchesScreen> {
   Future<void> _load() async {
     final db = context.read<AppDatabase>();
     final batches = StockBatchService(db);
-    final product = await (db.select(
-      db.product,
-    )..where((p) => p.id.equals(widget.productId))).getSingleOrNull();
-    final openBatches = await batches.getOpenBatches(widget.productId);
+    final item = await (db.select(
+      db.item,
+    )..where((p) => p.id.equals(widget.itemId))).getSingleOrNull();
+    final openBatches = await batches.getOpenBatches(widget.itemId);
     if (mounted) {
       setState(() {
-        _product = product;
+        _item = item;
         _batches = openBatches;
         _loading = false;
       });
@@ -55,8 +55,8 @@ class _StockBatchesScreenState extends State<StockBatchesScreen> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (_product == null) {
-      return const Center(child: Text('Product not found'));
+    if (_item == null) {
+      return const Center(child: Text('Item not found'));
     }
 
     final totalOnHand = _batches.fold<double>(
@@ -71,13 +71,13 @@ class _StockBatchesScreenState extends State<StockBatchesScreen> {
           child: Row(
             children: [
               Expanded(
-                child: Text(_product!.name, style: theme.textTheme.titleLarge),
+                child: Text(_item!.name, style: theme.textTheme.titleLarge),
               ),
               IconButton(
                 icon: const Icon(Icons.edit),
                 tooltip: AppLocalizations.of(context).adjustStock,
                 onPressed: () =>
-                    context.push('/stock/adjust/${widget.productId}'),
+                    context.push('/stock/adjust/${widget.itemId}'),
               ),
             ],
           ),

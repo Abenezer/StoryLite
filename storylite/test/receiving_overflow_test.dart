@@ -20,16 +20,16 @@ void main() {
           id: 'u1', name: 'Kilogram', symbol: 'kg',
           allowsDecimals: const Value(false),
         ));
-    await db.into(db.product).insert(ProductCompanion.insert(
-          id: 'p1', name: 'Extra Long Product Name That Wraps', unitId: 'u1',
+    await db.into(db.item).insert(ItemCompanion.insert(
+          id: 'p1', name: 'Extra Long Item Name That Wraps', unitId: 'u1',
           costPrice: 3000, sellingPrice: 5000,
         ));
-    await seedBatch(db, productId: 'p1', quantity: 23, unitCost: 3000);
-    await db.into(db.product).insert(ProductCompanion.insert(
-          id: 'p2', name: 'Another Very Long Product Name Here', unitId: 'u1',
+    await seedBatch(db, itemId: 'p1', quantity: 23, unitCost: 3000);
+    await db.into(db.item).insert(ItemCompanion.insert(
+          id: 'p2', name: 'Another Very Long Item Name Here', unitId: 'u1',
           costPrice: 1000, sellingPrice: 2500,
         ));
-    await seedBatch(db, productId: 'p2', quantity: 15, unitCost: 1000);
+    await seedBatch(db, itemId: 'p2', quantity: 15, unitCost: 1000);
   });
 
   tearDown(() async => db.close());

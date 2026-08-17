@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../app/route_observer.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/session_provider.dart';
-import '../../products/application/product_service.dart';
+import '../../items/application/item_service.dart';
 import '../application/activity_summary_service.dart';
 import '../application/dashboard_period.dart';
 import 'dashboard_activity_sheet.dart';
@@ -27,9 +27,9 @@ class _DashboardState extends State<Dashboard> with RouteAware {
   DashboardPeriod _period = DashboardPeriod.today;
   DateRange? _customRange;
   StoreActivitySummary? _summary;
-  List<ProductWithStock> _lowStockProducts = [];
-  List<ExpiringBatchItem> _expiringProducts = [];
-  int _zeroPriceProducts = 0;
+  List<ItemWithStock> _lowStockItems = [];
+  List<ExpiringBatchItem> _expiringItems = [];
+  int _zeroPriceItems = 0;
   int _loadGeneration = 0;
 
   @override
@@ -61,7 +61,7 @@ class _DashboardState extends State<Dashboard> with RouteAware {
   Future<void> _loadDashboard() async {
     final generation = ++_loadGeneration;
     final db = context.read<AppDatabase>();
-    final productService = ProductService(db);
+    final itemService = ItemService(db);
     final summaryService = ActivitySummaryService(db);
 
     // Snapshot the period/range used for this load so a stale response from an
@@ -75,20 +75,20 @@ class _DashboardState extends State<Dashboard> with RouteAware {
       startDate: range.startDate,
       endDate: range.endDate,
     );
-    final lowStock = await productService.getLowStockProducts();
-    final zeroPrice = await productService.getZeroPriceProducts();
-    final expiringBatches = await productService.getExpiringBatches();
+    final lowStock = await itemService.getLowStockItems();
+    final zeroPrice = await itemService.getZeroPriceItems();
+    final expiringBatches = await itemService.getExpiringBatches();
 
-    final products = {for (final p in await productService.getProducts()) p.id: p};
-    final units = {for (final u in await productService.getUnits()) u.id: u};
+    final items = {for (final p in await itemService.getItems()) p.id: p};
+    final units = {for (final u in await itemService.getUnits()) u.id: u};
 
     final expiring = [
       for (final b in expiringBatches)
         ExpiringBatchItem(
-          productId: b.productId,
-          productName: products[b.productId]?.name ?? '',
+          itemId: b.itemId,
+          itemName: items[b.itemId]?.name ?? '',
           remainingQuantity: b.remainingQuantity,
-          unitSymbol: units[products[b.productId]?.unitId]?.symbol ?? '',
+          unitSymbol: units[items[b.itemId]?.unitId]?.symbol ?? '',
           expiryDate: b.expiryDate!,
         ),
     ];
@@ -96,9 +96,9 @@ class _DashboardState extends State<Dashboard> with RouteAware {
     if (!mounted || generation != _loadGeneration) return;
     setState(() {
       _summary = summary;
-      _lowStockProducts = lowStock;
-      _expiringProducts = expiring;
-      _zeroPriceProducts = zeroPrice.length;
+      _lowStockItems = lowStock;
+      _expiringItems = expiring;
+      _zeroPriceItems = zeroPrice.length;
       _loading = false;
     });
   }
@@ -125,9 +125,9 @@ class _DashboardState extends State<Dashboard> with RouteAware {
       padding: const EdgeInsets.all(16),
       children: [
         AttentionSection(
-          lowStockProducts: _lowStockProducts,
-          expiringProducts: _expiringProducts,
-          zeroPriceProducts: _zeroPriceProducts,
+          lowStockItems: _lowStockItems,
+          expiringItems: _expiringItems,
+          zeroPriceItems: _zeroPriceItems,
         ),
         const SizedBox(height: 16),
         DashboardActivitySheet(

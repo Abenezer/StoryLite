@@ -7,8 +7,8 @@ import 'package:storylite/core/database/database.dart';
 import 'package:storylite/core/services/auth_service.dart';
 import 'package:storylite/core/services/outbox_service.dart';
 import 'package:storylite/core/services/session_provider.dart';
-import 'package:storylite/features/products/application/product_service.dart';
-import 'package:storylite/features/products/presentation/product_form.dart';
+import 'package:storylite/features/items/application/item_service.dart';
+import 'package:storylite/features/items/presentation/item_form.dart';
 import 'package:storylite/features/receiving/application/receiving_service.dart';
 import 'package:storylite/features/receiving/presentation/receipt_detail.dart';
 import 'package:storylite/features/sales/application/sale_service.dart';
@@ -50,7 +50,7 @@ void main() {
     final saleService = SaleService(db, OutboxService(db));
     final sale = await saleService.createSale(
       createdBy: 'op1',
-      items: [SaleItemInput(productId: 'p1', quantity: 1)],
+      items: [SaleItemInput(itemId: 'p1', quantity: 1)],
     );
 
     await auth.deleteUser('op1', actingUserId: 'owner1');
@@ -65,12 +65,12 @@ void main() {
   testWidgets('receipt detail shows the creator name after user deletion',
       (tester) async {
     final receivingService =
-        ReceivingService(db, OutboxService(db), ProductService(db));
+        ReceivingService(db, OutboxService(db), ItemService(db));
     final receipt = await receivingService.receiveItems(
       createdBy: 'op1',
       items: [
         ReceivingInput(
-          productId: 'p1',
+          itemId: 'p1',
           unitId: 'u1',
           quantity: 5,
           costPrice: 3000,
@@ -87,10 +87,10 @@ void main() {
     expect(find.text(receipt.refNo), findsOneWidget);
   });
 
-  testWidgets('product view shows the creator from the stored snapshot',
+  testWidgets('item view shows the creator from the stored snapshot',
       (tester) async {
-    final productService = ProductService(db);
-    final product = await productService.createProduct(
+    final itemService = ItemService(db);
+    final item = await itemService.createItem(
       name: 'Pasta',
       unitId: 'u1',
       costPrice: 1500,
@@ -100,7 +100,7 @@ void main() {
 
     await auth.deleteUser('op1', actingUserId: 'owner1');
 
-    await tester.pumpWidget(wrap(ProductFormScreen(productId: product.id)));
+    await tester.pumpWidget(wrap(ItemFormScreen(itemId: item.id)));
     await tester.pumpAndSettle();
 
     expect(find.text('Created by Operator One'), findsOneWidget);
@@ -133,12 +133,12 @@ Future<void> _seed(AppDatabase db) async {
     name: 'Kilogram',
     symbol: 'kg',
   ));
-  await db.into(db.product).insert(ProductCompanion.insert(
+  await db.into(db.item).insert(ItemCompanion.insert(
     id: 'p1',
     name: 'Sugar',
     unitId: 'u1',
     costPrice: 3000,
     sellingPrice: 5000,
   ));
-  await seedBatch(db, productId: 'p1', quantity: 10, unitCost: 3000);
+  await seedBatch(db, itemId: 'p1', quantity: 10, unitCost: 3000);
 }

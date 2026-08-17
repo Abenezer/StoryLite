@@ -9,21 +9,21 @@ import 'stock_service.dart';
 
 const _uuid = Uuid();
 
-/// One counted product on a stock count, joined with display metadata.
+/// One counted item on a stock count, joined with display metadata.
 class StockCountItemView {
   final StockCountItemData item;
-  final String productName;
+  final String itemName;
   final String unitSymbol;
 
   StockCountItemView({
     required this.item,
-    required this.productName,
+    required this.itemName,
     required this.unitSymbol,
   });
 }
 
 /// The stock-count reconciliation flow (ADR-0011): creates a count session,
-/// records each counted product with its captured-but-hidden system snapshot,
+/// records each counted item with its captured-but-hidden system snapshot,
 /// and turns every non-zero difference into the appropriate signed adjustment
 /// through the existing stock-adjustment path — all in one transaction.
 ///
@@ -43,11 +43,11 @@ class StockCountService {
     _stockService = StockService(_db, _outbox);
   }
 
-  /// Opens a new count session, capturing each selected product's on-hand
+  /// Opens a new count session, capturing each selected item's on-hand
   /// quantity as its hidden `systemQtySnapshot`. Counted quantities start at
   /// zero and are filled during the blind-count step.
   Future<StockCountData> createCountSession({
-    required List<String> productIds,
+    required List<String> itemIds,
     required String countedBy,
     String? note,
   }) async {
@@ -67,15 +67,15 @@ class StockCountService {
             ),
           );
 
-      for (final productId in productIds) {
-        final qty = await _batchService.getQuantityOnHand(productId);
+      for (final itemId in itemIds) {
+        final qty = await _batchService.getQuantityOnHand(itemId);
         await _db
             .into(_db.stockCountItem)
             .insert(
               StockCountItemCompanion.insert(
                 id: _uuid.v7(),
                 stockCountId: id,
-                productId: productId,
+                itemId: itemId,
                 systemQtySnapshot: qty,
                 countedQty: 0,
                 difference: 0,
@@ -94,7 +94,7 @@ class StockCountService {
               actorId: countedBy.isEmpty ? null : countedBy,
               actorName: await _actors.actorName(countedBy),
               deviceId: deviceId,
-              detail: {'productCount': productIds.length},
+              detail: {'itemCount': itemIds.length},
             ),
           );
 
@@ -104,7 +104,7 @@ class StockCountService {
     });
   }
 
-  /// Records the physically counted quantity for one product. The captured
+  /// Records the physically counted quantity for one item. The captured
   /// system snapshot stays untouched; only the counted value and the derived
   /// difference change. Stock itself is not touched here.
   Future<void> recordCountedQty({
@@ -156,7 +156,7 @@ class StockCountService {
         if (difference == 0) continue;
         await _stockService.adjustStock(
           createdBy: createdBy,
-          productId: item.productId,
+          itemId: item.itemId,
           quantityChange: difference,
           reason: 'Stock count ${count.refNo} reconciliation',
         );
@@ -179,7 +179,7 @@ class StockCountService {
               actorName: await _actors.actorName(createdBy),
               deviceId: deviceId,
               detail: {
-                'productCount': items.where((i) => i.difference != 0).length,
+                'itemCount': items.where((i) => i.difference != 0).length,
               },
             ),
           );
@@ -194,27 +194,27 @@ class StockCountService {
         .get();
   }
 
-  /// A count's items joined with product name/unit for display.
+  /// A count's items joined with item name/unit for display.
   Future<List<StockCountItemView>> getCountItems(String stockCountId) async {
     final items = await (_db.select(
       _db.stockCountItem,
     )..where((i) => i.stockCountId.equals(stockCountId))).get();
     if (items.isEmpty) return const [];
 
-    final productIds = items.map((i) => i.productId).toSet();
-    final products = await (_db.select(
-      _db.product,
-    )..where((p) => p.id.isIn(productIds))).get();
+    final itemIds = items.map((i) => i.itemId).toSet();
+    final items2 = await (_db.select(
+      _db.item,
+    )..where((p) => p.id.isIn(itemIds))).get();
     final units = await _db.select(_db.unit).get();
-    final productMap = {for (final p in products) p.id: p};
+    final itemMap = {for (final p in items2) p.id: p};
     final unitMap = {for (final u in units) u.id: u};
 
     return [
       for (final item in items)
         StockCountItemView(
           item: item,
-          productName: productMap[item.productId]?.name ?? '',
-          unitSymbol: unitMap[productMap[item.productId]?.unitId]?.symbol ?? '',
+          itemName: itemMap[item.itemId]?.name ?? '',
+          unitSymbol: unitMap[itemMap[item.itemId]?.unitId]?.symbol ?? '',
         ),
     ];
   }

@@ -9,12 +9,12 @@ import '../../../core/services/session_provider.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/counterparty_field.dart';
-import '../../products/application/product_service.dart';
+import '../../items/application/item_service.dart';
 import '../application/receiving_service.dart';
 
 /// Point-of-receiving style workflow for StoryLite.
 ///
-/// Products are selected from a searchable list, quantities entered via a
+/// Items are selected from a searchable list, quantities entered via a
 /// focused numeric field, and the whole receipt is posted from a draggable
 /// review sheet - mirroring the new Sales POS experience.
 class ReceiveItemsScreen extends StatefulWidget {
@@ -28,8 +28,8 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
   final _receiving = _ReceivingController();
   final ValueNotifier<bool> _submitting = ValueNotifier(false);
 
-  List<ProductWithStock> _allProducts = [];
-  List<ProductWithStock> _frequent = [];
+  List<ItemWithStock> _allItems = [];
+  List<ItemWithStock> _frequent = [];
   bool _loading = true;
   String _search = '';
   DateTime _receiptDate = DateTime.now();
@@ -59,40 +59,40 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
     _receiving.clear();
     setState(() => _loading = true);
     final db = context.read<AppDatabase>();
-    final productService = ProductService(db);
+    final itemService = ItemService(db);
 
     final results = await Future.wait([
-      productService.getProductsWithStock(),
-      productService.getFrequentlyReceivedProducts(),
+      itemService.getItemsWithStock(),
+      itemService.getFrequentlyReceivedItems(),
     ]);
 
     if (!mounted) return;
     setState(() {
-      _allProducts = results[0];
+      _allItems = results[0];
       _frequent = results[1];
       _loading = false;
     });
   }
 
-  List<ProductWithStock> get _visibleProducts {
+  List<ItemWithStock> get _visibleItems {
     final q = _search.trim().toLowerCase();
-    if (q.isEmpty) return _allProducts;
-    return _allProducts.where((p) {
-      return p.product.name.toLowerCase().contains(q);
+    if (q.isEmpty) return _allItems;
+    return _allItems.where((p) {
+      return p.item.name.toLowerCase().contains(q);
     }).toList();
   }
 
-  ProductWithStock? _productById(String productId) {
-    for (final p in _allProducts) {
-      if (p.product.id == productId) return p;
+  ItemWithStock? _itemById(String itemId) {
+    for (final p in _allItems) {
+      if (p.item.id == itemId) return p;
     }
     return null;
   }
 
   String _unitBreakdown() {
     final bySymbol = <String, double>{};
-    for (final id in _receiving.productIds) {
-      final item = _productById(id);
+    for (final id in _receiving.itemIds) {
+      final item = _itemById(id);
       if (item == null) continue;
       final qty = _receiving.quantityOf(id);
       if (qty <= 0) continue;
@@ -105,9 +105,9 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
         .join(' · ');
   }
 
-  void _openQuantityEntry(ProductWithStock item) {
-    final already = _receiving.quantityOf(item.product.id);
-    final sessionCost = _receiving.costPriceOf(item.product.id);
+  void _openQuantityEntry(ItemWithStock item) {
+    final already = _receiving.quantityOf(item.item.id);
+    final sessionCost = _receiving.costPriceOf(item.item.id);
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -120,11 +120,11 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
           item: item,
           initialQuantity: already,
           initialCostPrice:
-              sessionCost > 0 ? sessionCost : item.product.costPrice,
-          initialExpiryDate: _receiving.expiryDateOf(item.product.id),
+              sessionCost > 0 ? sessionCost : item.item.costPrice,
+          initialExpiryDate: _receiving.expiryDateOf(item.item.id),
           onConfirm: (qty, costPrice, expiryDate) {
             _receiving.setEntry(
-              item.product.id,
+              item.item.id,
               qty,
               costPrice,
               expiryDate: expiryDate,
@@ -138,14 +138,14 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
 
   Future<void> _postReceipt() async {
     final items = <ReceivingInput>[];
-    for (final id in _receiving.productIds) {
-      final item = _productById(id);
+    for (final id in _receiving.itemIds) {
+      final item = _itemById(id);
       if (item == null) continue;
       final qty = _receiving.quantityOf(id);
       if (qty <= 0) continue;
       items.add(ReceivingInput(
-        productId: item.product.id,
-        unitId: item.product.unitId,
+        itemId: item.item.id,
+        unitId: item.item.unitId,
         quantity: qty,
         costPrice: _receiving.costPriceOf(id),
         expiryDate: _receiving.expiryDateOf(id),
@@ -159,7 +159,7 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
     try {
       final db = context.read<AppDatabase>();
       final outboxService = OutboxService(db);
-      final receivingService = ReceivingService(db, outboxService, ProductService(db));
+      final receivingService = ReceivingService(db, outboxService, ItemService(db));
 
       await receivingService.receiveItems(
         createdBy: session.userId ?? '',
@@ -199,11 +199,11 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
       builder: (sheetContext) {
         return _ReviewSheet(
           receiving: _receiving,
-          productById: _productById,
+          itemById: _itemById,
           submitting: _submitting,
           onEditQuantity: _openQuantityEntry,
           onRemove: (item) async {
-            _receiving.remove(item.product.id);
+            _receiving.remove(item.item.id);
           },
           onPost: _postReceipt,
           supplierController: _supplierController,
@@ -229,7 +229,7 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
             Expanded(child: _buildBody()),
             if (hasItems)
               _StickyReceivingBar(
-                productCount: _receiving.productIds.length,
+                cartItemCount: _receiving.itemIds.length,
                 unitBreakdown: _unitBreakdown(),
                 totalAmount: _receiving.totalAmount,
                 onTap: _openReview,
@@ -246,7 +246,7 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
       child: TextField(
         onChanged: (v) => setState(() => _search = v),
         decoration: InputDecoration(
-          hintText: 'Search product name or code (SKU)',
+          hintText: 'Search item name or code (SKU)',
           prefixIcon: const Icon(Icons.search),
           suffixIcon: _search.isNotEmpty
               ? IconButton(
@@ -262,7 +262,7 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
   Widget _buildBody() {
     if (_loading) return const Center(child: CircularProgressIndicator());
 
-    final visible = _visibleProducts;
+    final visible = _visibleItems;
     final searching = _search.trim().isNotEmpty;
 
     return CustomScrollView(
@@ -273,7 +273,7 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
             child: Text(
-              searching ? 'Search results (${visible.length})' : 'All Products',
+              searching ? 'Search results (${visible.length})' : 'All Items',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -284,7 +284,7 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
           const SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.all(24),
-              child: Center(child: Text('No products found')),
+              child: Center(child: Text('No items found')),
             ),
           )
         else
@@ -293,7 +293,7 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
             sliver: SliverList.builder(
               itemCount: visible.length,
               itemBuilder: (context, index) =>
-                  RepaintBoundary(child: _buildProductRow(visible[index])),
+                  RepaintBoundary(child: _buildItemRow(visible[index])),
             ),
           ),
       ],
@@ -323,8 +323,8 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
             separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, index) {
               final item = _frequent[index];
-              final addedQty = _receiving.quantityOf(item.product.id);
-              final addedCost = _receiving.costPriceOf(item.product.id);
+              final addedQty = _receiving.quantityOf(item.item.id);
+              final addedCost = _receiving.costPriceOf(item.item.id);
               return RepaintBoundary(
                 child: _ReceiveCard(
                   item: item,
@@ -340,8 +340,8 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
     );
   }
 
-  Widget _buildProductRow(ProductWithStock item) {
-    final p = item.product;
+  Widget _buildItemRow(ItemWithStock item) {
+    final p = item.item;
     final addedQty = _receiving.quantityOf(p.id);
     final addedCost = _receiving.costPriceOf(p.id);
     final outOfStock = item.quantityOnHand <= 0;
@@ -414,7 +414,7 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
   }
 }
 
-/// A product line in the receiving session.
+/// An item line in the receiving session.
 class _ReceivingEntry {
   double quantity;
   int costPrice; // ETB minor units (santim)
@@ -436,24 +436,24 @@ class _ReceivingController extends ChangeNotifier {
       _entries.values.fold(0, (sum, e) => sum + e.quantity);
   int get totalAmount =>
       _entries.values.fold(0, (sum, e) => sum + (e.costPrice * e.quantity).round());
-  List<String> get productIds => _entries.keys.toList(growable: false);
+  List<String> get itemIds => _entries.keys.toList(growable: false);
 
-  double quantityOf(String productId) =>
-      _entries[productId]?.quantity ?? 0;
+  double quantityOf(String itemId) =>
+      _entries[itemId]?.quantity ?? 0;
 
-  int costPriceOf(String productId) => _entries[productId]?.costPrice ?? 0;
+  int costPriceOf(String itemId) => _entries[itemId]?.costPrice ?? 0;
 
-  DateTime? expiryDateOf(String productId) =>
-      _entries[productId]?.expiryDate;
+  DateTime? expiryDateOf(String itemId) =>
+      _entries[itemId]?.expiryDate;
 
-  void setQuantity(String productId, double qty) {
-    final existing = _entries[productId];
+  void setQuantity(String itemId, double qty) {
+    final existing = _entries[itemId];
     if (qty <= 0) {
-      _entries.remove(productId);
+      _entries.remove(itemId);
     } else if (existing != null) {
       existing.quantity = qty;
     } else {
-      _entries[productId] = _ReceivingEntry(
+      _entries[itemId] = _ReceivingEntry(
         quantity: qty,
         costPrice: 0,
       );
@@ -461,23 +461,23 @@ class _ReceivingController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setCostPrice(String productId, int costPrice) {
-    final existing = _entries[productId];
+  void setCostPrice(String itemId, int costPrice) {
+    final existing = _entries[itemId];
     if (existing == null) return;
     existing.costPrice = costPrice;
     notifyListeners();
   }
 
   void setEntry(
-    String productId,
+    String itemId,
     double qty,
     int costPrice, {
     DateTime? expiryDate,
   }) {
     if (qty <= 0) {
-      _entries.remove(productId);
+      _entries.remove(itemId);
     } else {
-      _entries[productId] = _ReceivingEntry(
+      _entries[itemId] = _ReceivingEntry(
         quantity: qty,
         costPrice: costPrice,
         expiryDate: expiryDate,
@@ -486,8 +486,8 @@ class _ReceivingController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void remove(String productId) {
-    if (_entries.remove(productId) != null) notifyListeners();
+  void remove(String itemId) {
+    if (_entries.remove(itemId) != null) notifyListeners();
   }
 
   void clear() {
@@ -504,7 +504,7 @@ String _formatQty(double value) {
 
 /// Small card in the "Frequently Received" strip.
 class _ReceiveCard extends StatelessWidget {
-  final ProductWithStock item;
+  final ItemWithStock item;
   final double addedQty;
   final int addedCost;
   final VoidCallback onReceive;
@@ -533,7 +533,7 @@ class _ReceiveCard extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            item.product.name,
+            item.item.name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.titleSmall,
@@ -572,7 +572,7 @@ class _ReceiveCard extends StatelessWidget {
 
 /// Bottom sheet for direct numeric quantity + cost entry.
 class _QuantitySheet extends StatefulWidget {
-  final ProductWithStock item;
+  final ItemWithStock item;
   final double initialQuantity;
   final int initialCostPrice;
   final DateTime? initialExpiryDate;
@@ -607,8 +607,8 @@ class _QuantitySheetState extends State<_QuantitySheet> {
           .toStringAsFixed(2)
           .replaceFirst(RegExp(r'\.?0+$'), ''),
     );
-    _expiryDate = widget.initialExpiryDate ??
-        (widget.item.product.hasExpiryDate
+        _expiryDate = widget.initialExpiryDate ??
+        (widget.item.item.hasExpiryDate
             ? DateTime.now().add(const Duration(days: 30))
             : null);
   }
@@ -663,7 +663,7 @@ class _QuantitySheetState extends State<_QuantitySheet> {
         children: [
           Center(
             child: Text(
-              widget.item.product.name,
+              widget.item.item.name,
               textAlign: TextAlign.center,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
@@ -709,7 +709,7 @@ class _QuantitySheetState extends State<_QuantitySheet> {
             ),
             onSubmitted: (_) => _submit(),
           ),
-          if (widget.item.product.hasExpiryDate) ...[
+          if (widget.item.item.hasExpiryDate) ...[
             const SizedBox(height: 16),
             ListTile(
               contentPadding: EdgeInsets.zero,
@@ -749,13 +749,13 @@ class _QuantitySheetState extends State<_QuantitySheet> {
 
 /// Sticky bottom bar shown while the receiving session has items.
 class _StickyReceivingBar extends StatelessWidget {
-  final int productCount;
+  final int cartItemCount;
   final String unitBreakdown;
   final int totalAmount;
   final VoidCallback onTap;
 
   const _StickyReceivingBar({
-    required this.productCount,
+    required this.cartItemCount,
     required this.unitBreakdown,
     required this.totalAmount,
     required this.onTap,
@@ -780,7 +780,7 @@ class _StickyReceivingBar extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '$productCount Product${productCount == 1 ? '' : 's'} · '
+                        '$cartItemCount Item${cartItemCount == 1 ? '' : 's'} · '
                         '$unitBreakdown',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onPrimary.withValues(alpha: 0.9),
@@ -830,10 +830,10 @@ class _StickyReceivingBar extends StatelessWidget {
 /// Draggable review sheet for the incoming receipt.
 class _ReviewSheet extends StatefulWidget {
   final _ReceivingController receiving;
-  final ProductWithStock? Function(String) productById;
-  final ValueListenable<bool> submitting;
-  final ValueChanged<ProductWithStock> onEditQuantity;
-  final ValueChanged<ProductWithStock> onRemove;
+    final ItemWithStock? Function(String) itemById;
+    final ValueListenable<bool> submitting;
+    final ValueChanged<ItemWithStock> onEditQuantity;
+    final ValueChanged<ItemWithStock> onRemove;
   final VoidCallback onPost;
   final TextEditingController supplierController;
   final Future<List<String>> Function(String query) searchSuppliers;
@@ -842,7 +842,7 @@ class _ReviewSheet extends StatefulWidget {
 
   const _ReviewSheet({
     required this.receiving,
-    required this.productById,
+    required this.itemById,
     required this.submitting,
     required this.onEditQuantity,
     required this.onRemove,
@@ -866,7 +866,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
       child: ListenableBuilder(
         listenable: widget.receiving,
         builder: (context, _) {
-          final ids = widget.receiving.productIds;
+          final ids = widget.receiving.itemIds;
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -892,8 +892,8 @@ class _ReviewSheetState extends State<_ReviewSheet> {
                     else
                       for (final id in ids) _buildItemLine(id),
                     const SizedBox(height: 12),
-                    _ReceiptSummary(
-                      productCount: ids.length,
+            _ReceiptSummary(
+              cartItemCount: ids.length,
                       totalUnits: widget.receiving.totalUnits,
                     ),
                     _buildDetailsSection(theme),
@@ -931,17 +931,17 @@ class _ReviewSheetState extends State<_ReviewSheet> {
     );
   }
 
-  Widget _buildItemLine(String productId) {
-    final item = widget.productById(productId);
+  Widget _buildItemLine(String itemId) {
+    final item = widget.itemById(itemId);
     if (item == null) return const SizedBox.shrink();
-    final qty = widget.receiving.quantityOf(productId);
-    final unitCost = widget.receiving.costPriceOf(productId);
+    final qty = widget.receiving.quantityOf(itemId);
+    final unitCost = widget.receiving.costPriceOf(itemId);
     final lineCost = (unitCost * qty).round();
     final theme = Theme.of(context);
 
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-      title: Text(item.product.name),
+      title: Text(item.item.name),
       subtitle: Text(
         '${formatEtb(unitCost)} / ${item.unitSymbol}  •  Line ${formatEtb(lineCost)}',
         style: theme.textTheme.bodySmall?.copyWith(
@@ -1022,11 +1022,11 @@ class _ReviewSheetState extends State<_ReviewSheet> {
 }
 
 class _ReceiptSummary extends StatelessWidget {
-  final int productCount;
+  final int cartItemCount;
   final double totalUnits;
 
   const _ReceiptSummary({
-    required this.productCount,
+    required this.cartItemCount,
     required this.totalUnits,
   });
 
@@ -1038,7 +1038,7 @@ class _ReceiptSummary extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            _SummaryRow(label: 'Products', value: '$productCount'),
+            _SummaryRow(label: 'Items', value: '$cartItemCount'),
             const SizedBox(height: 8),
             _SummaryRow(label: 'Units', value: _formatQty(totalUnits)),
           ],

@@ -5,7 +5,7 @@
 
 ## Problem Statement
 
-The owner has no way to see who did what. Price edits, product changes, and user
+The owner has no way to see who did what. Price edits, item changes, and user
 management leave no trace at all; the money/stock documents carry an actor id, but
 inconsistently (sale falls back to first user, receiving to owner, adjustment to first
 user) and only at the document level. There is no durable event record that could survive
@@ -33,7 +33,7 @@ activity read and to document the status lifecycle.
 4. As an owner, I want to see the detail of a change (e.g. a price going from 100 to
    120), so that I can audit exactly what changed.
 5. As an owner, I want the activity view to include actions that leave no document
-   (price edits, product/category/unit changes, user management), so that nothing is
+   (price edits, item/category/unit changes, user management), so that nothing is
    invisible.
 6. As an owner, I want the activity record to survive a future sync, so that history is
    not lost when events are pushed to a backend.
@@ -46,7 +46,7 @@ activity read and to document the status lifecycle.
 10. As an operator, I want my identity captured automatically when I do my work, so that
     the audit trail costs me nothing and can't be skipped.
 11. As a user, I want to see who created a record on its detail page (sale, receiving,
-    adjustment, product, …), so that provenance is visible at a glance.
+    adjustment, item, …), so that provenance is visible at a glance.
 12. As an owner, I want deleted users' actions to still show their name, so that history
     stays readable after staff leave.
 13. As a user, I want the existing dashboard activity summary to keep working unchanged,
@@ -71,15 +71,15 @@ activity read and to document the status lifecycle.
   is retained where a document exists.
 - **Event coverage** — existing events (`sale_created`, `sale_voided`,
   `receiving_created`, `stock_adjusted`) are enriched in place. New events:
-  `product_created`, `product_updated` (includes price edits with before/after),
+  `item_created`, `item_updated` (includes price edits with before/after),
   `category_created`/`updated`, `unit_created`/`updated`, `user_created`,
   `user_deleted`, `pin_changed`. `AuthService` gains the in-transaction event write
   (a new write path — it has none today).
 
 ### Uniform actor attribution
 
-- `createdBy` **replaces `operatorId`** on Sale, Receiving, StockAdjustment, and is
-  **added, nullable** to Product, ProductCategory, Unit, Supplier, Customer.
+- `createdBy` **replaces `operatorId`** on Sale, Receiving, StockAdjustment, and Item, and is
+  **added, nullable** to Item, ItemCategory, Unit, Supplier, Customer.
 - `createdBy` is **nullable**: null means seed/system rows (preset units, seeded
   categories). The bootstrap owner created during onboarding gets its own id.
 - A nullable creator-name snapshot accompanies `createdBy` on each of these tables so
@@ -95,8 +95,8 @@ activity read and to document the status lifecycle.
 - **Owner activity screen** (owner-only, reachable from Settings): reads only the
   outbox; lists events newest-first with actor name, event type label (localized),
   device, and document refNo; supports filtering by event type.
-- **`createdBy` inline display**: record detail pages (sale, receiving, adjustment,
-  product) show "Created by <name>" from the stored snapshot. No change to the
+- **`createdBy` inline display**: record detail pages (sale, receiving,   adjustment,
+  item) show "Created by <name>" from the stored snapshot. No change to the
   dashboard activity summary — it keeps reading persisted documents.
 
 ### Schema and migration
@@ -114,7 +114,7 @@ activity read and to document the status lifecycle.
   activity read returns correct chronological items with names resolved. Never assert
   on payload-internal layout beyond the agreed contract.
 - **Service seam (primary)**: in-memory DB (`AppDatabase.forTesting`). Write-side
-  tests assert each business service (sale, void, receiving, adjustment, product
+  tests assert each business service (sale, void, receiving, adjustment, item
   create/edit, category/unit change, user create/delete, PIN change) leaves a single
   event with the full payload contract and `status: pending`. Read-side tests assert
   the activity service orders, filters, and resolves names, including for deleted

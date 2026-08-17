@@ -30,10 +30,10 @@ void main() {
           salt: 'y',
           role: 'owner',
         ));
-    await _seedProduct(db, id: 'p1', name: 'Sugar');
-    await _seedProduct(db, id: 'p2', name: 'Soap');
-    await seedBatch(db, productId: 'p1', quantity: 10, unitCost: 3000);
-    await seedBatch(db, productId: 'p2', quantity: 5, unitCost: 1000);
+    await _seedItem(db, id: 'p1', name: 'Sugar');
+    await _seedItem(db, id: 'p2', name: 'Soap');
+    await seedBatch(db, itemId: 'p1', quantity: 10, unitCost: 3000);
+    await seedBatch(db, itemId: 'p2', quantity: 5, unitCost: 1000);
   });
 
   tearDown(() async {
@@ -164,7 +164,7 @@ void main() {
   });
 }
 
-Future<void> _seedProduct(AppDatabase db,
+Future<void> _seedItem(AppDatabase db,
     {required String id, required String name}) async {
   final unitId = 'u-$id';
   await db.into(db.unit).insert(UnitCompanion.insert(
@@ -173,7 +173,7 @@ Future<void> _seedProduct(AppDatabase db,
         symbol: 'kg',
         allowsDecimals: const Value(false),
       ));
-  await db.into(db.product).insert(ProductCompanion.insert(
+  await db.into(db.item).insert(ItemCompanion.insert(
         id: id,
         name: name,
         unitId: unitId,

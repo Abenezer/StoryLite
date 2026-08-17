@@ -9,12 +9,12 @@ import '../../../core/services/session_provider.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/quantity.dart';
 import '../../../core/widgets/counterparty_field.dart';
-import '../../products/application/product_service.dart';
+import '../../items/application/item_service.dart';
 import '../application/sale_service.dart';
 
 /// Point-of-sale style sale entry for StoryLite.
 ///
-/// Products are added directly from an inline quantity stepper (no dialogs).
+/// Items are added directly from an inline quantity stepper (no dialogs).
 /// A sticky cart bar opens a draggable checkout sheet for review and payment.
 class CreateSaleScreen extends StatefulWidget {
   const CreateSaleScreen({super.key});
@@ -28,8 +28,8 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
   final ValueNotifier<bool> _submitting = ValueNotifier(false);
   final ValueNotifier<String> _paymentMethod = ValueNotifier('cash');
   final TextEditingController _customerController = TextEditingController();
-  List<ProductWithStock> _allProducts = [];
-  List<ProductWithStock> _frequent = [];
+  List<ItemWithStock> _allItems = [];
+  List<ItemWithStock> _frequent = [];
   bool _loading = true;
   String _search = '';
 
@@ -58,46 +58,46 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
     _cart.clear();
     setState(() => _loading = true);
     final db = context.read<AppDatabase>();
-    final productService = ProductService(db);
+    final itemService = ItemService(db);
 
     final results = await Future.wait([
-      productService.getProductsWithStock(),
-      productService.getFrequentlySoldProducts(),
+      itemService.getItemsWithStock(),
+      itemService.getFrequentlySoldItems(),
     ]);
 
     if (!mounted) return;
     setState(() {
-      _allProducts = results[0];
+      _allItems = results[0];
       _frequent = results[1];
       _loading = false;
     });
   }
 
-  List<ProductWithStock> get _visibleProducts {
+  List<ItemWithStock> get _visibleItems {
     final q = _search.trim().toLowerCase();
-    if (q.isEmpty) return _allProducts;
-    return _allProducts.where((p) {
-      return p.product.name.toLowerCase().contains(q);
+    if (q.isEmpty) return _allItems;
+    return _allItems.where((p) {
+      return p.item.name.toLowerCase().contains(q);
     }).toList();
   }
 
-  ProductWithStock? _productById(String productId) {
-    for (final p in _allProducts) {
-      if (p.product.id == productId) return p;
+  ItemWithStock? _itemById(String itemId) {
+    for (final p in _allItems) {
+      if (p.item.id == itemId) return p;
     }
     return null;
   }
 
-  int _unitPriceOf(ProductWithStock item) =>
-      _cart.unitPriceOf(item.product.id, item.product.sellingPrice);
+  int _unitPriceOf(ItemWithStock item) =>
+      _cart.unitPriceOf(item.item.id, item.item.sellingPrice);
 
-  int _lineTotal(ProductWithStock item) =>
-      _cart.quantityOf(item.product.id) * _unitPriceOf(item);
+  int _lineTotal(ItemWithStock item) =>
+      _cart.quantityOf(item.item.id) * _unitPriceOf(item);
 
   int _grandTotal() {
     int total = 0;
-    for (final id in _cart.productIds) {
-      final item = _productById(id);
+    for (final id in _cart.itemIds) {
+      final item = _itemById(id);
       if (item != null) total += _lineTotal(item);
     }
     return total;
@@ -105,36 +105,36 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
 
   String _unitBreakdown() {
     return formatUnitQuantities([
-      for (final id in _cart.productIds)
-        if (_productById(id) case final item? when _cart.quantityOf(id) > 0)
+      for (final id in _cart.itemIds)
+        if (_itemById(id) case final item? when _cart.quantityOf(id) > 0)
           (item.unitSymbol, _cart.quantityOf(id).toDouble()),
     ]);
   }
 
-  bool _canIncrement(ProductWithStock item) {
+  bool _canIncrement(ItemWithStock item) {
     final onHand = item.quantityOnHand;
     if (onHand <= 0) return false;
-    return _cart.quantityOf(item.product.id) < onHand;
+    return _cart.quantityOf(item.item.id) < onHand;
   }
 
-  void _increment(ProductWithStock item) {
-    if (_canIncrement(item)) _cart.add(item.product.id);
+  void _increment(ItemWithStock item) {
+    if (_canIncrement(item)) _cart.add(item.item.id);
   }
 
-  void _decrement(ProductWithStock item) {
-    _cart.decrement(item.product.id);
+  void _decrement(ItemWithStock item) {
+    _cart.decrement(item.item.id);
   }
 
   Future<void> _completeSale() async {
     final items = <SaleItemInput>[];
-    for (final id in _cart.productIds) {
-      final item = _productById(id);
+    for (final id in _cart.itemIds) {
+      final item = _itemById(id);
       if (item == null) continue;
       final qty = _cart.quantityOf(id).toDouble();
       if (qty <= 0) continue;
       final override = _cart.overridePriceOf(id);
       items.add(SaleItemInput(
-        productId: id,
+        itemId: id,
         quantity: qty,
         overrideUnitPrice: override > 0 ? override : null,
       ));
@@ -171,10 +171,10 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            result.expiredProductNames.isEmpty
+            result.expiredItemNames.isEmpty
                 ? 'Sale completed'
                 : 'Sale completed. Warning: sold expired stock of '
-                    '${result.expiredProductNames.join(', ')}',
+                    '${result.expiredItemNames.join(', ')}',
           ),
         ),
       );
@@ -202,7 +202,7 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
       builder: (sheetContext) {
         return _CheckoutSheet(
           cart: _cart,
-          productById: _productById,
+          itemById: _itemById,
           lineTotal: _lineTotal,
           grandTotal: _grandTotal,
           submitting: _submitting,
@@ -219,10 +219,10 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
   }
 
   /// Opens a focused numeric sheet to set an exact quantity (and price, if the
-  /// product allows it). Opened by tapping the middle quantity number.
-  void _openQuantityEntry(ProductWithStock item) {
-    final already = _cart.quantityOf(item.product.id);
-    final override = _cart.overridePriceOf(item.product.id);
+  /// item allows it). Opened by tapping the middle quantity number.
+  void _openQuantityEntry(ItemWithStock item) {
+    final already = _cart.quantityOf(item.item.id);
+    final override = _cart.overridePriceOf(item.item.id);
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -236,21 +236,21 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
           initialQuantity: already,
           initialPrice: override,
           onConfirm: (qty) {
-            _cart.setQuantity(item.product.id, qty);
+            _cart.setQuantity(item.item.id, qty);
             Navigator.of(sheetContext).pop();
           },
           onConfirmPrice: (price) {
-            _cart.setOverridePrice(item.product.id, price);
+            _cart.setOverridePrice(item.item.id, price);
           },
         );
       },
     );
   }
 
-  /// Focused price-only sheet for products that allow a price override. It sets
-  /// the per-line unit price and ensures the product is in the cart.
-  void _openPriceEntry(ProductWithStock item) {
-    final override = _cart.overridePriceOf(item.product.id);
+  /// Focused price-only sheet for items that allow a price override. It sets
+  /// the per-line unit price and ensures the item is in the cart.
+  void _openPriceEntry(ItemWithStock item) {
+    final override = _cart.overridePriceOf(item.item.id);
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -261,12 +261,12 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
       builder: (sheetContext) {
         return _PriceSheet(
           item: item,
-          initialPrice: override > 0 ? override : item.product.sellingPrice,
-          initialQuantity: _cart.quantityOf(item.product.id),
+          initialPrice: override > 0 ? override : item.item.sellingPrice,
+          initialQuantity: _cart.quantityOf(item.item.id),
           onConfirm: (price) {
-            _cart.setOverridePrice(item.product.id, price);
-            if (_cart.quantityOf(item.product.id) <= 0 && item.quantityOnHand > 0) {
-              _cart.setQuantity(item.product.id, 1);
+            _cart.setOverridePrice(item.item.id, price);
+            if (_cart.quantityOf(item.item.id) <= 0 && item.quantityOnHand > 0) {
+              _cart.setQuantity(item.item.id, 1);
             }
             Navigator.of(sheetContext).pop();
           },
@@ -287,7 +287,7 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
             Expanded(child: _buildBody()),
             if (cartHasItems)
               _StickyCartBar(
-                productCount: _cart.productIds.length,
+                cartItemCount: _cart.itemIds.length,
                 unitBreakdown: _unitBreakdown(),
                 total: _grandTotal(),
                 onTap: _openCheckout,
@@ -304,7 +304,7 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
       child: TextField(
         onChanged: (v) => setState(() => _search = v),
         decoration: InputDecoration(
-          hintText: 'Search product name or code (SKU)',
+          hintText: 'Search item name or code (SKU)',
           prefixIcon: const Icon(Icons.search),
           suffixIcon: _search.isNotEmpty
               ? IconButton(
@@ -320,7 +320,7 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
   Widget _buildBody() {
     if (_loading) return const Center(child: CircularProgressIndicator());
 
-    final visible = _visibleProducts;
+    final visible = _visibleItems;
     final searching = _search.trim().isNotEmpty;
 
     return CustomScrollView(
@@ -331,7 +331,7 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
             child: Text(
-              searching ? 'Search results (${visible.length})' : 'All Products',
+              searching ? 'Search results (${visible.length})' : 'All Items',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -342,7 +342,7 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
           const SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.all(24),
-              child: Center(child: Text('No products found')),
+              child: Center(child: Text('No items found')),
             ),
           )
         else
@@ -351,7 +351,7 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
             sliver: SliverList.builder(
               itemCount: visible.length,
               itemBuilder: (context, index) =>
-                  RepaintBoundary(child: _buildProductRow(visible[index])),
+                  RepaintBoundary(child: _buildItemRow(visible[index])),
             ),
           ),
       ],
@@ -380,12 +380,12 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
             itemCount: _frequent.length,
             separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, index) {
-              final item = _frequent[index];
-              return RepaintBoundary(
-                child: _ProductCard(
-                  item: item,
-                  qty: _cart.quantityOf(item.product.id),
-                  overridePrice: _cart.overridePriceOf(item.product.id),
+                final item = _frequent[index];
+                return RepaintBoundary(
+                  child: _ItemCard(
+                    item: item,
+                    qty: _cart.quantityOf(item.item.id),
+                    overridePrice: _cart.overridePriceOf(item.item.id),
                   canIncrement: _canIncrement(item),
                   onIncrement: () => _increment(item),
                   onDecrement: () => _decrement(item),
@@ -400,8 +400,8 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
     );
   }
 
-  Widget _buildProductRow(ProductWithStock item) {
-    final p = item.product;
+  Widget _buildItemRow(ItemWithStock item) {
+    final p = item.item;
     final qty = _cart.quantityOf(p.id);
     final outOfStock = item.quantityOnHand <= 0;
 
@@ -450,61 +450,61 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
 /// sheet) of changes so totals update in real time across the sheet boundary.
 class _CartController extends ChangeNotifier {
   final Map<String, int> _quantities = {};
-  final Map<String, int> _overrides = {}; // productId -> override unit price (minor units)
+  final Map<String, int> _overrides = {}; // itemId -> override unit price (minor units)
 
   bool get isNotEmpty => _quantities.isNotEmpty;
   int get itemCount => _quantities.values.fold(0, (sum, q) => sum + q);
-  List<String> get productIds => _quantities.keys.toList(growable: false);
+  List<String> get itemIds => _quantities.keys.toList(growable: false);
 
-  int quantityOf(String productId) => _quantities[productId] ?? 0;
+  int quantityOf(String itemId) => _quantities[itemId] ?? 0;
 
   /// Override unit price for the line, or 0 if none was set.
-  int overridePriceOf(String productId) => _overrides[productId] ?? 0;
+  int overridePriceOf(String itemId) => _overrides[itemId] ?? 0;
 
-  /// The unit price a sale line should use: override if set, else product price.
-  int unitPriceOf(String productId, int sellingPrice) =>
-      overridePriceOf(productId) > 0 ? overridePriceOf(productId) : sellingPrice;
+  /// The unit price a sale line should use: override if set, else item price.
+  int unitPriceOf(String itemId, int sellingPrice) =>
+      overridePriceOf(itemId) > 0 ? overridePriceOf(itemId) : sellingPrice;
 
-  void setOverridePrice(String productId, int price) {
+  void setOverridePrice(String itemId, int price) {
     if (price <= 0) {
-      _overrides.remove(productId);
+      _overrides.remove(itemId);
     } else {
-      _overrides[productId] = price;
+      _overrides[itemId] = price;
     }
     notifyListeners();
   }
 
-  void add(String productId) {
-    _quantities[productId] = (_quantities[productId] ?? 0) + 1;
+  void add(String itemId) {
+    _quantities[itemId] = (_quantities[itemId] ?? 0) + 1;
     notifyListeners();
   }
 
   /// Sets an exact quantity (e.g. from manual numeric entry). Zero removes it.
-  void setQuantity(String productId, int qty) {
+  void setQuantity(String itemId, int qty) {
     if (qty <= 0) {
-      _quantities.remove(productId);
-      _overrides.remove(productId);
+      _quantities.remove(itemId);
+      _overrides.remove(itemId);
     } else {
-      _quantities[productId] = qty;
+      _quantities[itemId] = qty;
     }
     notifyListeners();
   }
 
-  void decrement(String productId) {
-    final current = _quantities[productId];
+  void decrement(String itemId) {
+    final current = _quantities[itemId];
     if (current == null) return;
     if (current <= 1) {
-      _quantities.remove(productId);
-      _overrides.remove(productId);
+      _quantities.remove(itemId);
+      _overrides.remove(itemId);
     } else {
-      _quantities[productId] = current - 1;
+      _quantities[itemId] = current - 1;
     }
     notifyListeners();
   }
 
-  void remove(String productId) {
-    final changed = _quantities.remove(productId) != null ||
-        _overrides.remove(productId) != null;
+  void remove(String itemId) {
+    final changed = _quantities.remove(itemId) != null ||
+        _overrides.remove(itemId) != null;
     if (changed) notifyListeners();
   }
 
@@ -515,11 +515,11 @@ class _CartController extends ChangeNotifier {
   }
 }
 
-/// Focused numeric sheet to set an exact sale quantity (and, for products that
+/// Focused numeric sheet to set an exact sale quantity (and, for items that
 /// allow it, a per-line unit price). Opened by tapping the middle number or the
 /// price.
 class _QuantitySheet extends StatefulWidget {
-  final ProductWithStock item;
+  final ItemWithStock item;
   final int initialQuantity;
   final int initialPrice; // unit price override already staged (0 = none)
   final ValueChanged<int> onConfirm;
@@ -541,7 +541,7 @@ class _QuantitySheetState extends State<_QuantitySheet> {
   late final TextEditingController _controller;
   late final TextEditingController _priceController;
 
-  bool get _canOverride => widget.item.product.allowPriceOverride;
+  bool get _canOverride => widget.item.item.allowPriceOverride;
 
   @override
   void initState() {
@@ -550,7 +550,7 @@ class _QuantitySheetState extends State<_QuantitySheet> {
       text: widget.initialQuantity > 0 ? '${widget.initialQuantity}' : '',
     );
     final defaultPrice =
-        widget.initialPrice > 0 ? widget.initialPrice : widget.item.product.sellingPrice;
+        widget.initialPrice > 0 ? widget.initialPrice : widget.item.item.sellingPrice;
     _priceController = TextEditingController(
       text: fromMinorUnits(defaultPrice)
           .toStringAsFixed(2)
@@ -583,8 +583,8 @@ class _QuantitySheetState extends State<_QuantitySheet> {
         return;
       }
       final override = toMinorUnits(price);
-      // Only stage an override if it differs from the product's list price.
-      widget.onConfirmPrice(override == widget.item.product.sellingPrice ? 0 : override);
+      // Only stage an override if it differs from the item's list price.
+      widget.onConfirmPrice(override == widget.item.item.sellingPrice ? 0 : override);
     }
   }
 
@@ -603,7 +603,7 @@ class _QuantitySheetState extends State<_QuantitySheet> {
         children: [
           Center(
             child: Text(
-              widget.item.product.name,
+              widget.item.item.name,
               textAlign: TextAlign.center,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
@@ -614,7 +614,7 @@ class _QuantitySheetState extends State<_QuantitySheet> {
           Center(
             child: Text(
               'Stock: ${widget.item.quantityOnHand.toInt()} ${widget.item.unitSymbol}   '
-              '${formatEtb(widget.item.product.sellingPrice)}',
+              '${formatEtb(widget.item.item.sellingPrice)}',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -664,9 +664,9 @@ class _QuantitySheetState extends State<_QuantitySheet> {
   }
 }
 
-/// Focused price-only sheet for products that allow a price override.
+/// Focused price-only sheet for items that allow a price override.
 class _PriceSheet extends StatefulWidget {
-  final ProductWithStock item;
+  final ItemWithStock item;
   final int initialPrice;
   final int initialQuantity;
   final ValueChanged<int> onConfirm;
@@ -727,7 +727,7 @@ class _PriceSheetState extends State<_PriceSheet> {
         children: [
           Center(
             child: Text(
-              widget.item.product.name,
+              widget.item.item.name,
               textAlign: TextAlign.center,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
@@ -737,7 +737,7 @@ class _PriceSheetState extends State<_PriceSheet> {
           const SizedBox(height: 4),
           Center(
             child: Text(
-              'List price: ${formatEtb(widget.item.product.sellingPrice)}',
+              'List price: ${formatEtb(widget.item.item.sellingPrice)}',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -865,9 +865,9 @@ class _SquareButton extends StatelessWidget {
   }
 }
 
-/// Frequently-sold product card shown in the horizontal quick-add strip.
-class _ProductCard extends StatelessWidget {
-  final ProductWithStock item;
+/// Frequently-sold item card shown in the horizontal quick-add strip.
+class _ItemCard extends StatelessWidget {
+  final ItemWithStock item;
   final int qty;
   final int overridePrice;
   final bool canIncrement;
@@ -876,7 +876,7 @@ class _ProductCard extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onEditPrice;
 
-  const _ProductCard({
+  const _ItemCard({
     required this.item,
     required this.qty,
     required this.overridePrice,
@@ -890,8 +890,8 @@ class _ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final canOverride = item.product.allowPriceOverride;
-    final displayPrice = overridePrice > 0 ? overridePrice : item.product.sellingPrice;
+    final canOverride = item.item.allowPriceOverride;
+    final displayPrice = overridePrice > 0 ? overridePrice : item.item.sellingPrice;
     return Container(
       width: 170,
       decoration: BoxDecoration(
@@ -903,7 +903,7 @@ class _ProductCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            item.product.name,
+            item.item.name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.titleSmall,
@@ -956,10 +956,10 @@ class _ProductCard extends StatelessWidget {
   }
 }
 
-/// Trailing controls for a product row: optional price-edit button (shown when
-/// the product allows price override) followed by the quantity stepper.
+/// Trailing controls for an item row: optional price-edit button (shown when
+/// the item allows price override) followed by the quantity stepper.
 class _PriceEditAndStepper extends StatelessWidget {
-  final ProductWithStock item;
+  final ItemWithStock item;
   final int qty;
   final int overridePrice;
   final bool canIncrement;
@@ -981,7 +981,7 @@ class _PriceEditAndStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!item.product.allowPriceOverride) {
+    if (!item.item.allowPriceOverride) {
       return _QtyStepper(
         qty: qty,
         canIncrement: canIncrement,
@@ -992,7 +992,7 @@ class _PriceEditAndStepper extends StatelessWidget {
     }
 
     final theme = Theme.of(context);
-    final displayPrice = overridePrice > 0 ? overridePrice : item.product.sellingPrice;
+    final displayPrice = overridePrice > 0 ? overridePrice : item.item.sellingPrice;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -1037,16 +1037,16 @@ class _PriceEditAndStepper extends StatelessWidget {
 }
 
 /// Sticky bottom bar shown when the cart has at least one item. Reads like the
-/// receiving bar: "2 Products · 3 kg, 4 pcs" — distinct products plus the
+/// receiving bar: "2 Items · 3 kg, 4 pcs" — distinct items plus the
 /// unit-grouped quantity breakdown.
 class _StickyCartBar extends StatelessWidget {
-  final int productCount;
+  final int cartItemCount;
   final String unitBreakdown;
   final int total;
   final VoidCallback onTap;
 
   const _StickyCartBar({
-    required this.productCount,
+    required this.cartItemCount,
     required this.unitBreakdown,
     required this.total,
     required this.onTap,
@@ -1071,7 +1071,7 @@ class _StickyCartBar extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '$productCount Product${productCount == 1 ? '' : 's'}'
+                        '$cartItemCount Item${cartItemCount == 1 ? '' : 's'}'
                         '${unitBreakdown.isEmpty ? '' : ' · $unitBreakdown'}',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onPrimary.withValues(alpha: 0.9),
@@ -1122,13 +1122,13 @@ class _StickyCartBar extends StatelessWidget {
 /// and the Complete Sale action.
 class _CheckoutSheet extends StatelessWidget {
   final _CartController cart;
-  final ProductWithStock? Function(String) productById;
-  final int Function(ProductWithStock) lineTotal;
+  final ItemWithStock? Function(String) itemById;
+  final int Function(ItemWithStock) lineTotal;
   final int Function() grandTotal;
   final ValueListenable<bool> submitting;
-  final ValueChanged<ProductWithStock> onIncrement;
-  final ValueChanged<ProductWithStock> onDecrement;
-  final ValueChanged<ProductWithStock> onEditQuantity;
+  final ValueChanged<ItemWithStock> onIncrement;
+  final ValueChanged<ItemWithStock> onDecrement;
+  final ValueChanged<ItemWithStock> onEditQuantity;
   final VoidCallback onComplete;
   final TextEditingController customerController;
   final Future<List<String>> Function(String query) searchCustomers;
@@ -1136,7 +1136,7 @@ class _CheckoutSheet extends StatelessWidget {
 
   const _CheckoutSheet({
     required this.cart,
-    required this.productById,
+    required this.itemById,
     required this.lineTotal,
     required this.grandTotal,
     required this.submitting,
@@ -1157,7 +1157,7 @@ class _CheckoutSheet extends StatelessWidget {
       child: ListenableBuilder(
         listenable: Listenable.merge([cart, customerController, paymentMethod]),
         builder: (context, _) {
-          final ids = cart.productIds;
+          final ids = cart.itemIds;
           final grandTotalValue = grandTotal();
           final method = paymentMethod.value;
           final creditWithoutCustomer =
@@ -1188,7 +1188,7 @@ class _CheckoutSheet extends StatelessWidget {
                       for (final id in ids) _buildCartLine(context, id),
                     const SizedBox(height: 16),
                     _SaleSummary(
-                      productCount: ids.length,
+                      cartItemCount: ids.length,
                       total: grandTotalValue,
                     ),
                     _AdditionalOptions(
@@ -1237,18 +1237,18 @@ class _CheckoutSheet extends StatelessWidget {
     );
   }
 
-  Widget _buildCartLine(BuildContext context, String productId) {
-    final item = productById(productId);
+  Widget _buildCartLine(BuildContext context, String itemId) {
+    final item = itemById(itemId);
     if (item == null) return const SizedBox.shrink();
-    final qty = cart.quantityOf(productId);
+    final qty = cart.quantityOf(itemId);
     final total = lineTotal(item);
     final unitPrice =
-        cart.unitPriceOf(item.product.id, item.product.sellingPrice);
-    final overridden = cart.overridePriceOf(productId) > 0;
+        cart.unitPriceOf(item.item.id, item.item.sellingPrice);
+    final overridden = cart.overridePriceOf(itemId) > 0;
 
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-      title: Text(item.product.name),
+      title: Text(item.item.name),
       subtitle: Text(
         '${formatEtb(unitPrice)} each${overridden ? ' (override)' : ''}'
         '  |  Total ${formatEtb(total)}',
@@ -1257,7 +1257,7 @@ class _CheckoutSheet extends StatelessWidget {
         qty: qty,
         unit: item.unitSymbol,
         canIncrement:
-            cart.quantityOf(productId) < item.quantityOnHand,
+            cart.quantityOf(itemId) < item.quantityOnHand,
         onIncrement: () => onIncrement(item),
         onDecrement: () => onDecrement(item),
         onEdit: () => onEditQuantity(item),
@@ -1267,18 +1267,18 @@ class _CheckoutSheet extends StatelessWidget {
         color: Theme.of(context).brightness == Brightness.dark
             ? Colors.red.shade300
             : Colors.red.shade400,
-        onPressed: () => cart.remove(productId),
+        onPressed: () => cart.remove(itemId),
       ),
     );
   }
 }
 
 class _SaleSummary extends StatelessWidget {
-  final int productCount;
+  final int cartItemCount;
   final int total;
 
   const _SaleSummary({
-    required this.productCount,
+    required this.cartItemCount,
     required this.total,
   });
 
@@ -1291,7 +1291,7 @@ class _SaleSummary extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            _SummaryRow(label: 'Products', value: '$productCount'),
+            _SummaryRow(label: 'Items', value: '$cartItemCount'),
             const SizedBox(height: 8),
             const Divider(height: 1),
             const SizedBox(height: 8),

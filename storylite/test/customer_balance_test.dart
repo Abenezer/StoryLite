@@ -24,7 +24,7 @@ void main() {
       value: '1',
     ));
     await _seedUser(db, 'u1', 'Owner', 'owner');
-    await _seedProduct(db, id: 'p1', name: 'Sugar', cost: 3000, price: 5000);
+    await _seedItem(db, id: 'p1', name: 'Sugar', cost: 3000, price: 5000);
     await _seedCustomer(db, 'c1', 'Mulu');
     await _seedCustomer(db, 'c2', 'Kebede');
   });
@@ -36,7 +36,7 @@ void main() {
   Future<void> seedStock(double qty) async {
     await db.into(db.stockBatch).insert(StockBatchCompanion.insert(
       id: _newId(),
-      productId: 'p1',
+      itemId: 'p1',
       originalQuantity: qty,
       remainingQuantity: qty,
       unitCost: 3000,
@@ -52,7 +52,7 @@ void main() {
     await seedStock(100);
     final r = await sales.createSale(
       createdBy: 'u1',
-      items: [SaleItemInput(productId: 'p1', quantity: qty.toDouble())],
+      items: [SaleItemInput(itemId: 'p1', quantity: qty.toDouble())],
       customer: customerId == 'c1' ? 'Mulu' : 'Kebede',
       paymentMethod: 'credit',
     );
@@ -115,7 +115,7 @@ void main() {
       await seedStock(100);
       final r = await sales.createSale(
         createdBy: 'u1',
-        items: [SaleItemInput(productId: 'p1', quantity: 2)],
+        items: [SaleItemInput(itemId: 'p1', quantity: 2)],
         customer: 'Mulu',
       );
       await sales.voidSale(r.sale.id, createdBy: 'u1');
@@ -210,7 +210,7 @@ Future<void> _seedUser(AppDatabase db, String id, String name, String role) asyn
   ));
 }
 
-Future<void> _seedProduct(AppDatabase db,
+Future<void> _seedItem(AppDatabase db,
     {required String id,
     required String name,
     required int cost,
@@ -222,7 +222,7 @@ Future<void> _seedProduct(AppDatabase db,
     symbol: 'pc',
     allowsDecimals: const Value(false),
   ));
-  await db.into(db.product).insert(ProductCompanion.insert(
+  await db.into(db.item).insert(ItemCompanion.insert(
     id: id,
     name: name,
     unitId: unitId,

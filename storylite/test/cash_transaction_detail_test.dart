@@ -93,19 +93,19 @@ void main() {
           symbol: 'kg',
           allowsDecimals: const Value(false),
         ));
-    await db.into(db.product).insert(ProductCompanion.insert(
+    await db.into(db.item).insert(ItemCompanion.insert(
           id: 'p1',
           name: 'Sugar',
           unitId: 'u1',
           costPrice: 3000,
           sellingPrice: 5000,
         ));
-    await seedBatch(db, productId: 'p1', quantity: 10, unitCost: 3000);
+    await seedBatch(db, itemId: 'p1', quantity: 10, unitCost: 3000);
 
     // A cash sale books a cash row whose saleId references the sale.
     final result = await SaleService(db, OutboxService(db)).createSale(
       createdBy: 'u1',
-      items: [SaleItemInput(productId: 'p1', quantity: 1, overrideUnitPrice: null)],
+      items: [SaleItemInput(itemId: 'p1', quantity: 1, overrideUnitPrice: null)],
     );
     final cashRows = await (db.select(db.cashTransaction)).get();
     expect(cashRows.single.saleId, result.sale.id);

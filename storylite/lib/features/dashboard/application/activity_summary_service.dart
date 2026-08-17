@@ -2,7 +2,7 @@ import '../../../core/database/database.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../inventory/application/stock_service.dart';
-import '../../products/application/product_service.dart';
+import '../../items/application/item_service.dart';
 import '../../receiving/application/receiving_service.dart';
 import '../../sales/application/sale_service.dart';
 import 'dashboard_period.dart';
@@ -99,18 +99,18 @@ class StoreActivitySummary {
 /// This is strictly date-range based and contains no "today" logic. The outbox
 /// is intentionally NOT used as a reporting source.
 class ActivitySummaryService {
-  final ProductService _productService;
+  final ItemService _itemService;
   final SaleService _saleService;
   final ReceivingService _receivingService;
   final StockService _stockService;
 
   ActivitySummaryService(AppDatabase db)
-      : _productService = ProductService(db),
+      : _itemService = ItemService(db),
         _saleService = SaleService(db, OutboxService(db)),
         _receivingService = ReceivingService(
           db,
           OutboxService(db),
-          ProductService(db),
+          ItemService(db),
         ),
         _stockService = StockService(db, OutboxService(db));
 
@@ -185,7 +185,7 @@ class ActivitySummaryService {
       final saleItems = await _saleService.getSaleItems(sale.id);
       final detail = saleItems
           .take(3)
-          .map((si) => '${si.productName} — ${_formatQty(si.quantity)} ${si.unitSymbol}')
+          .map((si) => '${si.itemName} — ${_formatQty(si.quantity)} ${si.unitSymbol}')
           .join(', ');
       items.add(RecentActivityItem(
         timestamp: sale.createdAt,
@@ -201,7 +201,7 @@ class ActivitySummaryService {
       final totalCost = rItems.fold<int>(0, (sum, ri) => sum + (ri.costPrice * ri.quantity).round());
       final detail = rItems
           .take(3)
-          .map((ri) => '${ri.productName} — ${_formatQty(ri.quantity)} ${ri.unitSymbol}')
+          .map((ri) => '${ri.itemName} — ${_formatQty(ri.quantity)} ${ri.unitSymbol}')
           .join(', ');
       items.add(RecentActivityItem(
         timestamp: r.createdAt,
@@ -213,12 +213,12 @@ class ActivitySummaryService {
     }
 
     for (final a in adjustments) {
-      final product = await _productService.getProduct(a.productId);
+      final item = await _itemService.getItem(a.itemId);
       items.add(RecentActivityItem(
         timestamp: a.createdAt,
         type: 'adjustment',
         title: 'Adjustment',
-        subtitle: a.reason.isEmpty ? (product?.name ?? 'Product') : a.reason,
+        subtitle: a.reason.isEmpty ? (item?.name ?? 'Item') : a.reason,
       ));
     }
 

@@ -1,6 +1,6 @@
 # 14 — Count stock: single selection control
 
-**What to build:** Rows in the count-stock product picker currently show a redundant pair — a checkbox on the left plus a radio-style icon — for the same selection. Keep exactly one selection control (the radio) per row and remove the duplicate, so the list reads cleanly and selection state is obvious.
+**What to build:** Rows in the count-stock item picker currently show a redundant pair — a checkbox on the left plus a radio-style icon — for the same selection. Keep exactly one selection control (the radio) per row and remove the duplicate, so the list reads cleanly and selection state is obvious.
 
 **Blocked by:** None — can start immediately
 

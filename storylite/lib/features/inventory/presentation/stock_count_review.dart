@@ -84,7 +84,7 @@ class _StockCountReviewScreenState extends State<StockCountReviewScreen> {
           child: Text(
             differences == 0
                 ? 'Everything matches — the count agrees with stock.'
-                : '$differences product${differences == 1 ? '' : 's'} '
+                : '$differences item${differences == 1 ? '' : 's'} '
                       'differ${differences == 1 ? 's' : ''} from stock. '
                       'Applying will adjust stock to match your count.',
             style: theme.textTheme.bodySmall?.copyWith(
@@ -141,7 +141,7 @@ class _StockCountReviewScreenState extends State<StockCountReviewScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(item.productName, style: theme.textTheme.titleSmall),
+            Text(item.itemName, style: theme.textTheme.titleSmall),
             const SizedBox(height: 8),
             Row(
               children: [

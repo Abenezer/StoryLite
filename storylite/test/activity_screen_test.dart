@@ -68,8 +68,8 @@ void main() {
       );
       await insertEvent(
         id: 'e2',
-        eventType: 'product_updated',
-        aggregateType: 'product',
+        eventType: 'item_updated',
+        aggregateType: 'item',
         aggregateId: 'p1',
         payload: envelope(actorName: 'Owner', deviceId: 1),
         createdAt: DateTime(2026, 1, 1, 8, 0),
@@ -99,7 +99,7 @@ void main() {
       expect(items, hasLength(4));
       expect(items.map((i) => i.eventType).toList(), [
         'sale_voided',
-        'product_updated',
+        'item_updated',
         'sale_created',
         'user_created',
       ]);
@@ -117,8 +117,8 @@ void main() {
       );
       await insertEvent(
         id: 'e2',
-        eventType: 'product_created',
-        aggregateType: 'product',
+        eventType: 'item_created',
+        aggregateType: 'item',
         aggregateId: 'p1',
         payload: envelope(),
         createdAt: DateTime(2026, 1, 1, 10, 0),

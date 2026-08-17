@@ -28,22 +28,22 @@ void main() {
       salt: 'y',
       role: 'owner',
     ));
-    await _seedProduct(db, id: 'p1', name: 'Sugar');
-    await _seedProduct(db, id: 'p2', name: 'Soap');
-    await _seedProduct(db, id: 'p3', name: 'Salt');
-    await seedBatch(db, productId: 'p1', quantity: 10, unitCost: 3000);
-    await seedBatch(db, productId: 'p2', quantity: 5, unitCost: 1000);
-    await seedBatch(db, productId: 'p3', quantity: 4, unitCost: 500);
+    await _seedItem(db, id: 'p1', name: 'Sugar');
+    await _seedItem(db, id: 'p2', name: 'Soap');
+    await _seedItem(db, id: 'p3', name: 'Salt');
+    await seedBatch(db, itemId: 'p1', quantity: 10, unitCost: 3000);
+    await seedBatch(db, itemId: 'p2', quantity: 5, unitCost: 1000);
+    await seedBatch(db, itemId: 'p3', quantity: 4, unitCost: 500);
   });
 
   tearDown(() async {
     await db.close();
   });
 
-  test('createCountSession captures the hidden system snapshot per product',
+  test('createCountSession captures the hidden system snapshot per item',
       () async {
     final count = await counts.createCountSession(
-      productIds: ['p1', 'p2'],
+      itemIds: ['p1', 'p2'],
       countedBy: 'u1',
       note: 'monthly',
     );
@@ -53,17 +53,17 @@ void main() {
 
     final items = await counts.getCountItems(count.id);
     expect(items, hasLength(2));
-    final byProduct = {for (final i in items) i.item.productId: i};
-    expect(byProduct['p1']!.item.systemQtySnapshot, 10);
-    expect(byProduct['p2']!.item.systemQtySnapshot, 5);
+    final byItem = {for (final i in items) i.item.itemId: i};
+    expect(byItem['p1']!.item.systemQtySnapshot, 10);
+    expect(byItem['p2']!.item.systemQtySnapshot, 5);
     // Blind count not done yet: counted qty starts at zero.
-    expect(byProduct['p1']!.item.countedQty, 0);
+    expect(byItem['p1']!.item.countedQty, 0);
   });
 
   test('recording a counted quantity stores difference without touching stock',
       () async {
     final count = await counts.createCountSession(
-      productIds: ['p1'],
+      itemIds: ['p1'],
       countedBy: 'u1',
     );
     final item = (await counts.getCountItems(count.id)).single;
@@ -82,7 +82,7 @@ void main() {
 
   test('applyReconciliation turns differences into signed adjustments', () async {
     final count = await counts.createCountSession(
-      productIds: ['p1', 'p2', 'p3'],
+      itemIds: ['p1', 'p2', 'p3'],
       countedBy: 'u1',
     );
 
@@ -101,21 +101,21 @@ void main() {
     // One signed adjustment per non-zero difference; none for the exact match.
     final adjustments = await (db.select(db.stockAdjustment)).get();
     expect(adjustments, hasLength(2));
-    final byProduct = {for (final a in adjustments) a.productId: a};
-    expect(byProduct['p1']!.quantityChange, -3);
-    expect(byProduct['p2']!.quantityChange, 3);
+    final byItem = {for (final a in adjustments) a.itemId: a};
+    expect(byItem['p1']!.quantityChange, -3);
+    expect(byItem['p2']!.quantityChange, 3);
 
     // The negative adjustment consumed the existing batch, the positive one
     // opened a new one.
     final p2Batches = await (db.select(db.stockBatch)
-          ..where((t) => t.productId.equals('p2')))
+          ..where((t) => t.itemId.equals('p2')))
         .get();
     expect(p2Batches, hasLength(2));
   });
 
   test('applying a count twice is rejected', () async {
     final count = await counts.createCountSession(
-      productIds: ['p1'],
+      itemIds: ['p1'],
       countedBy: 'u1',
     );
     final item = (await counts.getCountItems(count.id)).single;
@@ -131,7 +131,7 @@ void main() {
   test('writes stock_count_created and stock_count_applied outbox events',
       () async {
     final count = await counts.createCountSession(
-      productIds: ['p1'],
+      itemIds: ['p1'],
       countedBy: 'u1',
     );
     final item = (await counts.getCountItems(count.id)).single;
@@ -150,15 +150,15 @@ void main() {
   });
 
   test('list counts newest first', () async {
-    await counts.createCountSession(productIds: ['p1'], countedBy: 'u1');
-    await counts.createCountSession(productIds: ['p2'], countedBy: 'u1');
+    await counts.createCountSession(itemIds: ['p1'], countedBy: 'u1');
+    await counts.createCountSession(itemIds: ['p2'], countedBy: 'u1');
 
     final list = await counts.listCounts();
     expect(list, hasLength(2));
   });
 }
 
-Future<void> _seedProduct(AppDatabase db,
+Future<void> _seedItem(AppDatabase db,
     {required String id, required String name}) async {
   final unitId = 'u-$id';
   await db.into(db.unit).insert(UnitCompanion.insert(
@@ -167,7 +167,7 @@ Future<void> _seedProduct(AppDatabase db,
     symbol: 'pc',
     allowsDecimals: const Value(false),
   ));
-  await db.into(db.product).insert(ProductCompanion.insert(
+  await db.into(db.item).insert(ItemCompanion.insert(
     id: id,
     name: name,
     unitId: unitId,

@@ -5,22 +5,22 @@ import '../../../core/database/database.dart';
 import '../../../core/services/session_provider.dart';
 import '../../../core/utils/money.dart';
 import '../../../l10n/app_localizations.dart';
-import '../application/product_service.dart';
+import '../application/item_service.dart';
 
-class ProductFormScreen extends StatefulWidget {
-  final String? productId;
+class ItemFormScreen extends StatefulWidget {
+  final String? itemId;
 
-  /// Pre-fills the name field (e.g. from the products-list "Add product"
+  /// Pre-fills the name field (e.g. from the items-list "Add item"
   /// action after an empty search).
   final String? initialName;
 
-  const ProductFormScreen({super.key, this.productId, this.initialName});
+  const ItemFormScreen({super.key, this.itemId, this.initialName});
 
   @override
-  State<ProductFormScreen> createState() => _ProductFormScreenState();
+  State<ItemFormScreen> createState() => _ItemFormScreenState();
 }
 
-class _ProductFormScreenState extends State<ProductFormScreen> {
+class _ItemFormScreenState extends State<ItemFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _costPriceController = TextEditingController();
@@ -28,18 +28,18 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   final _lowStockThresholdController = TextEditingController();
   final _initialStockController = TextEditingController();
 
-  List<ProductCategoryData> _categories = [];
+  List<ItemCategoryData> _categories = [];
   List<UnitData> _units = [];
-  ProductCategoryData? _selectedCategory;
+  ItemCategoryData? _selectedCategory;
   UnitData? _selectedUnit;
   bool _allowPriceOverride = false;
   bool _hasExpiryDate = false;
   bool _isSubmitting = false;
   bool _isLoading = true;
-  ProductData? _existingProduct;
+  ItemData? _existingItem;
 
   /// Sentinel row for the Category dropdown's "Add new category…" option.
-  static final _addNewCategory = ProductCategoryData(
+  static final _addNewCategory = ItemCategoryData(
     id: '\u0000add-category',
     name: 'Add new category…',
     sortOrder: -1,
@@ -67,23 +67,23 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
   Future<void> _loadData() async {
     final db = context.read<AppDatabase>();
-    final productService = ProductService(db);
+    final itemService = ItemService(db);
 
-    final categories = await productService.getCategories();
-    final units = await productService.getUnits();
+    final categories = await itemService.getCategories();
+    final units = await itemService.getUnits();
 
-    if (widget.productId != null) {
-      final product = await productService.getProduct(widget.productId!);
-      if (product != null) {
-        _existingProduct = product;
-        _nameController.text = product.name;
-        _costPriceController.text = fromMinorUnits(product.costPrice).toString();
-        _sellingPriceController.text = fromMinorUnits(product.sellingPrice).toString();
-        _lowStockThresholdController.text = product.lowStockThreshold?.toString() ?? '';
-        _allowPriceOverride = product.allowPriceOverride;
-        _hasExpiryDate = product.hasExpiryDate;
-        _selectedCategory = categories.where((c) => c.id == product.categoryId).firstOrNull;
-        _selectedUnit = units.where((u) => u.id == product.unitId).firstOrNull;
+    if (widget.itemId != null) {
+      final item = await itemService.getItem(widget.itemId!);
+      if (item != null) {
+        _existingItem = item;
+        _nameController.text = item.name;
+        _costPriceController.text = fromMinorUnits(item.costPrice).toString();
+        _sellingPriceController.text = fromMinorUnits(item.sellingPrice).toString();
+        _lowStockThresholdController.text = item.lowStockThreshold?.toString() ?? '';
+        _allowPriceOverride = item.allowPriceOverride;
+        _hasExpiryDate = item.hasExpiryDate;
+        _selectedCategory = categories.where((c) => c.id == item.categoryId).firstOrNull;
+        _selectedUnit = units.where((u) => u.id == item.unitId).firstOrNull;
       }
     }
 
@@ -97,7 +97,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   }
 
   /// Prompts for a category name, creates it on the fly, and selects it so the
-  /// product can be filed without leaving the form.
+  /// item can be filed without leaving the form.
   Future<void> _promptAddCategory() async {
     final name = await showDialog<String>(
       context: context,
@@ -111,12 +111,12 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
     try {
       final db = context.read<AppDatabase>();
-      final productService = ProductService(db);
-      final created = await productService.createCategory(
+      final itemService = ItemService(db);
+      final created = await itemService.createCategory(
         name,
         createdBy: context.read<SessionProvider>().userId ?? '',
       );
-      final categories = await productService.getCategories();
+      final categories = await itemService.getCategories();
       if (mounted) {
         setState(() {
           _categories = categories;
@@ -141,7 +141,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
     try {
       final db = context.read<AppDatabase>();
-      final productService = ProductService(db);
+      final itemService = ItemService(db);
       final createdBy = context.read<SessionProvider>().userId ?? '';
 
       final name = _nameController.text.trim();
@@ -151,9 +151,9 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           ? int.tryParse(_lowStockThresholdController.text)
           : null;
 
-      if (widget.productId != null) {
-        await productService.updateProduct(
-          id: widget.productId!,
+      if (widget.itemId != null) {
+        await itemService.updateItem(
+          id: widget.itemId!,
           name: name,
           categoryId: _selectedCategory?.id,
           unitId: _selectedUnit!.id,
@@ -169,7 +169,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
             _initialStockController.text.trim().isEmpty
                 ? 0.0
                 : double.tryParse(_initialStockController.text.trim()) ?? 0.0;
-        await productService.createProduct(
+        await itemService.createItem(
           name: name,
           categoryId: _selectedCategory?.id,
           unitId: _selectedUnit!.id,
@@ -196,15 +196,15 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   }
 
   Future<void> _toggleActive() async {
-    if (_existingProduct == null) return;
+    if (_existingItem == null) return;
     final db = context.read<AppDatabase>();
-    final productService = ProductService(db);
-    final newState = !_existingProduct!.isActive;
-    await productService.toggleActive(_existingProduct!.id, newState,
+    final itemService = ItemService(db);
+    final newState = !_existingItem!.isActive;
+    await itemService.toggleActive(_existingItem!.id, newState,
         createdBy: context.read<SessionProvider>().userId ?? '');
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(newState ? 'Product activated' : 'Product deactivated')),
+        SnackBar(content: Text(newState ? 'Item activated' : 'Item deactivated')),
       );
       context.pop();
     }
@@ -214,8 +214,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   Widget build(BuildContext context) {
     if (_isLoading) return const Center(child: CircularProgressIndicator());
 
-    final isEditing = widget.productId != null;
-    final creatorName = _existingProduct?.createdByName;
+    final isEditing = widget.itemId != null;
+    final creatorName = _existingItem?.createdByName;
 
     return Form(
       key: _formKey,
@@ -233,23 +233,23 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           ],
           TextFormField(
             controller: _nameController,
-            decoration: const InputDecoration(labelText: 'Product Name'),
+            decoration: const InputDecoration(labelText: 'Item Name'),
             validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
           ),
           const SizedBox(height: 16),
-          DropdownButtonFormField<ProductCategoryData?>(
+          DropdownButtonFormField<ItemCategoryData?>(
             initialValue: _selectedCategory,
             decoration: const InputDecoration(labelText: 'Category'),
             items: [
-              const DropdownMenuItem<ProductCategoryData?>(
+              const DropdownMenuItem<ItemCategoryData?>(
                 value: null,
                 child: Text('None'),
               ),
-              ..._categories.map((c) => DropdownMenuItem<ProductCategoryData?>(
+              ..._categories.map((c) => DropdownMenuItem<ItemCategoryData?>(
                     value: c,
                     child: Text(c.name),
                   )),
-              DropdownMenuItem<ProductCategoryData?>(
+              DropdownMenuItem<ItemCategoryData?>(
                 value: _addNewCategory,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -348,7 +348,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           SwitchListTile(
             title: const Text('Track Expiry Date'),
             subtitle: const Text(
-                'Ask for an expiry date when this product is received'),
+                'Ask for an expiry date when this item is received'),
             value: _hasExpiryDate,
             onChanged: (v) => setState(() => _hasExpiryDate = v),
             contentPadding: EdgeInsets.zero,
@@ -361,21 +361,21 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                     width: 20, height: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : Text(isEditing ? 'Update Product' : 'Create Product'),
+                : Text(isEditing ? 'Update Item' : 'Create Item'),
           ),
           if (isEditing) ...[
             const SizedBox(height: 12),
             OutlinedButton.icon(
               onPressed: _toggleActive,
               icon: Icon(
-                _existingProduct?.isActive == true ? Icons.block : Icons.check_circle,
-                color: _existingProduct?.isActive == true ? Colors.red : Colors.green,
+                _existingItem?.isActive == true ? Icons.block : Icons.check_circle,
+                color: _existingItem?.isActive == true ? Colors.red : Colors.green,
               ),
               label: Text(
-                _existingProduct?.isActive == true ? 'Deactivate Product' : 'Activate Product',
+                _existingItem?.isActive == true ? 'Deactivate Item' : 'Activate Item',
               ),
               style: OutlinedButton.styleFrom(
-                foregroundColor: _existingProduct?.isActive == true ? Colors.red : Colors.green,
+                foregroundColor: _existingItem?.isActive == true ? Colors.red : Colors.green,
               ),
             ),
           ],

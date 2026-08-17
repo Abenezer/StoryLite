@@ -11,7 +11,7 @@ record of what cash flowed in and out of the drawer, and cannot answer "how much
 should be in the drawer, and how much is actually there?" Customers have no credit
 balance visible anywhere, so the store cannot see who owes what or produce a statement to
 share with them. Separately, physical stock can drift from system on hand, and the only
-way to correct it today is a per-product manual adjustment — there is no structured,
+way to correct it today is a per-item manual adjustment — there is no structured,
 auditable stock count that captures what was physically seen and reconciles it in one
 deliberate step.
 
@@ -36,7 +36,7 @@ difference is recorded as an immutable audit snapshot. Reconciliations are infor
 themselves afterwards.
 
 A **stock count** does the same for inventory: the operator blind-counts selected
-products (system on hand hidden to avoid bias), reviews the differences, then applies the
+items (system on hand hidden to avoid bias), reviews the differences, then applies the
 reconciliation, which automatically creates the corresponding signed stock adjustments —
 up opens a stock batch, down consumes batches (the existing Adjustment rule).
 
@@ -79,12 +79,12 @@ can additionally do anything an operator can.
     immutable snapshot, so that there is an audit trail of what happened.
 15. As an owner, I want a cash count to never create a cash movement on its own, so that
     the ledger is only ever changed by deliberate human-booked entries.
-16. As an owner, I want to start a stock count and pick which products to count, so that I
+16. As an owner, I want to start a stock count and pick which items to count, so that I
     don't have to count the entire catalogue at once.
-17. As an operator, I want to blind-count a product (system on-hand hidden while I count)
+17. As an operator, I want to blind-count an item (system on-hand hidden while I count)
     so that my count is not biased by the system's number.
 18. As an owner, I want the review step to show system on hand, my counted quantity, and
-    the difference for each counted product, so that I can see the discrepancies.
+    the difference for each counted item, so that I can see the discrepancies.
 19. As an owner, I want to apply the stock-count reconciliation and have the system
     automatically create the stock adjustments (up opens a batch, down consumes batches),
     so that on hand comes to match what was physically counted.
@@ -120,7 +120,7 @@ this one version.
   `expected`/`actual`/`difference` are immutable snapshots taken at count time.
 - **`StockCount`** (new): id, refNo (`SCOUNT-{device}-{seq}`), `countDate`, `countedBy`,
   nullable `note`, `createdAt`.
-- **`StockCountItem`** (new): id, `stockCountId`, `productId`, `systemQtySnapshot`,
+- **`StockCountItem`** (new): id, `stockCountId`, `itemId`, `systemQtySnapshot`,
   `countedQty`, `difference` (quantities as real). `systemQtySnapshot` is captured at
   count time but **hidden during the blind-count** step.
 - **Migration**: `schemaVersion` 6→7, full wipe (`from < 7` branch drops all tables and
@@ -176,7 +176,7 @@ this one version.
   each `StockCountItem` with the captured-but-hidden `systemQtySnapshot`, and
   `applyReconciliation` turns each non-zero difference into the appropriate signed
   adjustment via the existing stock-adjustment path — all in one transaction. Because
-  `StockAdjustment` is per-product, one adjustment is created per counted product.
+  `StockAdjustment` is per-item, one adjustment is created per counted item.
   `difference = systemQtySnapshot − countedQty`; negative difference consumes batches,
   positive opens a batch.
 
@@ -193,7 +193,7 @@ this one version.
   for the manually entered actual cash, shows the difference before saving, and lists
   past counts.
 - **Stock count** (under the inventory feature): start from the stock list, pick
-  products, then blind-count each (quantity input, system on hand hidden), then a review
+  items, then blind-count each (quantity input, system on hand hidden), then a review
   grid revealing system vs counted vs difference, then apply reconciliation and return
   to the stock list (reload on pop per the repo convention).
 
@@ -209,7 +209,7 @@ this one version.
   statement running balance; `CASH` refNo minting), `cash_count_test.dart` (expected-cash
   window `[previous count → this count]`, first count from store start, immutable
   snapshot, no auto cash row), and `stock_count_test.dart` (snapshot captured but hidden,
-  review reveals differences, reconciliation creates per-product signed adjustments and
+  review reveals differences, reconciliation creates per-item signed adjustments and
   mutates batch on hand correctly).
 - **Widget seams**: extend `create_sale_test.dart` (GoRouter + provider harness) for the
   Cash/Credit toggle and the Credit-requires-customer rule; a reconciliation/count widget

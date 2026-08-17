@@ -44,14 +44,14 @@ void main() {
     );
   }
 
-  testWidgets('products load with Receive actions', (tester) async {
+  testWidgets('items load with Receive actions', (tester) async {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
     expect(find.text('Sugar'), findsWidgets);
-    expect(find.text('All Products'), findsOneWidget);
+    expect(find.text('All Items'), findsOneWidget);
     expect(find.textContaining('Stock: 23'), findsWidgets);
-    // Two products => two Receive buttons.
+    // Two items => two Receive buttons.
     expect(find.widgetWithText(FilledButton, 'Receive'), findsNWidgets(2));
     // Frequently received section hidden with no prior receipts.
     expect(find.text('Frequently Received'), findsNothing);
@@ -65,12 +65,12 @@ void main() {
     await _receive(tester, qty: '20');
 
     // Sticky bar
-    expect(find.textContaining('1 Product · 20 kg'), findsOneWidget);
+    expect(find.textContaining('1 Item · 20 kg'), findsOneWidget);
     // Item list reflects what was just added.
     expect(find.textContaining('Added: +20'), findsWidgets);
   });
 
-  testWidgets('re-receiving the same product updates quantity, no duplicate',
+  testWidgets('re-receiving the same item updates quantity, no duplicate',
       (tester) async {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
@@ -79,7 +79,7 @@ void main() {
     await _receive(tester, qty: '20');
     await _receive(tester, qty: '30');
 
-    expect(find.textContaining('1 Product · 30 kg'), findsOneWidget);
+    expect(find.textContaining('1 Item · 30 kg'), findsOneWidget);
   });
 
   testWidgets('review sheet shows items, unit cost and summary',
@@ -89,11 +89,11 @@ void main() {
 
     await _receive(tester, qty: '50', cost: '12');
 
-    await tester.tap(find.textContaining('1 Product · 50 kg'));
+    await tester.tap(find.textContaining('1 Item · 50 kg'));
     await tester.pumpAndSettle();
 
     expect(find.text('Receiving Summary'), findsOneWidget);
-    expect(find.text('Products'), findsOneWidget);
+    expect(find.text('Items'), findsOneWidget);
     expect(find.text('Units'), findsOneWidget);
     expect(find.text('+50'), findsOneWidget);
     expect(find.textContaining('ETB 12.00'), findsWidgets);
@@ -107,7 +107,7 @@ void main() {
 
     await _receive(tester, qty: '20', cost: '10');
 
-    await tester.tap(find.textContaining('1 Product · 20 kg'));
+    await tester.tap(find.textContaining('1 Item · 20 kg'));
     await tester.pumpAndSettle();
 
     // Post button shows the grand total (20 x ETB 10 = ETB 200.00).
@@ -135,7 +135,7 @@ void main() {
 
     await _receive(tester, qty: '10', cost: '8');
 
-    await tester.tap(find.textContaining('1 Product · 10 kg'));
+    await tester.tap(find.textContaining('1 Item · 10 kg'));
     await tester.pumpAndSettle();
 
     // Expand Additional Details and change the receipt date.
@@ -158,14 +158,14 @@ void main() {
     expect(receipts.first.receiptDate, isNot(null));
   });
 
-  testWidgets('entered unit cost is stored on the receiving item and product',
+  testWidgets('entered unit cost is stored on the receiving item and item',
       (tester) async {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
     await _receive(tester, qty: '20', cost: '35');
 
-    await tester.tap(find.textContaining('1 Product · 20 kg'));
+    await tester.tap(find.textContaining('1 Item · 20 kg'));
     await tester.pumpAndSettle();
     await tester.tap(
         find.widgetWithText(ElevatedButton, 'Post Receipt (ETB 700.00)'));
@@ -173,15 +173,15 @@ void main() {
 
     final itemsReceived = await (db.select(db.receivingItem)).get();
     expect(itemsReceived, hasLength(1));
-    expect(itemsReceived.first.productId, 'p1');
+    expect(itemsReceived.first.itemId, 'p1');
     // 35.00 ETB -> 3500 santim
     expect(itemsReceived.first.costPrice, 3500);
 
-    // Product master cost updated to the received cost.
-    final product =
-        await (db.select(db.product)..where((p) => p.id.equals('p1')))
+    // Item master cost updated to the received cost.
+    final item =
+        await (db.select(db.item)..where((p) => p.id.equals('p1')))
             .getSingle();
-    expect(product.costPrice, 3500);
+    expect(item.costPrice, 3500);
   });
 
   testWidgets('supplier captured in additional details is persisted as supplierId',
@@ -191,7 +191,7 @@ void main() {
 
     await _receive(tester, qty: '10', cost: '8');
 
-    await tester.tap(find.textContaining('1 Product · 10 kg'));
+    await tester.tap(find.textContaining('1 Item · 10 kg'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Additional Details'));
@@ -226,7 +226,7 @@ void main() {
 
     await _receive(tester, qty: '10', cost: '8');
 
-    await tester.tap(find.textContaining('1 Product · 10 kg'));
+    await tester.tap(find.textContaining('1 Item · 10 kg'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Additional Details'));
@@ -261,7 +261,7 @@ void main() {
 
     await _receive(tester, qty: '10', cost: '8');
 
-    await tester.tap(find.textContaining('1 Product · 10 kg'));
+    await tester.tap(find.textContaining('1 Item · 10 kg'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Additional Details'));
@@ -291,22 +291,22 @@ Future<void> _seed(AppDatabase db) async {
         symbol: 'kg',
         allowsDecimals: const Value(false),
       ));
-  await db.into(db.product).insert(ProductCompanion.insert(
+  await db.into(db.item).insert(ItemCompanion.insert(
         id: 'p1',
         name: 'Sugar',
         unitId: 'u1',
         costPrice: 3000,
         sellingPrice: 5000,
       ));
-  await seedBatch(db, productId: 'p1', quantity: 23, unitCost: 3000);
-  await db.into(db.product).insert(ProductCompanion.insert(
+  await seedBatch(db, itemId: 'p1', quantity: 23, unitCost: 3000);
+  await db.into(db.item).insert(ItemCompanion.insert(
         id: 'p2',
         name: 'Soap',
         unitId: 'u1',
         costPrice: 1000,
         sellingPrice: 2500,
       ));
-  await seedBatch(db, productId: 'p2', quantity: 15, unitCost: 1000);
+  await seedBatch(db, itemId: 'p2', quantity: 15, unitCost: 1000);
   await db.into(db.user).insert(UserCompanion.insert(
         id: 'owner1',
         name: 'Owner',
@@ -316,7 +316,7 @@ Future<void> _seed(AppDatabase db) async {
       ));
 }
 
-/// Opens the first product's Receive/Edit sheet and submits the given quantity
+/// Opens the first item's Receive/Edit sheet and submits the given quantity
 /// and optional unit cost.
 Future<void> _receive(
   WidgetTester tester, {

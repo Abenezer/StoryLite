@@ -47,22 +47,22 @@ void main() {
           symbol: 'pcs',
           allowsDecimals: const Value(false),
         ));
-    await db.into(db.product).insert(ProductCompanion.insert(
+    await db.into(db.item).insert(ItemCompanion.insert(
           id: 'p1',
           name: 'Sugar',
           unitId: 'u1',
           costPrice: 3000,
           sellingPrice: 5000,
         ));
-    await db.into(db.product).insert(ProductCompanion.insert(
+    await db.into(db.item).insert(ItemCompanion.insert(
           id: 'p2',
           name: 'Soap',
           unitId: 'u2',
           costPrice: 1000,
           sellingPrice: 2500,
         ));
-    await seedBatch(db, productId: 'p1', quantity: 20, unitCost: 3000);
-    await seedBatch(db, productId: 'p2', quantity: 20, unitCost: 1000);
+    await seedBatch(db, itemId: 'p1', quantity: 20, unitCost: 3000);
+    await seedBatch(db, itemId: 'p2', quantity: 20, unitCost: 1000);
     await db.into(db.customer).insert(CustomerCompanion.insert(
           id: 'c1',
           name: 'Tigist',
@@ -116,9 +116,9 @@ void main() {
     final result = await saleService.createSale(
       createdBy: 'u1',
       items: [
-        SaleItemInput(productId: 'p1', quantity: 2, overrideUnitPrice: null),
+        SaleItemInput(itemId: 'p1', quantity: 2, overrideUnitPrice: null),
         if (items > 1)
-          SaleItemInput(productId: 'p2', quantity: 3, overrideUnitPrice: null),
+          SaleItemInput(itemId: 'p2', quantity: 3, overrideUnitPrice: null),
       ],
       customer: 'Tigist',
       paymentMethod: 'credit',

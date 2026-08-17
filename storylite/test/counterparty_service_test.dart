@@ -6,7 +6,7 @@ import 'package:uuid/uuid.dart';
 import 'package:storylite/core/database/database.dart';
 import 'package:storylite/core/services/counterparty_service.dart';
 import 'package:storylite/core/services/outbox_service.dart';
-import 'package:storylite/features/products/application/product_service.dart';
+import 'package:storylite/features/items/application/item_service.dart';
 import 'package:storylite/features/receiving/application/receiving_service.dart';
 import 'package:storylite/features/sales/application/sale_service.dart';
 
@@ -259,8 +259,8 @@ void main() {
 
 ReceivingService _receivingService(AppDatabase db) {
   final outbox = OutboxService(db);
-  final products = ProductService(db);
-  return ReceivingService(db, outbox, products);
+  final items = ItemService(db);
+  return ReceivingService(db, outbox, items);
 }
 
 SaleService _saleService(AppDatabase db) {
@@ -268,17 +268,17 @@ SaleService _saleService(AppDatabase db) {
   return SaleService(db, outbox);
 }
 
-ReceivingInput _receivingInput(String productId, double qty, int cost) {
+ReceivingInput _receivingInput(String itemId, double qty, int cost) {
   return ReceivingInput(
-    productId: productId,
+    itemId: itemId,
     unitId: 'u1',
     quantity: qty,
     costPrice: cost,
   );
 }
 
-SaleItemInput _saleInput(String productId, int qty) {
-  return SaleItemInput(productId: productId, quantity: qty.toDouble());
+SaleItemInput _saleInput(String itemId, int qty) {
+  return SaleItemInput(itemId: itemId, quantity: qty.toDouble());
 }
 
 Future<void> _seedReceivingData(AppDatabase db) async {
@@ -288,14 +288,14 @@ Future<void> _seedReceivingData(AppDatabase db) async {
         symbol: 'kg',
         allowsDecimals: const Value(false),
       ));
-  await db.into(db.product).insert(ProductCompanion.insert(
+  await db.into(db.item).insert(ItemCompanion.insert(
         id: 'p1',
         name: 'Sugar',
         unitId: 'u1',
         costPrice: 3000,
         sellingPrice: 5000,
       ));
-  await seedBatch(db, productId: 'p1', quantity: 23, unitCost: 3000);
+  await seedBatch(db, itemId: 'p1', quantity: 23, unitCost: 3000);
 }
 
 Future<void> _seedSaleData(AppDatabase db) async {
@@ -305,14 +305,14 @@ Future<void> _seedSaleData(AppDatabase db) async {
         symbol: 'kg',
         allowsDecimals: const Value(false),
       ));
-  await db.into(db.product).insert(ProductCompanion.insert(
+  await db.into(db.item).insert(ItemCompanion.insert(
         id: 'p1',
         name: 'Sugar',
         unitId: 'u1',
         costPrice: 3000,
         sellingPrice: 5000,
       ));
-  await seedBatch(db, productId: 'p1', quantity: 23, unitCost: 3000);
+  await seedBatch(db, itemId: 'p1', quantity: 23, unitCost: 3000);
   await db.into(db.user).insert(UserCompanion.insert(
         id: 'op1',
         name: 'Operator',

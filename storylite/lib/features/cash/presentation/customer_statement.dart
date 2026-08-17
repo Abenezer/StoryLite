@@ -379,7 +379,7 @@ class _CustomerStatementScreenState extends State<CustomerStatementScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        item.productName,
+                        item.itemName,
                         style: theme.textTheme.bodySmall,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

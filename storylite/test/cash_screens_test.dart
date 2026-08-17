@@ -250,14 +250,14 @@ void main() {
         symbol: 'kg',
         allowsDecimals: const Value(false),
       ));
-      await db.into(db.product).insert(ProductCompanion.insert(
+      await db.into(db.item).insert(ItemCompanion.insert(
         id: 'p1',
         name: 'Sugar',
         unitId: 'u1',
         costPrice: 1000,
         sellingPrice: 3000,
       ));
-      await seedBatch(db, productId: 'p1', quantity: 10, unitCost: 1000);
+      await seedBatch(db, itemId: 'p1', quantity: 10, unitCost: 1000);
       await db.into(db.customer).insert(CustomerCompanion.insert(
         id: 'c1',
         name: 'Tigist',
@@ -267,7 +267,7 @@ void main() {
       await saleService.createSale(
         createdBy: 'u1',
         items: [
-          SaleItemInput(productId: 'p1', quantity: 1, overrideUnitPrice: null),
+          SaleItemInput(itemId: 'p1', quantity: 1, overrideUnitPrice: null),
         ],
         customer: 'Tigist',
         paymentMethod: 'credit',

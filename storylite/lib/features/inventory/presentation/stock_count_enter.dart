@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
 import '../application/stock_count_service.dart';
 
-/// Step 2 of the stock count: the blind count. Only product name and unit are
+/// Step 2 of the stock count: the blind count. Only item name and unit are
 /// shown — the captured system snapshot stays hidden so the person counting
 /// records what is physically there, not what the system claims.
 class StockCountEnterScreen extends StatefulWidget {
@@ -130,7 +130,7 @@ class _StockCountEnterScreenState extends State<StockCountEnterScreen> {
                           decimal: true,
                         ),
                         decoration: InputDecoration(
-                          labelText: item.productName,
+                          labelText: item.itemName,
                           helperText:
                               'Counted quantity (${item.unitSymbol})',
                           suffixText: item.unitSymbol,

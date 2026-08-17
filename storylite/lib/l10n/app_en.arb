@@ -5,11 +5,10 @@
   "sales": "Sales",
   "receipts": "Receipts",
   "stock": "Stock",
-  "products": "Products",
   "settings": "Settings",
   "logout": "Logout",
-  "newProduct": "New Product",
-  "product": "Product",
+  "newItem": "New Item",
+  "item": "Item",
   "categories": "Categories",
   "units": "Units",
   "newSale": "New Sale",
@@ -48,14 +47,14 @@
   "expiring": "Expiring",
   "expired": "EXPIRED",
   "expiredPrefix": "EXPIRED",
-  "productsWithoutSellingPrice": "{count, plural, =1{{count} product without selling price} other{{count} products without selling price}}",
-  "@productsWithoutSellingPrice": {
+  "itemsWithoutSellingPrice": "{count, plural, =1{{count} item without selling price} other{{count} items without selling price}}",
+  "@itemsWithoutSellingPrice": {
     "placeholders": {
       "count": {"type": "int"}
     }
   },
-  "productsNeedAttention": "{count, plural, =1{{count} product needs attention} other{{count} products need attention}}",
-  "@productsNeedAttention": {
+  "itemsNeedAttention": "{count, plural, =1{{count} item needs attention} other{{count} items need attention}}",
+  "@itemsNeedAttention": {
     "placeholders": {
       "count": {"type": "int"}
     }
@@ -99,16 +98,16 @@
       "count": {"type": "int"}
     }
   },
-  "searchProductHint": "Search product name or code (SKU)",
+  "searchItemHint": "Search item name or code (SKU)",
   "frequentlySold": "Frequently Sold",
-  "allProducts": "All Products",
+  "allItems": "All Items",
   "searchResults": "Search results ({count})",
   "@searchResults": {
     "placeholders": {
       "count": {"type": "int"}
     }
   },
-  "noProductsFound": "No products found",
+  "noItemsFound": "No items found",
   "stockCount": "Stock: {count} {unit}",
   "@stockCount": {
     "placeholders": {
@@ -180,10 +179,10 @@
   },
   "edit": "Edit",
   "receive": "Receive",
-  "productAndUnitCount": "{productCount, plural, =1{{productCount} Product} other{{productCount} Products}} | {unitCount} Units",
-  "@productAndUnitCount": {
+  "itemAndUnitCount": "{itemCount, plural, =1{{itemCount} Item} other{{itemCount} Items}} | {unitCount} Units",
+  "@itemAndUnitCount": {
     "placeholders": {
-      "productCount": {"type": "int"},
+      "itemCount": {"type": "int"},
       "unitCount": {"type": "String"}
     }
   },
@@ -216,12 +215,12 @@
   "noReceiptsYet": "No receipts yet",
   "receivedItemsWillAppear": "Received items will appear here",
   "newReceipt": "New Receipt",
-  "searchProducts": "Search products...",
+  "searchItems": "Search items...",
   "inactive": "Inactive",
-  "noProductsYet": "No products yet",
-  "productsAfterReceiving": "Products will appear after receiving items",
+  "noItemsYet": "No items yet",
+  "itemsAfterReceiving": "Items will appear after receiving",
   "noPrice": "No price",
-  "expiredProduct": "Expired",
+  "expiredItem": "Expired",
   "expiresDate": "Expires {date}",
   "@expiresDate": {
     "placeholders": {
@@ -234,7 +233,7 @@
       "date": {"type": "String"}
     }
   },
-  "productName": "Product Name",
+  "itemName": "Item Name",
   "category": "Category",
   "unit": "Unit",
   "costPrice": "Cost Price (ETB)",
@@ -246,12 +245,12 @@
   "expiryDate": "Expiry Date",
   "notSet": "Not set",
   "none": "None",
-  "createProduct": "Create Product",
-  "updateProduct": "Update Product",
-  "activateProduct": "Activate Product",
-  "deactivateProduct": "Deactivate Product",
-  "productActivated": "Product activated",
-  "productDeactivated": "Product deactivated",
+  "createItem": "Create Item",
+  "updateItem": "Update Item",
+  "activateItem": "Activate Item",
+  "deactivateItem": "Deactivate Item",
+  "itemActivated": "Item activated",
+  "itemDeactivated": "Item deactivated",
   "newCategory": "New Category",
   "categoryName": "Category name",
   "addCategory": "Add Category",
@@ -264,7 +263,7 @@
   "customUnit": "Custom",
   "addCustomUnit": "Add Custom Unit",
   "search": "Search...",
-  "noProductsInStock": "No products in stock",
+  "noItemsInStock": "No items in stock",
   "currentStockCount": "Current stock: {count}",
   "@currentStockCount": {
     "placeholders": {
@@ -313,8 +312,8 @@
   "eventSaleVoided": "Sale voided",
   "eventReceivingCreated": "Items received",
   "eventStockAdjusted": "Stock adjusted",
-  "eventProductCreated": "Product created",
-  "eventProductUpdated": "Product updated",
+  "eventItemCreated": "Item created",
+  "eventItemUpdated": "Item updated",
   "eventCategoryCreated": "Category created",
   "eventUnitCreated": "Unit created",
   "eventUserCreated": "User created",

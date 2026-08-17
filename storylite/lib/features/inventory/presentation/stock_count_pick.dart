@@ -4,10 +4,10 @@ import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/session_provider.dart';
 import '../../../core/utils/qty_format.dart';
-import '../../products/application/product_service.dart';
+import '../../items/application/item_service.dart';
 import '../application/stock_count_service.dart';
 
-/// Step 1 of the stock count: pick which products to count. On-hand quantities
+/// Step 1 of the stock count: pick which items to count. On-hand quantities
 /// are shown here only for selection; the blind-count screen that follows
 /// hides them so a count is an honest physical recount.
 class StockCountPickScreen extends StatefulWidget {
@@ -18,7 +18,7 @@ class StockCountPickScreen extends StatefulWidget {
 }
 
 class _StockCountPickScreenState extends State<StockCountPickScreen> {
-  List<ProductWithStock> _products = [];
+  List<ItemWithStock> _items = [];
   final Set<String> _selected = {};
   bool _loading = true;
   String _search = '';
@@ -31,10 +31,10 @@ class _StockCountPickScreenState extends State<StockCountPickScreen> {
 
   Future<void> _load() async {
     final db = context.read<AppDatabase>();
-    final products = await ProductService(db).getProductsWithStock();
+    final items = await ItemService(db).getItemsWithStock();
     if (mounted) {
       setState(() {
-        _products = products;
+        _items = items;
         _loading = false;
       });
     }
@@ -48,7 +48,7 @@ class _StockCountPickScreenState extends State<StockCountPickScreen> {
     final session = context.read<SessionProvider>();
 
     final count = await countsService.createCountSession(
-      productIds: _selected.toList(),
+      itemIds: _selected.toList(),
       countedBy: session.userId ?? '',
     );
 
@@ -63,9 +63,9 @@ class _StockCountPickScreenState extends State<StockCountPickScreen> {
 
     final q = _search.trim().toLowerCase();
     final visible = q.isEmpty
-        ? _products
-        : _products
-              .where((p) => p.product.name.toLowerCase().contains(q))
+        ? _items
+        : _items
+              .where((p) => p.item.name.toLowerCase().contains(q))
               .toList();
 
     return Column(
@@ -74,7 +74,7 @@ class _StockCountPickScreenState extends State<StockCountPickScreen> {
           padding: const EdgeInsets.all(16),
           child: TextField(
             decoration: InputDecoration(
-              hintText: 'Search products to count...',
+              hintText: 'Search items to count...',
               prefixIcon: const Icon(Icons.search),
             ),
             onChanged: (v) => setState(() => _search = v),
@@ -82,12 +82,12 @@ class _StockCountPickScreenState extends State<StockCountPickScreen> {
         ),
         Expanded(
           child: visible.isEmpty
-              ? const Center(child: Text('No products in stock'))
+              ? const Center(child: Text('No items in stock'))
               : ListView.builder(
                   itemCount: visible.length,
                   itemBuilder: (context, index) {
                     final item = visible[index];
-                    final p = item.product;
+                    final p = item.item;
                     final checked = _selected.contains(p.id);
                     return ListTile(
                       leading: Icon(

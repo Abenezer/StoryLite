@@ -20,7 +20,7 @@ class StockService {
 
   Future<StockAdjustmentData> adjustStock({
     required String createdBy,
-    required String productId,
+    required String itemId,
     required double quantityChange,
     required String reason,
     int? unitCost,
@@ -28,7 +28,7 @@ class StockService {
     StockAdjustmentData? result;
 
     await _db.transaction(() async {
-      final previousQty = await _batchService.getQuantityOnHand(productId);
+      final previousQty = await _batchService.getQuantityOnHand(itemId);
       final newQty = previousQty + quantityChange;
 
       if (newQty < 0) {
@@ -43,7 +43,7 @@ class StockService {
       await _db.into(_db.stockAdjustment).insert(StockAdjustmentCompanion.insert(
         id: adjustmentId,
         refNo: refNo,
-        productId: productId,
+        itemId: itemId,
         previousQuantity: previousQty,
         newQuantity: newQty,
         quantityChange: quantityChange,
@@ -53,7 +53,7 @@ class StockService {
 
       await _db.into(_db.stockMovement).insert(StockMovementCompanion.insert(
         id: _uuid.v7(),
-        productId: productId,
+        itemId: itemId,
         quantityChange: quantityChange,
         type: 'adjustment',
         referenceType: 'adjustment',
@@ -61,20 +61,20 @@ class StockService {
       ));
 
       if (quantityChange > 0) {
-        final product = await (_db.select(_db.product)
-          ..where((p) => p.id.equals(productId)))
+        final item = await (_db.select(_db.item)
+          ..where((p) => p.id.equals(itemId)))
             .getSingleOrNull();
 
-        final batchCost = unitCost ?? product?.costPrice ?? 0;
+        final batchCost = unitCost ?? item?.costPrice ?? 0;
         await _batchService.createBatch(
-          productId: productId,
+          itemId: itemId,
           quantity: quantityChange,
           unitCost: batchCost,
           sourceTransactionId: adjustmentId,
         );
       } else if (quantityChange < 0) {
         await _batchService.consumeBatches(
-          productId: productId,
+          itemId: itemId,
           quantity: -quantityChange,
         );
       }
@@ -100,14 +100,14 @@ class StockService {
     return result!;
   }
 
-  /// Derived on-hand quantity for a product.
-  Future<double> getQuantityOnHand(String productId) {
-    return _batchService.getQuantityOnHand(productId);
+  /// Derived on-hand quantity for an item.
+  Future<double> getQuantityOnHand(String itemId) {
+    return _batchService.getQuantityOnHand(itemId);
   }
 
-  Future<List<StockMovementData>> getMovements(String productId) async {
+  Future<List<StockMovementData>> getMovements(String itemId) async {
     return (_db.select(_db.stockMovement)
-      ..where((sm) => sm.productId.equals(productId))
+      ..where((sm) => sm.itemId.equals(itemId))
       ..orderBy([(sm) => OrderingTerm(expression: sm.createdAt, mode: OrderingMode.desc)]))
         .get();
   }

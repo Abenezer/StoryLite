@@ -4,13 +4,13 @@ import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../../core/services/session_provider.dart';
-import '../../products/application/product_service.dart';
+import '../../items/application/item_service.dart';
 import '../application/stock_service.dart';
 
 class StockAdjustmentScreen extends StatefulWidget {
-  final String productId;
+  final String itemId;
 
-  const StockAdjustmentScreen({super.key, required this.productId});
+  const StockAdjustmentScreen({super.key, required this.itemId});
 
   @override
   State<StockAdjustmentScreen> createState() => _StockAdjustmentScreenState();
@@ -19,7 +19,7 @@ class StockAdjustmentScreen extends StatefulWidget {
 class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
   final _quantityController = TextEditingController();
   final _reasonController = TextEditingController();
-  ProductData? _product;
+  ItemData? _item;
   double _quantityOnHand = 0;
   List<StockMovementData> _movements = [];
   bool _loading = true;
@@ -40,19 +40,19 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
 
   Future<void> _loadData() async {
     final db = context.read<AppDatabase>();
-    final productService = ProductService(db);
+    final itemService = ItemService(db);
     final outboxService = OutboxService(db);
     final stockService = StockService(db, outboxService);
 
-    final product = await productService.getProduct(widget.productId);
+    final item = await itemService.getItem(widget.itemId);
     final quantityOnHand = await stockService.getQuantityOnHand(
-      widget.productId,
+      widget.itemId,
     );
-    final movements = await stockService.getMovements(widget.productId);
+    final movements = await stockService.getMovements(widget.itemId);
 
     if (mounted) {
       setState(() {
-        _product = product;
+        _item = item;
         _quantityOnHand = quantityOnHand;
         _movements = movements;
         _loading = false;
@@ -95,7 +95,7 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
 
       await stockService.adjustStock(
         createdBy: session.userId ?? '',
-        productId: widget.productId,
+        itemId: widget.itemId,
         quantityChange: qty,
         reason: reason,
       );
@@ -131,7 +131,7 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _product?.name ?? '',
+                  _item?.name ?? '',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 4),

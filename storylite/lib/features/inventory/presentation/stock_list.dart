@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/route_observer.dart';
 import '../../../core/database/database.dart';
 import '../../../core/utils/qty_format.dart';
-import '../../products/application/product_service.dart';
+import '../../items/application/item_service.dart';
 
 class StockListScreen extends StatefulWidget {
   const StockListScreen({super.key});
@@ -14,7 +14,7 @@ class StockListScreen extends StatefulWidget {
 }
 
 class _StockListScreenState extends State<StockListScreen> with RouteAware {
-  List<ProductWithStock> _products = [];
+  List<ItemWithStock> _items = [];
   bool _loading = true;
   String _search = '';
   RouteObserver<ModalRoute>? _routeObserver;
@@ -45,13 +45,13 @@ class _StockListScreenState extends State<StockListScreen> with RouteAware {
 
   Future<void> _loadStock() async {
     final db = context.read<AppDatabase>();
-    final productService = ProductService(db);
-    final products = await productService.getProductsWithStock(
+    final itemService = ItemService(db);
+    final items = await itemService.getItemsWithStock(
       search: _search.isEmpty ? null : _search,
     );
     if (mounted) {
       setState(() {
-        _products = products;
+        _items = items;
         _loading = false;
       });
     }
@@ -92,13 +92,13 @@ class _StockListScreenState extends State<StockListScreen> with RouteAware {
             Expanded(
               child: _loading
                   ? const Center(child: CircularProgressIndicator())
-                  : _products.isEmpty
-                  ? const Center(child: Text('No products in stock'))
+                  : _items.isEmpty
+                  ? const Center(child: Text('No items in stock'))
                   : ListView.builder(
-                      itemCount: _products.length,
+                      itemCount: _items.length,
                       itemBuilder: (context, index) {
-                        final item = _products[index];
-                        final p = item.product;
+                        final item = _items[index];
+                        final p = item.item;
                         final isLowStock =
                             p.lowStockThreshold != null &&
                             item.quantityOnHand <= p.lowStockThreshold!;

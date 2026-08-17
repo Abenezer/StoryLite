@@ -38,18 +38,18 @@ void main() {
               Scaffold(body: const StockListScreen()),
         ),
         GoRoute(
-          path: '/stock/batches/:productId',
+          path: '/stock/batches/:itemId',
           builder: (context, state) => Scaffold(
             body: Center(
-              child: Text('batches:${state.pathParameters['productId']}'),
+              child: Text('batches:${state.pathParameters['itemId']}'),
             ),
           ),
         ),
         GoRoute(
-          path: '/stock/adjust/:productId',
+          path: '/stock/adjust/:itemId',
           builder: (context, state) => Scaffold(
             body: Center(
-              child: Text('adjust:${state.pathParameters['productId']}'),
+              child: Text('adjust:${state.pathParameters['itemId']}'),
             ),
           ),
         ),
@@ -87,7 +87,7 @@ void main() {
     expect(find.textContaining('pc · 1 batch'), findsOneWidget);
   });
 
-  testWidgets('tapping a product opens the batch breakdown route',
+  testWidgets('tapping an item opens the batch breakdown route',
       (tester) async {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
@@ -115,9 +115,9 @@ void main() {
       initialLocation: '/stock/batches/p1',
       routes: [
         GoRoute(
-          path: '/stock/batches/:productId',
+          path: '/stock/batches/:itemId',
           builder: (context, state) =>
-              Scaffold(body: StockBatchesScreen(productId: 'p1')),
+              Scaffold(body: StockBatchesScreen(itemId: 'p1')),
         ),
       ],
     );
@@ -158,7 +158,7 @@ Future<void> _seed(AppDatabase db) async {
         symbol: 'pc',
         allowsDecimals: const Value(false),
       ));
-  await db.into(db.product).insert(ProductCompanion.insert(
+  await db.into(db.item).insert(ItemCompanion.insert(
         id: 'p1',
         name: 'Sugar',
         unitId: 'u1',
@@ -167,24 +167,24 @@ Future<void> _seed(AppDatabase db) async {
         hasExpiryDate: const Value(true),
       ));
   await seedBatch(db,
-      productId: 'p1',
+      itemId: 'p1',
       quantity: 30,
       unitCost: 4000,
       receivedAt: DateTime(2025, 1, 1),
       expiryDate: DateTime(2026, 6, 1));
   await seedBatch(db,
-      productId: 'p1',
+      itemId: 'p1',
       quantity: 10,
       unitCost: 4500,
       receivedAt: DateTime(2025, 2, 1),
       expiryDate: DateTime(2026, 12, 20));
 
-  await db.into(db.product).insert(ProductCompanion.insert(
+  await db.into(db.item).insert(ItemCompanion.insert(
         id: 'p2',
         name: 'Soap',
         unitId: 'u1',
         costPrice: 1000,
         sellingPrice: 2500,
       ));
-  await seedBatch(db, productId: 'p2', quantity: 15, unitCost: 1000);
+  await seedBatch(db, itemId: 'p2', quantity: 15, unitCost: 1000);
 }
