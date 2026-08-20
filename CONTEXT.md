@@ -114,6 +114,17 @@ _Avoid_: inventory (when meaning a quantity)
 **Quantity on hand**:
 see On hand.
 
+**Stock movement**:
+One append-only per-item ledger row recording a signed quantity change and its type —
+receiving, sale, sale void, or adjustment — written in the same transaction as the
+operation that changed stock.
+_Avoid_: movement row, stock entry
+
+**Stock period**:
+The time range a stock card's movement figures cover — since the last applied stock
+count, today, this week, this month, or a custom range. The on-hand balance is always
+current; only the movement figures are windowed.
+
 **Expiry date**:
 The date a batch's goods are no longer saleable, captured per batch during receiving when
 the item tracks expiry. A sale consuming an expired batch completes but surfaces a

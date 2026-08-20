@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -11,6 +11,7 @@ import 'package:storylite/core/services/session_provider.dart';
 import 'package:storylite/core/utils/date_format.dart';
 import 'package:storylite/core/utils/money.dart';
 import 'package:storylite/l10n/app_localizations.dart';
+import 'package:storylite/features/inventory/application/stock_period.dart';
 import 'package:storylite/features/inventory/presentation/stock_batches.dart';
 import 'package:storylite/features/inventory/presentation/stock_list.dart';
 
@@ -45,14 +46,6 @@ void main() {
             ),
           ),
         ),
-        GoRoute(
-          path: '/stock/adjust/:itemId',
-          builder: (context, state) => Scaffold(
-            body: Center(
-              child: Text('adjust:${state.pathParameters['itemId']}'),
-            ),
-          ),
-        ),
       ],
     );
     return MultiProvider(
@@ -72,23 +65,86 @@ void main() {
     );
   }
 
-  testWidgets('stock list shows derived on-hand and open-batch count',
+  testWidgets('stock cards show derived on-hand, unit and open-batch count',
       (tester) async {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
     expect(find.text('Sugar'), findsOneWidget);
-    expect(find.text('40'), findsOneWidget);
-    expect(find.textContaining('2 batches'), findsOneWidget);
+    expect(find.text('40'), findsNWidgets(2));
+    expect(find.text('2 batches'), findsOneWidget);
 
     expect(find.text('Soap'), findsOneWidget);
-    expect(find.text('15'), findsOneWidget);
-    // Single-batch product shows the unit symbol with a 1-batch count.
-    expect(find.textContaining('pc · 1 batch'), findsOneWidget);
+    expect(find.text('15'), findsNWidgets(2));
+    // Single-batch product shows the unit with a 1-batch count.
+    expect(find.text('1 batch'), findsOneWidget);
+    expect(find.text('pc'), findsNWidgets(2));
   });
 
-  testWidgets('tapping an item opens the batch breakdown route',
+  testWidgets('wide viewport renders a multi-column grid without overflow',
       (tester) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    // No exception/overflow, and the grid shows both seeded items.
+    expect(find.text('Sugar'), findsOneWidget);
+    expect(find.text('Soap'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('movement figures default to zero and no-count hint shows',
+      (tester) async {
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    // No movements and no applied count: all-time window, all zeros.
+    expect(find.text('Sold'), findsNWidgets(2));
+    expect(find.text('Received'), findsNWidgets(2));
+    expect(find.text('Adjusted'), findsNWidgets(2));
+    expect(find.text('0'), findsNWidgets(6));
+    expect(
+      find.text('No stock count applied yet — showing all movement'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('movement figures reflect the selected period', (tester) async {
+    await db.into(db.stockMovement).insert(StockMovementCompanion.insert(
+          id: seedUuid.v7(),
+          itemId: 'p1',
+          quantityChange: -5,
+          type: 'sale',
+          referenceType: 'sale',
+          referenceId: 's1',
+          createdAt: Value(DateTime.now()),
+        ));
+
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    // Default "Since Last Count" falls back to all-time: the sale shows as 5.
+    expect(find.text('5'), findsOneWidget);
+    expect(find.text('Since Last Count'), findsOneWidget);
+
+    await tester.tap(find.byType(DropdownButton<StockPeriodOption>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Today').last);
+    await tester.pumpAndSettle();
+
+    // The sale was created now, so it is inside "Today" too.
+    expect(find.text('5'), findsOneWidget);
+    expect(find.text('Today'), findsOneWidget);
+    expect(
+      find.text('No stock count applied yet — showing all movement'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('tapping a card opens the batch breakdown route', (tester) async {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
@@ -98,15 +154,11 @@ void main() {
     expect(find.text('batches:p1'), findsOneWidget);
   });
 
-  testWidgets('tapping the edit icon opens the adjustment route',
-      (tester) async {
+  testWidgets('the list no longer exposes the adjust action', (tester) async {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.edit).first);
-    await tester.pumpAndSettle();
-
-    expect(find.text('adjust:p1'), findsOneWidget);
+    expect(find.byIcon(Icons.edit), findsNothing);
   });
 
   testWidgets('batch breakdown screen lists qty, cost, received and expiry',
