@@ -6,6 +6,7 @@ import 'package:drift/native.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import 'package:storylite/app/route_observer.dart';
 import 'package:storylite/core/database/database.dart';
 import 'package:storylite/core/services/session_provider.dart';
 import 'package:storylite/core/utils/date_format.dart';
@@ -32,6 +33,7 @@ void main() {
   Widget buildApp() {
     final router = GoRouter(
       initialLocation: '/stock',
+      observers: [routeObserver],
       routes: [
         GoRoute(
           path: '/stock',
@@ -79,6 +81,11 @@ void main() {
     // Single-batch product shows the unit with a 1-batch count.
     expect(find.text('1 batch'), findsOneWidget);
     expect(find.text('pc'), findsNWidgets(2));
+
+    // On-hand quantity sits to the left of the item name.
+    final onHand = tester.getTopLeft(find.text('40').first);
+    final name = tester.getTopLeft(find.text('Sugar'));
+    expect(onHand.dx, lessThan(name.dx));
   });
 
   testWidgets('wide viewport renders a multi-column grid without overflow',
@@ -142,6 +149,33 @@ void main() {
       find.text('No stock count applied yet — showing all movement'),
       findsNothing,
     );
+  });
+
+  testWidgets('switching from since-last-count to today refreshes figures',
+      (tester) async {
+    await db.into(db.stockMovement).insert(StockMovementCompanion.insert(
+          id: seedUuid.v7(),
+          itemId: 'p1',
+          quantityChange: -5,
+          type: 'sale',
+          referenceType: 'sale',
+          referenceId: 's1',
+          createdAt: Value(DateTime.now().subtract(const Duration(days: 1))),
+        ));
+
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    // All-time (since last count, no count yet): yesterday's sale shows as 5.
+    expect(find.text('5'), findsOneWidget);
+
+    await tester.tap(find.byType(DropdownButton<StockPeriodOption>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Today').last);
+    await tester.pumpAndSettle();
+
+    // Yesterday's sale is outside "Today": the figure must refresh to 0.
+    expect(find.text('5'), findsNothing);
   });
 
   testWidgets('tapping a card opens the batch breakdown route', (tester) async {

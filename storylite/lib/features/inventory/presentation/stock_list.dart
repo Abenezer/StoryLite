@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
-import '../../../app/route_observer.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../../core/utils/date_format.dart';
@@ -17,7 +16,7 @@ class StockListScreen extends StatefulWidget {
   State<StockListScreen> createState() => _StockListScreenState();
 }
 
-class _StockListScreenState extends State<StockListScreen> with RouteAware {
+class _StockListScreenState extends State<StockListScreen> {
   List<ItemWithStock> _items = [];
   Map<String, MovementFigures> _figures = const {};
   bool _loading = true;
@@ -27,25 +26,6 @@ class _StockListScreenState extends State<StockListScreen> with RouteAware {
   DateTime? _customTo;
   bool _noCountYet = false;
   DateTime? _lastCountAt;
-  RouteObserver<ModalRoute>? _routeObserver;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _routeObserver = routeObserver;
-    _routeObserver?.subscribe(this, ModalRoute.of(context)!);
-  }
-
-  @override
-  void dispose() {
-    _routeObserver?.unsubscribe(this);
-    super.dispose();
-  }
-
-  @override
-  void didPopNext() {
-    _loadStock();
-  }
 
   @override
   void initState() {
@@ -215,7 +195,10 @@ class _StockListScreenState extends State<StockListScreen> with RouteAware {
           bottom: 16,
           child: FloatingActionButton.extended(
             heroTag: 'count-stock-fab',
-            onPressed: () => context.push('/stock/count'),
+            onPressed: () async {
+              await context.push('/stock/count');
+              if (mounted) _loadStock();
+            },
             icon: const Icon(Icons.playlist_add_check),
             label: const Text('Count Stock'),
           ),
@@ -307,52 +290,24 @@ class _StockListScreenState extends State<StockListScreen> with RouteAware {
 
     return Card(
       margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () => context.push('/stock/batches/${p.id}'),
+        onTap: () async {
+          await context.push('/stock/batches/${p.id}');
+          if (mounted) _loadStock();
+        },
         child: Padding(
           padding: const EdgeInsets.all(14),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      p.name,
-                      style: theme.textTheme.titleMedium,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 8),
-                    _figureRow(
-                      label: 'Initial',
-                      value: formatQty(initial),
-                      valueColor: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    _figureRow(
-                      label: 'Sold',
-                      value: formatQty(figures.sold),
-                    ),
-                    _figureRow(
-                      label: 'Received',
-                      value: formatQty(figures.received),
-                    ),
-                    _figureRow(
-                      label: 'Adjusted',
-                      value: _formatSigned(figures.adjusted),
-                      valueColor: _signColor(figures.adjusted),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 16),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+              Row(
                 children: [
                   Container(
+                    width: 76,
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
+                      horizontal: 8,
+                      vertical: 10,
                     ),
                     decoration: BoxDecoration(
                       color: stockBg,
@@ -360,29 +315,72 @@ class _StockListScreenState extends State<StockListScreen> with RouteAware {
                     ),
                     child: Column(
                       children: [
-                        Text(
-                          formatQty(entry.quantityOnHand),
-                          style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.bold,
-                            color: stockColor,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            formatQty(entry.quantityOnHand),
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: stockColor,
+                            ),
                           ),
                         ),
                         Text(
                           entry.unitSymbol,
-                          style: theme.textTheme.bodySmall,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: stockColor,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  if (entry.openBatchCount > 0) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      '${entry.openBatchCount} '
-                      '${entry.openBatchCount == 1 ? 'batch' : 'batches'}',
-                      style: theme.textTheme.bodySmall,
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          p.name,
+                          style: theme.textTheme.titleMedium,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (entry.openBatchCount > 0) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            '${entry.openBatchCount} '
+                            '${entry.openBatchCount == 1 ? 'batch' : 'batches'}',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
-                  ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  _statCell(
+                    label: 'Initial',
+                    value: formatQty(initial),
+                    valueColor: theme.colorScheme.onSurfaceVariant,
+                  ),
+                  _statCell(
+                    label: 'Sold',
+                    value: formatQty(figures.sold),
+                  ),
+                  _statCell(
+                    label: 'Received',
+                    value: formatQty(figures.received),
+                  ),
+                  _statCell(
+                    label: 'Adjusted',
+                    value: _formatSigned(figures.adjusted),
+                    valueColor: _signColor(figures.adjusted),
+                  ),
                 ],
               ),
             ],
@@ -392,32 +390,30 @@ class _StockListScreenState extends State<StockListScreen> with RouteAware {
     );
   }
 
-  Widget _figureRow({
+  Widget _statCell({
     required String label,
     required String value,
     Color? valueColor,
   }) {
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 1),
-      child: Row(
+    return Expanded(
+      child: Column(
         children: [
-          Expanded(
-            flex: 3,
-            child: Text(label, style: theme.textTheme.bodySmall),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall,
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            flex: 4,
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: valueColor,
-              ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: valueColor,
             ),
           ),
         ],

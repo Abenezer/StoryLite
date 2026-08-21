@@ -187,159 +187,194 @@ class _ItemListScreenState extends State<ItemListScreen> {
               ? const Center(child: CircularProgressIndicator())
               : _items.isEmpty
                   ? _buildEmptyState()
-                  : ListView.builder(
-                      itemCount: _items.length,
-                      itemBuilder: (context, index) {
-                        final item = _items[index];
-                        final p = item.item;
-                        final isLowStock = p.lowStockThreshold != null &&
-                            item.quantityOnHand <= p.lowStockThreshold!;
-                        final isZeroPrice = p.sellingPrice == 0;
-                        final soonestExpiry = _soonestExpiry[p.id];
-                        final isExpired = soonestExpiry != null &&
-                            soonestExpiry.isBefore(DateTime.now());
-                        final isExpiringSoon = soonestExpiry != null &&
-                            !isExpired &&
-                            soonestExpiry.isBefore(
-                                DateTime.now().add(const Duration(days: 7)));
-                        final isInactive = !p.isActive;
-
-                        return ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: isInactive
-                                ? Theme.of(context).brightness == Brightness.dark
-                                    ? Colors.grey.shade800
-                                    : Colors.grey.shade100
-                                : isExpired
-                                    ? Theme.of(context).brightness == Brightness.dark
-                                        ? Colors.red.shade900
-                                        : Colors.red.shade100
-                                    : isExpiringSoon
-                                        ? Theme.of(context).brightness == Brightness.dark
-                                            ? Colors.amber.shade900
-                                            : Colors.amber.shade100
-                                        : isZeroPrice
-                                            ? Theme.of(context).brightness == Brightness.dark
-                                                ? Colors.red.shade900
-                                                : Colors.red.shade100
-                                            : isLowStock
-                                                ? Theme.of(context).brightness == Brightness.dark
-                                                    ? Colors.orange.shade900
-                                                    : Colors.orange.shade100
-                                                : Theme.of(context).colorScheme.primaryContainer,
-                            child: Icon(
-                              isInactive
-                                  ? Icons.block
-                                  : isExpired
-                                      ? Icons.error_outline
-                                      : isExpiringSoon
-                                          ? Icons.schedule
-                                          : isZeroPrice
-                                              ? Icons.warning_amber_rounded
-                                              : Icons.inventory_2_outlined,
-                              color: isInactive
-                                  ? Colors.grey
-                                  : isExpired
-                                      ? Theme.of(context).brightness == Brightness.dark
-                                          ? Colors.red.shade200
-                                          : Colors.red
-                                      : isExpiringSoon
-                                          ? Colors.amber.shade700
-                                          : isZeroPrice
-                                              ? Colors.red
-                                              : isLowStock
-                                                  ? Colors.orange
-                                                  : null,
-                            ),
+                  : LayoutBuilder(
+                      builder: (context, constraints) {
+                        final width = constraints.maxWidth;
+                        final crossAxisCount = width >= 1200
+                            ? 6
+                            : width >= 600
+                                ? 4
+                                : 2;
+                        return GridView.builder(
+                          padding: const EdgeInsets.all(16),
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: crossAxisCount,
+                            crossAxisSpacing: 12,
+                            mainAxisSpacing: 12,
+                            mainAxisExtent: 196,
                           ),
-                          title: Text(
-                            p.name,
-                            style: TextStyle(
-                              decoration: isInactive ? TextDecoration.lineThrough : null,
-                            ),
-                          ),
-                          subtitle: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Text('${item.quantityOnHand} ${item.unitSymbol}'),
-                                  if (p.sellingPrice > 0) ...[
-                                    const SizedBox(width: 12),
-                                    Text(
-                                      formatEtb(p.sellingPrice),
-                                      style: TextStyle(
-                                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                      ),
-                                    ),
-                                  ],
-                                  if (soonestExpiry != null) ...[
-                                    const SizedBox(width: 12),
-                                    Text(
-                                      isExpired
-                                          ? 'Expired'
-                                          : isExpiringSoon
-                                              ? 'Expires ${formatDate(soonestExpiry)}'
-                                              : 'Exp: ${formatDate(soonestExpiry)}',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: isExpired
-                                            ? Colors.red
-                                            : isExpiringSoon
-                                                ? Colors.amber.shade700
-                                                : Theme.of(context).colorScheme.onSurfaceVariant,
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                              if (p.description != null && p.description!.isNotEmpty)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 2),
-                                  child: Text(
-                                    p.description!,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (isZeroPrice && !isInactive)
-                                Chip(
-                                  label: const Text('No price', style: TextStyle(fontSize: 11)),
-                                  backgroundColor: Theme.of(context).brightness == Brightness.dark
-                                      ? Colors.red.shade900
-                                      : Colors.red.shade50,
-                                  padding: EdgeInsets.zero,
-                                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                ),
-                              if (isInactive)
-                                Chip(
-                                  label: const Text('Inactive', style: TextStyle(fontSize: 11)),
-                                  backgroundColor: Theme.of(context).brightness == Brightness.dark
-                                      ? Colors.grey.shade800
-                                      : Colors.grey.shade100,
-                                  padding: EdgeInsets.zero,
-                                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                ),
-                            ],
-                          ),
-                          onTap: () async {
-                            await context.push('/items/${p.id}');
-                            if (mounted) _refreshItems();
-                          },
+                          itemCount: _items.length,
+                          itemBuilder: (context, index) =>
+                              _buildItemCard(_items[index]),
                         );
                       },
                     ),
         ),
       ],
+    );
+  }
+
+  Widget _buildCardChip(String label, Color background) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(label, style: const TextStyle(fontSize: 11)),
+    );
+  }
+
+  Widget _buildItemCard(ItemWithStock item) {
+    final p = item.item;
+    final isLowStock = p.lowStockThreshold != null &&
+        item.quantityOnHand <= p.lowStockThreshold!;
+    final isZeroPrice = p.sellingPrice == 0;
+    final soonestExpiry = _soonestExpiry[p.id];
+    final isExpired = soonestExpiry != null &&
+        soonestExpiry.isBefore(DateTime.now());
+    final isExpiringSoon = soonestExpiry != null &&
+        !isExpired &&
+        soonestExpiry.isBefore(DateTime.now().add(const Duration(days: 7)));
+    final isInactive = !p.isActive;
+
+    final Color avatarBackground;
+    final Color avatarForeground;
+    final IconData avatarIcon;
+    if (isInactive) {
+      avatarBackground = Theme.of(context).brightness == Brightness.dark
+          ? Colors.grey.shade800
+          : Colors.grey.shade100;
+      avatarForeground = Colors.grey;
+      avatarIcon = Icons.block;
+    } else if (isExpired) {
+      avatarBackground = Theme.of(context).brightness == Brightness.dark
+          ? Colors.red.shade900
+          : Colors.red.shade100;
+      avatarForeground = Theme.of(context).brightness == Brightness.dark
+          ? Colors.red.shade200
+          : Colors.red;
+      avatarIcon = Icons.error_outline;
+    } else if (isExpiringSoon) {
+      avatarBackground = Theme.of(context).brightness == Brightness.dark
+          ? Colors.amber.shade900
+          : Colors.amber.shade100;
+      avatarForeground = Colors.amber.shade700;
+      avatarIcon = Icons.schedule;
+    } else if (isZeroPrice) {
+      avatarBackground = Theme.of(context).brightness == Brightness.dark
+          ? Colors.red.shade900
+          : Colors.red.shade100;
+      avatarForeground = Colors.red;
+      avatarIcon = Icons.warning_amber_rounded;
+    } else if (isLowStock) {
+      avatarBackground = Theme.of(context).brightness == Brightness.dark
+          ? Colors.orange.shade900
+          : Colors.orange.shade100;
+      avatarForeground = Colors.orange;
+      avatarIcon = Icons.inventory_2_outlined;
+    } else {
+      avatarBackground = Theme.of(context).colorScheme.primaryContainer;
+      avatarForeground = Theme.of(context).colorScheme.onPrimaryContainer;
+      avatarIcon = Icons.inventory_2_outlined;
+    }
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () async {
+          await context.push('/items/${p.id}');
+          if (mounted) _refreshItems();
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 16,
+                    backgroundColor: avatarBackground,
+                    child: Icon(avatarIcon, size: 18, color: avatarForeground),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      p.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        decoration:
+                            isInactive ? TextDecoration.lineThrough : null,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text('${item.quantityOnHand} ${item.unitSymbol}'),
+              if (p.sellingPrice > 0)
+                Text(
+                  formatEtb(p.sellingPrice),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              if (soonestExpiry != null)
+                Text(
+                  isExpired
+                      ? 'Expired'
+                      : isExpiringSoon
+                          ? 'Expires ${formatDate(soonestExpiry)}'
+                          : 'Exp: ${formatDate(soonestExpiry)}',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: isExpired
+                        ? Colors.red
+                        : isExpiringSoon
+                            ? Colors.amber.shade700
+                            : Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              if (p.description != null && p.description!.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text(
+                    p.description!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              const Spacer(),
+              Row(
+                children: [
+                  if (isZeroPrice && !isInactive)
+                    _buildCardChip(
+                      'No price',
+                      Theme.of(context).brightness == Brightness.dark
+                          ? Colors.red.shade900
+                          : Colors.red.shade50,
+                    ),
+                  if (isInactive)
+                    _buildCardChip(
+                      'Inactive',
+                      Theme.of(context).brightness == Brightness.dark
+                          ? Colors.grey.shade800
+                          : Colors.grey.shade100,
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
