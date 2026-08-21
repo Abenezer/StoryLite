@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Text field with read-only autocomplete suggestions for supplier/customer
 /// names. Typing runs [loadSuggestions]; tapping a suggestion fills [controller].

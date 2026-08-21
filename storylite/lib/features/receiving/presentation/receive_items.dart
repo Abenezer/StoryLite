@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -50,6 +50,7 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
   }
 
   Future<List<String>> _searchSuppliers(String query) async {
+    if (!mounted) return const [];
     final db = context.read<AppDatabase>();
     final results = await CounterpartyService(db).searchSuppliers(query);
     return results.map((s) => s.name).toList();
@@ -168,7 +169,10 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
         receivingDate: _receivingDate,
       );
 
-      _receiving.clear();
+      // Deliberately no `_receiving.clear()` here: the screen is popped right
+      // below, so the receiving session (a ChangeNotifier the review sheet's
+      // AnimatedBuilder listens to) dies with this State. Clearing it before
+      // the pops would notify during teardown and race the route disposal.
       if (!mounted) return;
       Navigator.of(context).pop(); // close review sheet
       if (!mounted) return;

@@ -5,17 +5,18 @@ backend, no cloud sync in V1.
 
 ## Tech Stack
 
-- Flutter 3.44.9, Dart 3.12.2
-- drift 2.24.0, drift_flutter 0.2.8, sqlite3_flutter_libs 0.5.27
-- go_router 14.8.1, provider 6.1.2, uuid 4.5.1, crypto 3.0.6
+- Flutter 3.47.1, Dart 3.13.1
+- drift 2.31.0, drift_flutter 0.2.8, sqlite3_flutter_libs 0.5.42
+- go_router 14.8.1, provider 6.1.5, uuid 4.6.0, crypto 3.0.7, intl 0.20.3
+- material_ui 1.0.1 (Material decoupled from core SDK; see ADR-0013)
 
 ## Commands
 
 - Analyze: `dart analyze lib/`
 - Regenerate drift code: `dart run build_runner build`
-- Build web: `flutter build web --no-pub`
-- Serve web: `python3 -m http.server 8080 -d build/web`
-- Build + serve: `flutter build web --no-pub && (pkill -f "python3.*8080" || true) && sleep 1 && python3 -m http.server 8080 -d build/web`
+- Build web: `flutter build web --release --wasm`
+- Serve web: `python3 tool/serve_web.py 8080`
+- Build + serve: `flutter build web --release --wasm && (pkill -f "serve_web.py" || true) && sleep 1 && python3 tool/serve_web.py 8080`
 - Run on Chrome: `flutter run -d chrome --web-port=8080 --web-header=Cross-Origin-Opener-Policy=same-origin --web-header=Cross-Origin-Embedder-Policy=require-corp`
 
 ## Architecture

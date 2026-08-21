@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -49,6 +49,7 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
   }
 
   Future<List<String>> _searchCustomers(String query) async {
+    if (!mounted) return const [];
     final db = context.read<AppDatabase>();
     final results = await CounterpartyService(db).searchCustomers(query);
     return results.map((c) => c.name).toList();

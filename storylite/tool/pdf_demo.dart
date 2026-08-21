@@ -8,7 +8,7 @@
 // them to the platform (share sheet on mobile, save/print dialog on
 // desktop/web).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:storylite/core/utils/pdf_document.dart';
 
 void main() => runApp(const PdfDemoApp());

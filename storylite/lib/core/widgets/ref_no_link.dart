@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Renders a reference number as a tappable, link-styled label. Used anywhere
 /// a visible `SALE-…` / `CASH-…` should navigate to the record it names.

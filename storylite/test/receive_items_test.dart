@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
@@ -199,6 +199,9 @@ void main() {
 
     await tester.enterText(
         find.widgetWithText(TextField, 'Supplier (optional)'), 'Acme');
+    // Let the 200ms suggestion debounce timer finish while the screen is still
+    // mounted, so the route-pop teardown below doesn't race a pending rebuild.
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(
         find.widgetWithText(ElevatedButton, 'Post Receiving (ETB 80.00)'));
     await tester.pumpAndSettle();
@@ -234,6 +237,9 @@ void main() {
 
     await tester.enterText(
         find.widgetWithText(TextField, 'Supplier (optional)'), 'acme traders');
+    // Let the 200ms suggestion debounce timer finish while the screen is still
+    // mounted, so the route-pop teardown below doesn't race a pending rebuild.
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(
         find.widgetWithText(ElevatedButton, 'Post Receiving (ETB 80.00)'));
     await tester.pumpAndSettle();

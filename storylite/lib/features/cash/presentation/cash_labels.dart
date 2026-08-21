@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Canonical display labels for the cash transaction `type` values (ADR-0011).
 const cashTypeLabels = <String, String>{
