@@ -175,4 +175,103 @@ class ReceivingService {
   Future<List<ReceivingItemData>> getReceivingItems(String receivingId) async {
     return (_db.select(_db.receivingItem)..where((ri) => ri.receivingId.equals(receivingId))).get();
   }
+
+  /// Bulk-fetch line items for many receivings at once, keyed by receiving id.
+  /// Used by the recapped list to show per-document line items and totals.
+  Future<Map<String, List<ReceivingItemData>>> getReceivingItemsForIds(
+    List<String> ids,
+  ) async {
+    if (ids.isEmpty) return {};
+    final rows = await (_db.select(
+      _db.receivingItem,
+    )..where((ri) => ri.receivingId.isIn(ids))).get();
+    final map = <String, List<ReceivingItemData>>{};
+    for (final row in rows) {
+      map.putIfAbsent(row.receivingId, () => []).add(row);
+    }
+    return map;
+  }
+
+  /// Aggregated received-item totals within a date window, keyed by the
+  /// receiving's calendar day string (`yyyy-MM-dd`). The day an item is
+  /// attributed to is the receiving's `receivingDate` (or its `createdAt` when
+  /// no receiving date was set), matching how the list groups by day. Each
+  /// day's list merges line items by item (summed quantity and cost value)
+  /// across all receivings that day.
+  Future<Map<String, List<ReceivingDayItem>>> getDailyReceivingItemTotals({
+    required DateTime start,
+    required DateTime endExclusive,
+  }) async {
+    final receivings = await getReceivings();
+    final inWindow = <ReceivingData>[];
+    for (final r in receivings) {
+      final date = r.receivingDate ?? r.createdAt;
+      final day = DateTime(date.year, date.month, date.day);
+      if (!day.isBefore(start) && day.isBefore(endExclusive)) {
+        inWindow.add(r);
+      }
+    }
+    if (inWindow.isEmpty) return {};
+
+    final ids = inWindow.map((r) => r.id).toList();
+    final items = await (_db.select(
+      _db.receivingItem,
+    )..where((ri) => ri.receivingId.isIn(ids))).get();
+
+    final dateById = <String, DateTime>{
+      for (final r in inWindow) r.id: (r.receivingDate ?? r.createdAt),
+    };
+
+    final merged = <String, Map<String, ReceivingDayItem>>{};
+    for (final it in items) {
+      final date = dateById[it.receivingId];
+      if (date == null) continue;
+      final key = '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+      final dayMap = merged.putIfAbsent(key, () => {});
+      final value = (it.costPrice * it.quantity).round();
+      final existing = dayMap[it.itemId];
+      if (existing == null) {
+        dayMap[it.itemId] = ReceivingDayItem(
+          itemId: it.itemId,
+          itemName: it.itemName,
+          quantity: it.quantity,
+          costValue: value,
+          unitSymbol: it.unitSymbol,
+        );
+      } else {
+        dayMap[it.itemId] = ReceivingDayItem(
+          itemId: existing.itemId,
+          itemName: existing.itemName,
+          quantity: existing.quantity + it.quantity,
+          costValue: existing.costValue + value,
+          unitSymbol: existing.unitSymbol,
+        );
+      }
+    }
+
+    return {
+      for (final entry in merged.entries)
+        entry.key: entry.value.values.toList()
+          ..sort((a, b) => b.costValue.compareTo(a.costValue)),
+    };
+  }
+}
+
+/// A merged per-day received-item total: one row per item, summed across a
+/// day's receivings. Cost value is the sum of `costPrice × quantity`
+/// (Birr minor units).
+class ReceivingDayItem {
+  final String itemId;
+  final String itemName;
+  final double quantity;
+  final int costValue;
+  final String unitSymbol;
+
+  ReceivingDayItem({
+    required this.itemId,
+    required this.itemName,
+    required this.quantity,
+    required this.costValue,
+    required this.unitSymbol,
+  });
 }

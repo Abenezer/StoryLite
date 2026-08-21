@@ -336,4 +336,81 @@ class SaleService {
       _db.saleItem,
     )..where((si) => si.saleId.equals(saleId))).get();
   }
+
+  /// Aggregated sold-item totals for non-voided sales within a date window,
+  /// keyed by the sale's calendar day string (`yyyy-MM-dd`). Each day's list
+  /// merges line items by item (summed quantity and revenue) across all active
+  /// sales that day. Voided sales are excluded entirely.
+  Future<Map<String, List<DayItemRow>>> getDailyItemTotals({
+    required DateTime start,
+    required DateTime endExclusive,
+  }) async {
+    final sales = await (_db.select(
+      _db.sale,
+    )..where((s) =>
+        s.saleStatus.isNotValue('voided') &
+        s.createdAt.isBiggerOrEqualValue(start) &
+        s.createdAt.isSmallerThanValue(endExclusive))).get();
+
+    if (sales.isEmpty) return {};
+
+    final saleIds = sales.map((s) => s.id).toList();
+    final items = await (_db.select(_db.saleItem)
+      ..where((si) => si.saleId.isIn(saleIds))).get();
+
+    final saleDateById = <String, DateTime>{
+      for (final s in sales) s.id: s.createdAt,
+    };
+
+    // Merge by (day, itemId).
+    final merged = <String, Map<String, DayItemRow>>{};
+    for (final it in items) {
+      final created = saleDateById[it.saleId];
+      if (created == null) continue;
+      final dayKey = '${created.year}-${created.month.toString().padLeft(2, '0')}-${created.day.toString().padLeft(2, '0')}';
+      final dayMap = merged.putIfAbsent(dayKey, () => {});
+      final existing = dayMap[it.itemId];
+      if (existing == null) {
+        dayMap[it.itemId] = DayItemRow(
+          itemId: it.itemId,
+          itemName: it.itemName,
+          quantity: it.quantity,
+          revenue: it.subtotal,
+          unitSymbol: it.unitSymbol,
+        );
+      } else {
+        dayMap[it.itemId] = DayItemRow(
+          itemId: existing.itemId,
+          itemName: existing.itemName,
+          quantity: existing.quantity + it.quantity,
+          revenue: existing.revenue + it.subtotal,
+          unitSymbol: existing.unitSymbol,
+        );
+      }
+    }
+
+    return {
+      for (final entry in merged.entries)
+        entry.key: entry.value.values.toList()
+          ..sort((a, b) => b.revenue.compareTo(a.revenue)),
+    };
+  }
+}
+
+/// A merged per-day sold-item total: one row per item, summed across a day's
+/// non-voided sales. Revenue is the sum of line subtotals (Birr minor units).
+class DayItemRow {
+  final String itemId;
+  final String itemName;
+  final double quantity;
+  final int revenue;
+  final String unitSymbol;
+
+  DayItemRow({
+    required this.itemId,
+    required this.itemName,
+    required this.quantity,
+    required this.revenue,
+    required this.unitSymbol,
+  });
 }

@@ -6,8 +6,11 @@ import '../../../core/database/database.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
+import '../../../core/utils/qty_format.dart';
 import '../../items/application/item_service.dart';
 import '../application/receiving_service.dart';
+
+enum _ReceivingView { items, receivings }
 
 class ReceivingListScreen extends StatefulWidget {
   const ReceivingListScreen({super.key});
@@ -16,9 +19,19 @@ class ReceivingListScreen extends StatefulWidget {
   State<ReceivingListScreen> createState() => _ReceivingListScreenState();
 }
 
-class _ReceivingListScreenState extends State<ReceivingListScreen> with RouteAware {
+class _ReceivingListScreenState extends State<ReceivingListScreen>
+    with RouteAware {
+  static const int _initialDays = 7;
+  static const int _olderDaysStep = 7;
+
+  _ReceivingView _view = _ReceivingView.items;
   List<ReceivingData> _receivings = [];
-  final Map<String, int> _receivingTotals = {};
+  Map<String, List<ReceivingDayItem>> _dailyTotals = {};
+  Map<String, List<ReceivingItemData>> _windowItems = {};
+  Set<String> _expandedDays = {};
+  final _collapsedReceivingIds = <String>{};
+  int _daysVisible = _initialDays;
+  bool _showZeroReceivingsDays = true;
   bool _loading = true;
   RouteObserver<ModalRoute>? _routeObserver;
 
@@ -37,56 +50,94 @@ class _ReceivingListScreenState extends State<ReceivingListScreen> with RouteAwa
 
   @override
   void didPopNext() {
-    _loadReceivings();
+    _reload();
   }
 
   @override
   void initState() {
     super.initState();
-    _loadReceivings();
-  }
-
-  Future<void> _loadReceivings() async {
-    final db = context.read<AppDatabase>();
-    final outboxService = OutboxService(db);
-    final receivingService =
-        ReceivingService(db, outboxService, ItemService(db));
-
-    final receivings = await receivingService.getReceivings();
-
-    final totals = <String, int>{};
-    for (final receiving in receivings) {
-      final items = await receivingService.getReceivingItems(receiving.id);
-      final sum = items.fold<int>(0, (acc, it) => acc + (it.costPrice * it.quantity).round());
-      totals[receiving.id] = sum;
-    }
-
-    if (mounted) {
-      setState(() {
-        _receivings = receivings;
-        _receivingTotals..clear()..addAll(totals);
-        _loading = false;
-      });
-    }
+    // The initial rolling week is expanded by default; older days land collapsed.
+    _expandedDays = {for (final d in _windowDays()) _dayKey(d)};
+    _reload();
   }
 
   static String _dayKey(DateTime dt) {
     return '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
   }
 
-  List<_DayGroup<ReceivingData>> _groupByDay() {
-    final groups = <String, List<ReceivingData>>{};
-    final order = <String>[];
-    for (final receiving in _receivings) {
-      final date = receiving.receivingDate ?? receiving.createdAt;
-      final key = _dayKey(date);
-      if (!groups.containsKey(key)) {
-        groups[key] = [];
-        order.add(key);
-      }
-      groups[key]!.add(receiving);
+  DateTime _attributedDate(ReceivingData r) => r.receivingDate ?? r.createdAt;
+
+  /// Calendar days of the visible window, newest first.
+  List<DateTime> _windowDays() {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    return List.generate(_daysVisible, (i) => today.subtract(Duration(days: i)));
+  }
+
+  (DateTime, DateTime) _windowRange() {
+    final days = _windowDays();
+    final start = DateTime(days.last.year, days.last.month, days.last.day);
+    final today = days.first;
+    final endExclusive = DateTime(today.year, today.month, today.day)
+        .add(const Duration(days: 1));
+    return (start, endExclusive);
+  }
+
+  Iterable<ReceivingData> _receivingsInWindow() {
+    final (start, endExclusive) = _windowRange();
+    return _receivings.where((r) {
+      final d = _attributedDate(r);
+      final day = DateTime(d.year, d.month, d.day);
+      return !day.isBefore(start) && day.isBefore(endExclusive);
+    });
+  }
+
+  Future<void> _reload() async {
+    final db = context.read<AppDatabase>();
+    final receivingService =
+        ReceivingService(db, OutboxService(db), ItemService(db));
+
+    final receivings = await receivingService.getReceivings();
+    final totals = await receivingService.getDailyReceivingItemTotals(
+      start: _windowRange().$1,
+      endExclusive: _windowRange().$2,
+    );
+    final ids = _receivingsInWindow().map((r) => r.id).toList();
+    final windowItems = await receivingService.getReceivingItemsForIds(ids);
+
+    if (mounted) {
+      setState(() {
+        _receivings = receivings;
+        _dailyTotals = totals;
+        _windowItems = windowItems;
+        _loading = false;
+      });
     }
-    return order.map((key) => _DayGroup(key, groups[key]!)).toList();
+  }
+
+  Future<void> _showOlderDays() async {
+    setState(() => _daysVisible += _olderDaysStep);
+    final db = context.read<AppDatabase>();
+    final receivingService =
+        ReceivingService(db, OutboxService(db), ItemService(db));
+    final totals = await receivingService.getDailyReceivingItemTotals(
+      start: _windowRange().$1,
+      endExclusive: _windowRange().$2,
+    );
+    final ids = _receivingsInWindow().map((r) => r.id).toList();
+    final windowItems = await receivingService.getReceivingItemsForIds(ids);
+    if (mounted) {
+      setState(() {
+        _dailyTotals = totals;
+        _windowItems = windowItems;
+      });
+    }
+  }
+
+  void _toggleDay(String key) {
+    setState(() {
+      if (!_expandedDays.add(key)) _expandedDays.remove(key);
+    });
   }
 
   @override
@@ -99,7 +150,8 @@ class _ReceivingListScreenState extends State<ReceivingListScreen> with RouteAwa
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('No receiving yet', style: Theme.of(context).textTheme.titleMedium),
+            Text('No receiving yet',
+                style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             Text('Received items will appear here',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -109,14 +161,54 @@ class _ReceivingListScreenState extends State<ReceivingListScreen> with RouteAwa
         ),
       );
     } else {
-      final groups = _groupByDay();
-      content = ListView(
+      content = Column(
         children: [
-          for (final group in groups) ...[
-            _buildDayHeader(context, group),
-            for (final receiving in group.items) _buildReceivingRow(context, receiving),
-            const Divider(height: 8),
-          ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            child: SegmentedButton<_ReceivingView>(
+              segments: const [
+                ButtonSegment(
+                  value: _ReceivingView.items,
+                  icon: Icon(Icons.shopping_basket_outlined),
+                  label: Text('Items'),
+                ),
+                ButtonSegment(
+                  value: _ReceivingView.receivings,
+                  icon: Icon(Icons.inventory_2),
+                  label: Text('Receivings'),
+                ),
+              ],
+              selected: {_view},
+              onSelectionChanged: (sel) => setState(() => _view = sel.first),
+              showSelectedIcon: false,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                FilterChip(
+                  avatar: Icon(
+                    _showZeroReceivingsDays
+                        ? Icons.visibility
+                        : Icons.visibility_off,
+                    size: 18,
+                  ),
+                  label: const Text('Show zero-receiving days'),
+                  selected: _showZeroReceivingsDays,
+                  onSelected: (v) =>
+                      setState(() => _showZeroReceivingsDays = v),
+                  visualDensity: VisualDensity.compact,
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: _view == _ReceivingView.items
+                ? _buildItemsList()
+                : _buildReceivingsList(),
+          ),
         ],
       );
     }
@@ -138,52 +230,264 @@ class _ReceivingListScreenState extends State<ReceivingListScreen> with RouteAwa
     );
   }
 
-  Widget _buildDayHeader(BuildContext context, _DayGroup<ReceivingData> group) {
-    final date = group.items.first.receivingDate ?? group.items.first.createdAt;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      child: Text(
-        formatDayHeader(context, date),
-        style: const TextStyle(fontWeight: FontWeight.bold),
+  // ---- Items view: per-day aggregated received items ----
+
+  Widget _buildItemsList() {
+    final days = _windowDays().where((day) {
+      if (_showZeroReceivingsDays) return true;
+      final rows = _dailyTotals[_dayKey(day)] ?? const <ReceivingDayItem>[];
+      return rows.isNotEmpty;
+    }).toList();
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 88),
+      children: [
+        for (final day in days) ...[
+          _buildItemsDay(context, day),
+          const Divider(height: 8),
+        ],
+        _buildShowOlder(context),
+      ],
+    );
+  }
+
+  Widget _buildItemsDay(BuildContext context, DateTime day) {
+    final key = _dayKey(day);
+    final rows = _dailyTotals[key] ?? const <ReceivingDayItem>[];
+    final value = rows.fold<int>(0, (sum, r) => sum + r.costValue);
+    final expanded = _expandedDays.contains(key);
+    return _DayGroup(
+      expanded: expanded,
+      onToggle: () => _toggleDay(key),
+      title: formatDayHeader(context, day),
+      summary:
+          '${rows.length} item${rows.length == 1 ? '' : 's'}  ·  ${formatEtb(value)}',
+      children: rows.isEmpty
+          ? [
+              Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Text(
+                  'No receiving',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                ),
+              ),
+            ]
+          : [
+              for (final row in rows) _buildItemRow(context, row),
+            ],
+    );
+  }
+
+  Widget _buildItemRow(BuildContext context, ReceivingDayItem row) {
+    return ListTile(
+      dense: true,
+      title: Text(row.itemName),
+      trailing: Text(
+        '${formatQty(row.quantity)} ${row.unitSymbol}  ·  ${formatEtb(row.costValue)}',
+        style: Theme.of(context).textTheme.bodyMedium,
       ),
     );
   }
 
-  Widget _buildReceivingRow(BuildContext context, ReceivingData receiving) {
-    final time = formatTime(receiving.receivingDate ?? receiving.createdAt);
-    final total = _receivingTotals[receiving.id] ?? 0;
-    final notes = receiving.notes;
+  // ---- Receivings view: per-document list, each expandable to line items ----
 
-    final List<String> lines = [time];
+  Widget _buildReceivingsList() {
+    final days = _windowDays().where((day) {
+      if (_showZeroReceivingsDays) return true;
+      final key = _dayKey(day);
+      return _receivings.any((r) => _dayKey(_attributedDate(r)) == key);
+    }).toList();
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 88),
+      children: [
+        for (final day in days) ...[
+          _buildReceivingsDay(context, day),
+          const Divider(height: 8),
+        ],
+        _buildShowOlder(context),
+      ],
+    );
+  }
+
+  Widget _buildReceivingsDay(BuildContext context, DateTime day) {
+    final key = _dayKey(day);
+    final dayReceivings = _receivings
+        .where((r) => _dayKey(_attributedDate(r)) == key)
+        .toList();
+    final total = dayReceivings.fold<int>(
+        0, (sum, r) => sum + _docTotal(r));
+    final expanded = _expandedDays.contains(key);
+
+    return _DayGroup(
+      expanded: expanded,
+      onToggle: () => _toggleDay(key),
+      title: formatDayHeader(context, day),
+      summary:
+          '${dayReceivings.length} receiving${dayReceivings.length == 1 ? '' : 's'}  ·  ${formatEtb(total)}',
+      children: dayReceivings.isEmpty
+          ? [
+              Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Text(
+                  'No receiving',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                ),
+              ),
+            ]
+          : [for (final r in dayReceivings) _buildReceivingRow(context, r)],
+    );
+  }
+
+  int _docTotal(ReceivingData receiving) {
+    final items = _windowItems[receiving.id] ?? const <ReceivingItemData>[];
+    return items.fold<int>(0, (sum, it) => sum + (it.costPrice * it.quantity).round());
+  }
+
+  Widget _buildReceivingRow(BuildContext context, ReceivingData receiving) {
+    final time = formatTime(_attributedDate(receiving));
+    final total = _docTotal(receiving);
+    final notes = receiving.notes;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final items = _windowItems[receiving.id] ?? const <ReceivingItemData>[];
+    final hasItems = items.isNotEmpty;
+    final expanded = hasItems && !_collapsedReceivingIds.contains(receiving.id);
+
+    final List<String> lines = [receiving.refNo, time];
     if (notes != null && notes.trim().isNotEmpty) {
       lines.add(notes.replaceAll('\n', ' · '));
     }
 
-    return ListTile(
-      leading: CircleAvatar(
-        backgroundColor: Colors.teal.shade100,
-        child: Icon(Icons.inventory_2, color: Colors.teal.shade800),
+    return Column(
+      children: [
+        ListTile(
+          onTap: () => context.push('/receiving/${receiving.id}'),
+          leading: CircleAvatar(
+            backgroundColor: isDark
+                ? Colors.teal.shade900.withValues(alpha: 0.45)
+                : Colors.teal.shade100,
+            child: Icon(Icons.inventory_2,
+                color: isDark ? Colors.teal.shade300 : Colors.teal.shade800),
+          ),
+          title: Text(
+            formatEtb(total),
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          subtitle: Text(lines.join(' · '),
+              maxLines: 2, overflow: TextOverflow.ellipsis),
+          trailing: IconButton(
+            tooltip: expanded ? 'Hide items' : 'Show items',
+            icon: Icon(expanded ? Icons.expand_less : Icons.expand_more),
+            onPressed: () {
+              setState(() {
+                if (expanded) {
+                  _collapsedReceivingIds.add(receiving.id);
+                } else {
+                  _collapsedReceivingIds.remove(receiving.id);
+                }
+              });
+            },
+          ),
+        ),
+        if (expanded && hasItems)
+          Padding(
+            padding: const EdgeInsets.only(left: 16, right: 16, bottom: 8),
+            child: Column(
+              children: [
+                for (final item in items)
+                  ListTile(
+                    dense: true,
+                    contentPadding: const EdgeInsets.only(left: 72),
+                    title: Text(item.itemName),
+                    subtitle: Text(
+                      '${formatQty(item.quantity)} ${item.unitSymbol} x '
+                      '${formatEtb(item.costPrice)}',
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildShowOlder(BuildContext context) {
+    final (start, _) = _windowRange();
+    final hasOlder = _receivings.any((r) {
+      final d = _attributedDate(r);
+      final day = DateTime(d.year, d.month, d.day);
+      return day.isBefore(start);
+    });
+    if (!hasOlder) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Center(
+        child: TextButton.icon(
+          onPressed: _showOlderDays,
+          icon: const Icon(Icons.expand_more),
+          label: const Text('Show older days'),
+        ),
       ),
-      title: Text(
-        receiving.refNo,
-        style: const TextStyle(fontWeight: FontWeight.w600),
-      ),
-      subtitle: Text(lines.join('\n'), maxLines: 2, overflow: TextOverflow.ellipsis),
-      trailing: Text(
-        formatEtb(total),
-        style: const TextStyle(fontWeight: FontWeight.w600),
-      ),
-      onTap: () => context.push('/receiving/${receiving.id}'),
     );
   }
 }
 
-/// A group of items sharing the same calendar day.
-class _DayGroup<T> {
-  final String key;
-  final List<T> items;
+/// A day group header plus its (conditionally rendered) children.
+/// Expansion state is owned by the parent for default-open control.
+class _DayGroup extends StatelessWidget {
+  final bool expanded;
+  final VoidCallback onToggle;
+  final String title;
+  final String summary;
+  final List<Widget> children;
 
-  _DayGroup(this.key, this.items);
+  const _DayGroup({
+    required this.expanded,
+    required this.onToggle,
+    required this.title,
+    required this.summary,
+    required this.children,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        InkWell(
+          onTap: onToggle,
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            child: Row(
+              children: [
+                Icon(
+                  expanded ? Icons.expand_less : Icons.expand_more,
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                Text(
+                  summary,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (expanded) ...children,
+      ],
+    );
+  }
 }
