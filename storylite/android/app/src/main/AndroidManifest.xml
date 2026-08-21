@@ -1,4 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The Shorebird updater checks for patches on launch (ADR-0012). That
+         check is the single network call the offline-first app makes: it
+         runs on a background thread, is non-blocking, and fails silently
+         when offline. It never reads or writes business data. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="StoryLite"
         android:name="${applicationName}"

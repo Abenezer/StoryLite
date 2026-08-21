@@ -331,5 +331,11 @@
       "id": {"type": "int"}
     }
   },
-  "version": "Version"
+  "version": "Version",
+  "patchNumber": "Patch {number}",
+  "@patchNumber": {
+    "placeholders": {
+      "number": {"type": "int"}
+    }
+  }
 }

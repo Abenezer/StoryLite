@@ -1437,6 +1437,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Version'**
   String get version;
+
+  /// No description provided for @patchNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Patch {number}'**
+  String patchNumber(int number);
 }
 
 class _AppLocalizationsDelegate

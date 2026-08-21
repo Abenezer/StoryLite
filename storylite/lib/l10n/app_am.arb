@@ -321,5 +321,11 @@
   "noActivityYet": "እስካሁን እንቅስቃሴ የለም",
   "noActivityMatches": "ከዚህ ማጣሪያ ጋር የሚስማማ እንቅስቃሴ የለም",
   "deviceLabel": "መሣሪያ {id}",
-  "version": "ስሪት"
+  "version": "ስሪት",
+  "patchNumber": "ፓች {number}",
+  "@patchNumber": {
+    "placeholders": {
+      "number": {"type": "int"}
+    }
+  }
 }

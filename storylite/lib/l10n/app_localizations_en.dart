@@ -767,4 +767,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get version => 'Version';
+
+  @override
+  String patchNumber(int number) {
+    return 'Patch $number';
+  }
 }

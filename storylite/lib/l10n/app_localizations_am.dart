@@ -765,4 +765,9 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get version => 'ስሪት';
+
+  @override
+  String patchNumber(int number) {
+    return 'ፓች $number';
+  }
 }

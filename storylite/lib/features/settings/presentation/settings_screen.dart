@@ -4,13 +4,20 @@ import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/locale_provider.dart';
 import '../../../core/services/theme_provider.dart';
+import '../../../core/services/update_info.dart';
 import '../../../core/utils/app_info.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../onboarding/application/onboarding_service.dart';
 import '../../../core/services/auth_service.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, this.updateInfoSource});
+
+  /// Read-only Shorebird patch info; injectable for tests.
+  ///
+  /// Defaults to the platform-appropriate implementation (a no-op stub on
+  /// web, see ADR-0012).
+  final UpdateInfoSource? updateInfoSource;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -19,6 +26,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   StoreData? _store;
   int _deviceId = 1;
+  int? _patchNumber;
   bool _loading = true;
 
   @override
@@ -35,10 +43,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final stores = await db.select(db.store).get();
     final deviceId = await onboardingService.getDeviceId();
 
+    // Reads the Shorebird patch already installed by the engine; never
+    // throws, never blocks (web/debug/non-Shorebird builds return null).
+    final updateInfo = widget.updateInfoSource ?? createUpdateInfoSource();
+    final patchNumber = await updateInfo.currentPatchNumber();
+
     if (mounted) {
       setState(() {
         _store = stores.firstOrNull;
         _deviceId = deviceId;
+        _patchNumber = patchNumber;
         _loading = false;
       });
     }
@@ -195,7 +209,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: ListTile(
             leading: const Icon(Icons.info_outline),
             title: Text(l10n.version),
-            subtitle: Text(AppInfo.versionLabel),
+            // Read-only build info: app version plus the Shorebird patch
+            // number when one is installed. No check button — updates are
+            // automatic (ADR-0012).
+            subtitle: Text(
+              _patchNumber == null
+                  ? AppInfo.versionLabel
+                  : '${AppInfo.versionLabel} · ${l10n.patchNumber(_patchNumber!)}',
+            ),
           ),
         ),
       ],
