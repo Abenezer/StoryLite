@@ -44,7 +44,9 @@ jobs:
           $raw = (Select-String -Path pubspec.yaml -Pattern '^version:\s*(.+?)\s*$').Matches[0].Groups[1].Value
           $parts = ($raw -split '\+') + '0'
           $vi = "$($parts[0]).$($parts[1])"
-          & $makensis /DVERSION=$vi "/DSRC=build\windows\x64\runner\Release" "/DOUT=StoryLite-$raw-setup.exe" windows\installer.nsi
+          $src = (Resolve-Path build\windows\x64\runner\Release).Path
+          $out = Join-Path (Get-Location).Path "StoryLite-$raw-setup.exe"
+          & $makensis /DVERSION=$vi "/DSRC=$src" "/DOUT=$out" windows\installer.nsi
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload portable artifact
