@@ -29,10 +29,36 @@ jobs:
       - name: Bundle release
         run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath StoryLite-windows-x64.zip
 
-      - name: Upload artifact
+      - name: Build NSIS installer
+        shell: pwsh
+        run: |
+          $makensis = (Get-Command makensis -ErrorAction SilentlyContinue).Source
+          if (-not $makensis -or -not (Test-Path $makensis)) {
+            $cand = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+            if (Test-Path $cand) { $makensis = $cand }
+          }
+          if (-not $makensis -or -not (Test-Path $makensis)) {
+            choco install nsis -y --no-progress
+            $makensis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          }
+          $raw = (Select-String -Path pubspec.yaml -Pattern '^version:\s*(.+?)\s*$').Matches[0].Groups[1].Value
+          $parts = ($raw -split '\+') + '0'
+          $vi = "$($parts[0]).$($parts[1])"
+          & $makensis /DVERSION=$vi "/DSRC=build\windows\x64\runner\Release" "/DOUT=StoryLite-$raw-setup.exe" windows\installer.nsi
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload portable artifact
         uses: actions/upload-artifact@v4
         with:
           name: StoryLite-windows-x64
           path: storylite/StoryLite-windows-x64.zip
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: StoryLite-windows-installer
+          path: storylite/StoryLite-*-setup.exe
           if-no-files-found: error
           retention-days: 14

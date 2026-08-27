@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'route_observer.dart';
 import '../core/database/database.dart';
 import '../core/services/session_provider.dart';
+import '../core/services/window_title.dart';
 import '../features/dashboard/application/activity_summary_service.dart';
 import '../features/dashboard/application/dashboard_period.dart';
 import '../l10n/app_localizations.dart';
@@ -66,7 +67,7 @@ class _ScaffoldWithSidebarState extends State<ScaffoldWithSidebar>
 
   @override
   void didPopNext() {
-    _loadCounts();
+    _loadPreferences();
   }
 
   Future<void> _loadPreferences() async {
@@ -81,6 +82,12 @@ class _ScaffoldWithSidebarState extends State<ScaffoldWithSidebar>
         _storeName = store?.name;
       });
     }
+    final storeName = store?.name;
+    await setWindowTitle(
+      storeName == null || storeName.isEmpty
+          ? 'StoryLite'
+          : '$storeName StoryLite',
+    );
     _loadCounts();
   }
 

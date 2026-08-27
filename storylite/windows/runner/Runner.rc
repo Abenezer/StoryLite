@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.truwrk" "\0"
-            VALUE "FileDescription", "storylite" "\0"
+            VALUE "FileDescription", "StoryLite" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "storylite" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.truwrk. All rights reserved." "\0"
             VALUE "OriginalFilename", "storylite.exe" "\0"
-            VALUE "ProductName", "storylite" "\0"
+            VALUE "ProductName", "StoryLite" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
