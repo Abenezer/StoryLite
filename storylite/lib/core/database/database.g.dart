@@ -10475,6 +10475,516 @@ class StockCountItemCompanion extends UpdateCompanion<StockCountItemData> {
   }
 }
 
+class $SnapshotStampTable extends SnapshotStamp
+    with TableInfo<$SnapshotStampTable, SnapshotStampData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SnapshotStampTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _storeNameMeta = const VerificationMeta(
+    'storeName',
+  );
+  @override
+  late final GeneratedColumn<String> storeName = GeneratedColumn<String>(
+    'store_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _appVersionMeta = const VerificationMeta(
+    'appVersion',
+  );
+  @override
+  late final GeneratedColumn<String> appVersion = GeneratedColumn<String>(
+    'app_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _schemaVersionMeta = const VerificationMeta(
+    'schemaVersion',
+  );
+  @override
+  late final GeneratedColumn<int> schemaVersion = GeneratedColumn<int>(
+    'schema_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _capturedAtMeta = const VerificationMeta(
+    'capturedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> capturedAt = GeneratedColumn<DateTime>(
+    'captured_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    storeName,
+    deviceId,
+    appVersion,
+    schemaVersion,
+    kind,
+    capturedAt,
+    note,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'app_info';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SnapshotStampData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('store_name')) {
+      context.handle(
+        _storeNameMeta,
+        storeName.isAcceptableOrUnknown(data['store_name']!, _storeNameMeta),
+      );
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    }
+    if (data.containsKey('app_version')) {
+      context.handle(
+        _appVersionMeta,
+        appVersion.isAcceptableOrUnknown(data['app_version']!, _appVersionMeta),
+      );
+    }
+    if (data.containsKey('schema_version')) {
+      context.handle(
+        _schemaVersionMeta,
+        schemaVersion.isAcceptableOrUnknown(
+          data['schema_version']!,
+          _schemaVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    }
+    if (data.containsKey('captured_at')) {
+      context.handle(
+        _capturedAtMeta,
+        capturedAt.isAcceptableOrUnknown(data['captured_at']!, _capturedAtMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SnapshotStampData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SnapshotStampData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      storeName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}store_name'],
+      ),
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      ),
+      appVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}app_version'],
+      ),
+      schemaVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}schema_version'],
+      ),
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      ),
+      capturedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}captured_at'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+    );
+  }
+
+  @override
+  $SnapshotStampTable createAlias(String alias) {
+    return $SnapshotStampTable(attachedDatabase, alias);
+  }
+}
+
+class SnapshotStampData extends DataClass
+    implements Insertable<SnapshotStampData> {
+  final int id;
+  final String? storeName;
+  final String? deviceId;
+  final String? appVersion;
+  final int? schemaVersion;
+  final String? kind;
+  final DateTime? capturedAt;
+  final String? note;
+  const SnapshotStampData({
+    required this.id,
+    this.storeName,
+    this.deviceId,
+    this.appVersion,
+    this.schemaVersion,
+    this.kind,
+    this.capturedAt,
+    this.note,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || storeName != null) {
+      map['store_name'] = Variable<String>(storeName);
+    }
+    if (!nullToAbsent || deviceId != null) {
+      map['device_id'] = Variable<String>(deviceId);
+    }
+    if (!nullToAbsent || appVersion != null) {
+      map['app_version'] = Variable<String>(appVersion);
+    }
+    if (!nullToAbsent || schemaVersion != null) {
+      map['schema_version'] = Variable<int>(schemaVersion);
+    }
+    if (!nullToAbsent || kind != null) {
+      map['kind'] = Variable<String>(kind);
+    }
+    if (!nullToAbsent || capturedAt != null) {
+      map['captured_at'] = Variable<DateTime>(capturedAt);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    return map;
+  }
+
+  SnapshotStampCompanion toCompanion(bool nullToAbsent) {
+    return SnapshotStampCompanion(
+      id: Value(id),
+      storeName: storeName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(storeName),
+      deviceId: deviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceId),
+      appVersion: appVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(appVersion),
+      schemaVersion: schemaVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(schemaVersion),
+      kind: kind == null && nullToAbsent ? const Value.absent() : Value(kind),
+      capturedAt: capturedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(capturedAt),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+    );
+  }
+
+  factory SnapshotStampData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SnapshotStampData(
+      id: serializer.fromJson<int>(json['id']),
+      storeName: serializer.fromJson<String?>(json['storeName']),
+      deviceId: serializer.fromJson<String?>(json['deviceId']),
+      appVersion: serializer.fromJson<String?>(json['appVersion']),
+      schemaVersion: serializer.fromJson<int?>(json['schemaVersion']),
+      kind: serializer.fromJson<String?>(json['kind']),
+      capturedAt: serializer.fromJson<DateTime?>(json['capturedAt']),
+      note: serializer.fromJson<String?>(json['note']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'storeName': serializer.toJson<String?>(storeName),
+      'deviceId': serializer.toJson<String?>(deviceId),
+      'appVersion': serializer.toJson<String?>(appVersion),
+      'schemaVersion': serializer.toJson<int?>(schemaVersion),
+      'kind': serializer.toJson<String?>(kind),
+      'capturedAt': serializer.toJson<DateTime?>(capturedAt),
+      'note': serializer.toJson<String?>(note),
+    };
+  }
+
+  SnapshotStampData copyWith({
+    int? id,
+    Value<String?> storeName = const Value.absent(),
+    Value<String?> deviceId = const Value.absent(),
+    Value<String?> appVersion = const Value.absent(),
+    Value<int?> schemaVersion = const Value.absent(),
+    Value<String?> kind = const Value.absent(),
+    Value<DateTime?> capturedAt = const Value.absent(),
+    Value<String?> note = const Value.absent(),
+  }) => SnapshotStampData(
+    id: id ?? this.id,
+    storeName: storeName.present ? storeName.value : this.storeName,
+    deviceId: deviceId.present ? deviceId.value : this.deviceId,
+    appVersion: appVersion.present ? appVersion.value : this.appVersion,
+    schemaVersion: schemaVersion.present
+        ? schemaVersion.value
+        : this.schemaVersion,
+    kind: kind.present ? kind.value : this.kind,
+    capturedAt: capturedAt.present ? capturedAt.value : this.capturedAt,
+    note: note.present ? note.value : this.note,
+  );
+  SnapshotStampData copyWithCompanion(SnapshotStampCompanion data) {
+    return SnapshotStampData(
+      id: data.id.present ? data.id.value : this.id,
+      storeName: data.storeName.present ? data.storeName.value : this.storeName,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      appVersion: data.appVersion.present
+          ? data.appVersion.value
+          : this.appVersion,
+      schemaVersion: data.schemaVersion.present
+          ? data.schemaVersion.value
+          : this.schemaVersion,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      capturedAt: data.capturedAt.present
+          ? data.capturedAt.value
+          : this.capturedAt,
+      note: data.note.present ? data.note.value : this.note,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SnapshotStampData(')
+          ..write('id: $id, ')
+          ..write('storeName: $storeName, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('appVersion: $appVersion, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('kind: $kind, ')
+          ..write('capturedAt: $capturedAt, ')
+          ..write('note: $note')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    storeName,
+    deviceId,
+    appVersion,
+    schemaVersion,
+    kind,
+    capturedAt,
+    note,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SnapshotStampData &&
+          other.id == this.id &&
+          other.storeName == this.storeName &&
+          other.deviceId == this.deviceId &&
+          other.appVersion == this.appVersion &&
+          other.schemaVersion == this.schemaVersion &&
+          other.kind == this.kind &&
+          other.capturedAt == this.capturedAt &&
+          other.note == this.note);
+}
+
+class SnapshotStampCompanion extends UpdateCompanion<SnapshotStampData> {
+  final Value<int> id;
+  final Value<String?> storeName;
+  final Value<String?> deviceId;
+  final Value<String?> appVersion;
+  final Value<int?> schemaVersion;
+  final Value<String?> kind;
+  final Value<DateTime?> capturedAt;
+  final Value<String?> note;
+  const SnapshotStampCompanion({
+    this.id = const Value.absent(),
+    this.storeName = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.appVersion = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.capturedAt = const Value.absent(),
+    this.note = const Value.absent(),
+  });
+  SnapshotStampCompanion.insert({
+    this.id = const Value.absent(),
+    this.storeName = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.appVersion = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.capturedAt = const Value.absent(),
+    this.note = const Value.absent(),
+  });
+  static Insertable<SnapshotStampData> custom({
+    Expression<int>? id,
+    Expression<String>? storeName,
+    Expression<String>? deviceId,
+    Expression<String>? appVersion,
+    Expression<int>? schemaVersion,
+    Expression<String>? kind,
+    Expression<DateTime>? capturedAt,
+    Expression<String>? note,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (storeName != null) 'store_name': storeName,
+      if (deviceId != null) 'device_id': deviceId,
+      if (appVersion != null) 'app_version': appVersion,
+      if (schemaVersion != null) 'schema_version': schemaVersion,
+      if (kind != null) 'kind': kind,
+      if (capturedAt != null) 'captured_at': capturedAt,
+      if (note != null) 'note': note,
+    });
+  }
+
+  SnapshotStampCompanion copyWith({
+    Value<int>? id,
+    Value<String?>? storeName,
+    Value<String?>? deviceId,
+    Value<String?>? appVersion,
+    Value<int?>? schemaVersion,
+    Value<String?>? kind,
+    Value<DateTime?>? capturedAt,
+    Value<String?>? note,
+  }) {
+    return SnapshotStampCompanion(
+      id: id ?? this.id,
+      storeName: storeName ?? this.storeName,
+      deviceId: deviceId ?? this.deviceId,
+      appVersion: appVersion ?? this.appVersion,
+      schemaVersion: schemaVersion ?? this.schemaVersion,
+      kind: kind ?? this.kind,
+      capturedAt: capturedAt ?? this.capturedAt,
+      note: note ?? this.note,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (storeName.present) {
+      map['store_name'] = Variable<String>(storeName.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (appVersion.present) {
+      map['app_version'] = Variable<String>(appVersion.value);
+    }
+    if (schemaVersion.present) {
+      map['schema_version'] = Variable<int>(schemaVersion.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (capturedAt.present) {
+      map['captured_at'] = Variable<DateTime>(capturedAt.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SnapshotStampCompanion(')
+          ..write('id: $id, ')
+          ..write('storeName: $storeName, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('appVersion: $appVersion, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('kind: $kind, ')
+          ..write('capturedAt: $capturedAt, ')
+          ..write('note: $note')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -10504,6 +11014,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CashCountTable cashCount = $CashCountTable(this);
   late final $StockCountTable stockCount = $StockCountTable(this);
   late final $StockCountItemTable stockCountItem = $StockCountItemTable(this);
+  late final $SnapshotStampTable snapshotStamp = $SnapshotStampTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -10531,6 +11042,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     cashCount,
     stockCount,
     stockCountItem,
+    snapshotStamp,
   ];
 }
 
@@ -15937,6 +16449,267 @@ typedef $$StockCountItemTableProcessedTableManager =
       StockCountItemData,
       PrefetchHooks Function()
     >;
+typedef $$SnapshotStampTableCreateCompanionBuilder =
+    SnapshotStampCompanion Function({
+      Value<int> id,
+      Value<String?> storeName,
+      Value<String?> deviceId,
+      Value<String?> appVersion,
+      Value<int?> schemaVersion,
+      Value<String?> kind,
+      Value<DateTime?> capturedAt,
+      Value<String?> note,
+    });
+typedef $$SnapshotStampTableUpdateCompanionBuilder =
+    SnapshotStampCompanion Function({
+      Value<int> id,
+      Value<String?> storeName,
+      Value<String?> deviceId,
+      Value<String?> appVersion,
+      Value<int?> schemaVersion,
+      Value<String?> kind,
+      Value<DateTime?> capturedAt,
+      Value<String?> note,
+    });
+
+class $$SnapshotStampTableFilterComposer
+    extends Composer<_$AppDatabase, $SnapshotStampTable> {
+  $$SnapshotStampTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get storeName => $composableBuilder(
+    column: $table.storeName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get appVersion => $composableBuilder(
+    column: $table.appVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get capturedAt => $composableBuilder(
+    column: $table.capturedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SnapshotStampTableOrderingComposer
+    extends Composer<_$AppDatabase, $SnapshotStampTable> {
+  $$SnapshotStampTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get storeName => $composableBuilder(
+    column: $table.storeName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get appVersion => $composableBuilder(
+    column: $table.appVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get capturedAt => $composableBuilder(
+    column: $table.capturedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SnapshotStampTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SnapshotStampTable> {
+  $$SnapshotStampTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get storeName =>
+      $composableBuilder(column: $table.storeName, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<String> get appVersion => $composableBuilder(
+    column: $table.appVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get capturedAt => $composableBuilder(
+    column: $table.capturedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+}
+
+class $$SnapshotStampTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SnapshotStampTable,
+          SnapshotStampData,
+          $$SnapshotStampTableFilterComposer,
+          $$SnapshotStampTableOrderingComposer,
+          $$SnapshotStampTableAnnotationComposer,
+          $$SnapshotStampTableCreateCompanionBuilder,
+          $$SnapshotStampTableUpdateCompanionBuilder,
+          (
+            SnapshotStampData,
+            BaseReferences<
+              _$AppDatabase,
+              $SnapshotStampTable,
+              SnapshotStampData
+            >,
+          ),
+          SnapshotStampData,
+          PrefetchHooks Function()
+        > {
+  $$SnapshotStampTableTableManager(_$AppDatabase db, $SnapshotStampTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SnapshotStampTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SnapshotStampTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SnapshotStampTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String?> storeName = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<String?> appVersion = const Value.absent(),
+                Value<int?> schemaVersion = const Value.absent(),
+                Value<String?> kind = const Value.absent(),
+                Value<DateTime?> capturedAt = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+              }) => SnapshotStampCompanion(
+                id: id,
+                storeName: storeName,
+                deviceId: deviceId,
+                appVersion: appVersion,
+                schemaVersion: schemaVersion,
+                kind: kind,
+                capturedAt: capturedAt,
+                note: note,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String?> storeName = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<String?> appVersion = const Value.absent(),
+                Value<int?> schemaVersion = const Value.absent(),
+                Value<String?> kind = const Value.absent(),
+                Value<DateTime?> capturedAt = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+              }) => SnapshotStampCompanion.insert(
+                id: id,
+                storeName: storeName,
+                deviceId: deviceId,
+                appVersion: appVersion,
+                schemaVersion: schemaVersion,
+                kind: kind,
+                capturedAt: capturedAt,
+                note: note,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SnapshotStampTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SnapshotStampTable,
+      SnapshotStampData,
+      $$SnapshotStampTableFilterComposer,
+      $$SnapshotStampTableOrderingComposer,
+      $$SnapshotStampTableAnnotationComposer,
+      $$SnapshotStampTableCreateCompanionBuilder,
+      $$SnapshotStampTableUpdateCompanionBuilder,
+      (
+        SnapshotStampData,
+        BaseReferences<_$AppDatabase, $SnapshotStampTable, SnapshotStampData>,
+      ),
+      SnapshotStampData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -15981,4 +16754,6 @@ class $AppDatabaseManager {
       $$StockCountTableTableManager(_db, _db.stockCount);
   $$StockCountItemTableTableManager get stockCountItem =>
       $$StockCountItemTableTableManager(_db, _db.stockCountItem);
+  $$SnapshotStampTableTableManager get snapshotStamp =>
+      $$SnapshotStampTableTableManager(_db, _db.snapshotStamp);
 }

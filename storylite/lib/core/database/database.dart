@@ -31,6 +31,7 @@ part 'database.g.dart';
   CashCount,
   StockCount,
   StockCountItem,
+  SnapshotStamp,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
@@ -44,7 +45,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration {
@@ -67,6 +68,14 @@ class AppDatabase extends _$AppDatabase {
             await customStatement('DROP TABLE IF EXISTS "$name"');
           }
 
+          await m.createAll();
+        }
+
+        // v10 added the app_info snapshot stamp for the Data Vault
+        // (ADR-0014). Additive on purpose — createAll only creates missing
+        // tables, so existing data survives (see ADR-0014: a wipe here would
+        // destroy what the vault exists to protect).
+        if (from < 10) {
           await m.createAll();
         }
       },

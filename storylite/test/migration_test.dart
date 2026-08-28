@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
@@ -73,9 +75,9 @@ Database _openV3Database() {
   return sqlite;
 }
 
-/// The table names the v9 schema defines. Anything not in this list is legacy
-/// and must be dropped by the wipe migration.
-const _v9Tables = {
+/// The table names the v10 schema defines. Anything not in this list is
+/// legacy and must be dropped by the wipe migration.
+const _v10Tables = {
   'store',
   'user',
   'item_category',
@@ -98,6 +100,7 @@ const _v9Tables = {
   'cash_count',
   'stock_count',
   'stock_count_item',
+  'app_info',
 };
 
 /// The tables introduced by the v6→v7 bump. Each must exist after an upgrade
@@ -110,7 +113,7 @@ const _v7NewTables = {
 };
 
 void main() {
-  group('schema v5 to v9 migration', () {
+  group('schema v5 to v10 migration', () {
     test('discards all data and recreates the current schema', () async {
       final sqlite = _openV5Database();
 
@@ -134,7 +137,7 @@ void main() {
 
       final db = AppDatabase.forTesting(NativeDatabase.opened(sqlite));
 
-      expect(db.schemaVersion, 9);
+      expect(db.schemaVersion, 10);
 
       // Legacy tables are gone.
       final legacyTables = await db.customSelect(
@@ -149,7 +152,7 @@ void main() {
         "AND name NOT LIKE 'sqlite_%' AND name != 'drift_versions'",
       ).get();
       final names = allTables.map((r) => r.read<String>('name')).toSet();
-      expect(names.difference(_v9Tables), isEmpty);
+      expect(names.difference(_v10Tables), isEmpty);
 
       // The cash/count tables introduced in the v7 bump all survive.
       expect(names.containsAll(_v7NewTables), isTrue);
@@ -172,7 +175,7 @@ void main() {
     });
   });
 
-  group('schema v3 to v9 migration', () {
+  group('schema v3 to v10 migration', () {
     test('old versions are wiped and recreated, not migrated', () async {
       final sqlite = _openV3Database();
 
@@ -184,7 +187,7 @@ void main() {
 
       final db = AppDatabase.forTesting(NativeDatabase.opened(sqlite));
 
-      expect(db.schemaVersion, 9);
+      expect(db.schemaVersion, 10);
 
       // receiving survived with the current (post-rename) columns but no rows.
       final columns = await db.customSelect('PRAGMA table_info(receiving)').get();
@@ -197,6 +200,106 @@ void main() {
 
       final suppliers = await (db.select(db.supplier)).get();
       expect(suppliers, isEmpty);
+
+      await db.close();
+    });
+  });
+
+  group('schema v9 to v10 migration', () {
+    /// Builds a file-backed v9 database (the current schema minus `app_info`)
+    /// with data rows that must survive the 9→10 bump. The Data Vault requires
+    /// this migration to be additive: a full wipe here would destroy the very
+    /// data the vault exists to protect.
+    Future<File> openV9Database(Directory dir) async {
+      final file = File('${dir.path}/v9.sqlite');
+      final sqlite = sqlite3.open(file.path);
+
+      sqlite.execute('''
+        CREATE TABLE store (
+          id TEXT NOT NULL PRIMARY KEY,
+          name TEXT NOT NULL,
+          created_at INTEGER NOT NULL
+        )
+      ''');
+      sqlite.execute('''
+        CREATE TABLE unit (
+          id TEXT NOT NULL PRIMARY KEY,
+          name TEXT NOT NULL,
+          symbol TEXT NOT NULL,
+          allows_decimals INTEGER NOT NULL DEFAULT 0,
+          is_preset INTEGER NOT NULL DEFAULT 0,
+          created_at INTEGER NOT NULL,
+          created_by TEXT,
+          created_by_name TEXT
+        )
+      ''');
+      sqlite.execute('''
+        CREATE TABLE item (
+          id TEXT NOT NULL PRIMARY KEY,
+          name TEXT NOT NULL,
+          description TEXT,
+          category_id TEXT,
+          unit_id TEXT NOT NULL,
+          cost_price INTEGER NOT NULL,
+          selling_price INTEGER NOT NULL,
+          allow_price_override INTEGER NOT NULL DEFAULT 0,
+          low_stock_threshold INTEGER,
+          is_active INTEGER NOT NULL DEFAULT 1,
+          has_expiry_date INTEGER NOT NULL DEFAULT 0,
+          created_at INTEGER NOT NULL,
+          created_by TEXT,
+          created_by_name TEXT
+        )
+      ''');
+
+      sqlite.execute(
+        'INSERT INTO store (id, name, created_at) VALUES (?, ?, ?)',
+        ['s1', 'Abebe Shop', 1700000000],
+      );
+      sqlite.execute(
+        'INSERT INTO unit (id, name, symbol, created_at) VALUES (?, ?, ?, ?)',
+        ['u1', 'Piece', 'pcs', 1700000000],
+      );
+      sqlite.execute(
+        'INSERT INTO item (id, name, unit_id, cost_price, selling_price, created_at) '
+        'VALUES (?, ?, ?, ?, ?, ?)',
+        ['i1', 'Milk', 'u1', 4000, 5000, 1700000000],
+      );
+
+      sqlite.execute('PRAGMA user_version = 9');
+      sqlite.dispose();
+      return file;
+    }
+
+    test('preserves all data — the first non-wipe migration', () async {
+      final dir = await Directory.systemTemp.createTemp('vault_migration');
+      addTearDown(() async => dir.delete(recursive: true));
+      final file = await openV9Database(dir);
+
+      final db = AppDatabase.forTesting(NativeDatabase.opened(
+        sqlite3.open(file.path),
+      ));
+
+      expect(db.schemaVersion, 10);
+
+      // Existing data survived the bump.
+      final store = await (db.select(db.store)).getSingle();
+      expect(store.name, 'Abebe Shop');
+      final item = await (db.select(db.item)).getSingle();
+      expect(item.name, 'Milk');
+      expect(item.costPrice, 4000);
+
+      // The stamp table exists and starts empty.
+      final stamps = await db.customSelect('SELECT * FROM app_info').get();
+      expect(stamps, isEmpty);
+
+      // Every current table exists after the upgrade.
+      final allTables = await db.customSelect(
+        "SELECT name FROM sqlite_master WHERE type = 'table' "
+        "AND name NOT LIKE 'sqlite_%' AND name != 'drift_versions'",
+      ).get();
+      final names = allTables.map((r) => r.read<String>('name')).toSet();
+      expect(names.containsAll(_v10Tables), isTrue);
 
       await db.close();
     });

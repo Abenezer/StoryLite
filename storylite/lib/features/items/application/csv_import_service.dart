@@ -1,5 +1,6 @@
 import '../../../core/database/database.dart';
 import '../../../core/services/outbox_service.dart';
+import '../../../core/services/vault_service.dart';
 import '../../inventory/application/stock_service.dart';
 import 'csv_import_parser.dart';
 import 'item_service.dart';
@@ -40,11 +41,16 @@ class CsvImportService {
   final AppDatabase _db;
   final ItemService _itemService;
   final OutboxService _outbox;
+  final VaultService? _vaultService;
 
-  CsvImportService(AppDatabase db, {ItemService? itemService, OutboxService? outboxService})
+  CsvImportService(AppDatabase db,
+      {ItemService? itemService,
+      OutboxService? outboxService,
+      VaultService? vaultService})
       : _db = db,
         _itemService = itemService ?? ItemService(db),
-        _outbox = outboxService ?? OutboxService(db);
+        _outbox = outboxService ?? OutboxService(db),
+        _vaultService = vaultService;
 
   /// Classifies each row as create or update by normalized name match.
   Future<List<CsvImportPlanRow>> buildPlan(List<CsvImportItem> rows) async {
@@ -73,6 +79,18 @@ class CsvImportService {
   }) async {
     var created = 0;
     var updated = 0;
+
+    // Auto snapshot before the risky operation (ADR-0014). The snapshot is
+    // insurance, not a gate: never block the import on capturing it.
+    final vaultService = _vaultService;
+    if (vaultService != null) {
+      try {
+        await vaultService.capture(
+          note: 'Auto Snapshot — Before Item Import',
+          kind: vaultAutoKind,
+        );
+      } catch (_) {}
+    }
 
     await _db.transaction(() async {
       final items = await _itemService.getItems(showAll: true);

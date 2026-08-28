@@ -34,6 +34,9 @@ import '../features/cash/presentation/cash_reconcile.dart';
 import '../features/cash/presentation/cash_transaction_detail.dart';
 import '../features/cash/presentation/customer_balances.dart';
 import '../features/cash/presentation/customer_statement.dart';
+import '../features/vault/presentation/vault_screen.dart';
+import '../features/vault/presentation/backup_details_screen.dart';
+import '../core/services/vault_service.dart';
 import '../features/inventory/presentation/stock_count_pick.dart';
 import '../features/inventory/presentation/stock_count_enter.dart';
 import '../features/inventory/presentation/stock_count_review.dart';
@@ -311,6 +314,37 @@ GoRouter createRouter() {
             child: ScaffoldWithSidebar(
               title: 'Batch Breakdown',
               body: StockBatchesScreen(itemId: itemId),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/vault',
+        pageBuilder: (context, state) {
+          final session = Provider.of<SessionProvider>(context, listen: false);
+          if (session.userRole != 'owner') {
+            return MaterialPage(child: Scaffold(body: const Dashboard()));
+          }
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: 'Data Vault',
+              body: const VaultScreen(),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/vault/details',
+        pageBuilder: (context, state) {
+          final session = Provider.of<SessionProvider>(context, listen: false);
+          if (session.userRole != 'owner') {
+            return MaterialPage(child: Scaffold(body: const Dashboard()));
+          }
+          final snapshot = state.extra as VaultSnapshot;
+          return MaterialPage(
+            child: ScaffoldWithSidebar(
+              title: 'Backup Details',
+              body: BackupDetailsScreen(snapshot: snapshot),
             ),
           );
         },

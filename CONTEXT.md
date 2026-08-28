@@ -192,8 +192,9 @@ references from a per-device sequence, so references are unique across devices.
 
 **Audit log**:
 The outbox in its record-keeping role: every business operation writes an in-transaction
-event carrying who did it, on which device, and what changed. Events are never deleted; a
-future sync marks them processed.
+event carrying who did it, on which device, and what changed. Events are never deleted by
+any business operation; a future sync marks them processed. A Data Vault restore is the
+one thing that can rewind the trail — it replaces the whole database.
 _Avoid_: activity log (the owner screen), history
 
 **createdBy**:
@@ -204,3 +205,47 @@ derives from the parent document.
 **Activity log**:
 The owner-only screen that reads the outbox and lists audit events chronologically.
 _Avoid_: audit log (the record itself)
+
+### Data vault
+
+**Data Vault**:
+The owner-only feature that stores snapshots of the whole database and restores them —
+rollback, disaster recovery, and device transfer without any cloud.
+_Avoid_: backup (when naming the feature)
+
+**Snapshot**:
+A point-in-time copy of the entire database held in the vault — data, users, device
+identity, and audit trail together. Created manually or automatically.
+_Avoid_: backup (when meaning the stored copy)
+
+**Manual snapshot**:
+A snapshot the owner creates deliberately, with an optional note. Never deleted
+automatically.
+
+**Auto snapshot**:
+A snapshot created automatically before a risky operation — database migration, restore,
+import, CSV item import. Capped at 20; the oldest is evicted first.
+
+**Safety snapshot**:
+An auto snapshot of the current state taken immediately before a restore or import, so
+every restore can itself be undone.
+
+**Backup file**:
+A snapshot exported from the vault as a self-describing `.storylite` file — a full SQLite
+database — for sharing, transfer, or safekeeping.
+_Avoid_: dump, snapshot (when meaning the file)
+
+**Export**:
+Writing a snapshot out of the vault as a backup file.
+
+**Import**:
+Bringing a backup file into the vault and making it the active database — the
+device-transfer path. Distinct from restore: import starts from a file outside the vault.
+_Avoid_: restore
+
+**Restore**:
+Replacing the active database with a selected snapshot, after taking a safety snapshot.
+The app adopts the snapshot's store, users, device identity, refNo sequences, and audit
+trail wholesale, and requires a fresh login. Snapshots whose schema version differs from
+the running app's are refused in either direction.
+_Avoid_: rollback, undo

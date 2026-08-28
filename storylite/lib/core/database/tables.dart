@@ -246,3 +246,25 @@ class StockCountItem extends Table {
   RealColumn get countedQty => real()();
   RealColumn get difference => real()();
 }
+
+/// The snapshot stamp written immediately before a Data Vault capture, so
+/// each snapshot file is self-describing (ADR-0014). Single row (`id = 1`).
+/// In the live database the row is provenance of the last capture or restore —
+/// never read for business logic. The SQL table is named `app_info` so the
+/// Dart class stays free for the utils metadata holder.
+class SnapshotStamp extends Table {
+  IntColumn get id => integer()();
+  TextColumn get storeName => text().nullable()();
+  TextColumn get deviceId => text().nullable()();
+  TextColumn get appVersion => text().nullable()();
+  IntColumn get schemaVersion => integer().nullable()();
+  TextColumn get kind => text().nullable()(); // manual | auto
+  DateTimeColumn get capturedAt => dateTime().nullable()();
+  TextColumn get note => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  String get tableName => 'app_info';
+}

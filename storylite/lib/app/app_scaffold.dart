@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'route_observer.dart';
@@ -459,12 +460,23 @@ class _ScaffoldWithSidebarState extends State<ScaffoldWithSidebar>
           dividerBefore: false,
           isSelected: _start('/cash/balances'),
         ),
+        // Data Vault is native-only: there is no filesystem on the web build
+        // for snapshot files to live in (ADR-0014).
+        if (!kIsWeb)
+          _NavItem(
+            icon: Icons.security_outlined,
+            selectedIcon: Icons.security,
+            titleKey: 'dataVault',
+            route: '/vault',
+            dividerBefore: true,
+            isSelected: _start('/vault'),
+          ),
         _NavItem(
           icon: Icons.settings,
           selectedIcon: Icons.settings,
           titleKey: 'settings',
           route: '/settings',
-          dividerBefore: true,
+          dividerBefore: kIsWeb,
           isSelected: _start('/settings'),
         ),
       ],
@@ -522,6 +534,8 @@ class _NavItem {
         return 'Reconcile Cash';
       case 'customerBalances':
         return 'Customer Balances';
+      case 'dataVault':
+        return 'Data Vault';
       case 'settings':
         return l10n.settings;
     }

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/session_provider.dart';
+import '../../../core/services/vault_service.dart';
 import '../application/csv_import_parser.dart';
 import '../application/csv_import_service.dart';
 
@@ -48,7 +49,10 @@ class _CsvImportPreviewScreenState extends State<CsvImportPreviewScreen> {
     try {
       final db = context.read<AppDatabase>();
       final createdBy = context.read<SessionProvider>().userId ?? '';
-      final summary = await CsvImportService(db).commit(plan, createdBy: createdBy);
+      final summary = await CsvImportService(
+        db,
+        vaultService: VaultService(db),
+      ).commit(plan, createdBy: createdBy);
       if (!mounted) return;
       Navigator.of(context).pop(summary);
     } catch (e) {
