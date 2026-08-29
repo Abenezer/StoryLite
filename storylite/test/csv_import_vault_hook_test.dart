@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -8,12 +11,12 @@ import 'package:storylite/features/items/application/csv_import_service.dart';
 
 /// A spy vault that counts captures without touching the filesystem, so the
 /// CSV-import hook can be asserted on an in-memory database.
-class _SpyVault extends VaultService {
+class _SpyVault implements VaultService {
   int captures = 0;
   String? lastNote;
   String? lastKind;
 
-  _SpyVault(super.db) : super(vaultDir: '/unused', databasePath: '/unused');
+  _SpyVault(AppDatabase db);
 
   @override
   Future<VaultSnapshot> capture({String? note, required String kind}) async {
@@ -22,6 +25,35 @@ class _SpyVault extends VaultService {
     lastKind = kind;
     return const VaultSnapshot(fileName: 'spy.storylite', sizeBytes: 0);
   }
+
+  @override
+  Future<void> delete(String fileName) => throw UnimplementedError();
+
+  @override
+  Future<AppDatabase> importAndRestore(
+    String sourcePath, {
+    String? originalFileName,
+  }) =>
+      throw UnimplementedError();
+
+  @override
+  Future<List<VaultSnapshot>> listSnapshots() => throw UnimplementedError();
+
+  @override
+  Future<Uint8List> readSnapshotBytes(String fileName) =>
+      throw UnimplementedError();
+
+  @override
+  Future<AppDatabase> restoreFrom(String fileName,
+          {bool safetySnapshot = true}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> sweepRetention({int keepAuto = 20}) => throw UnimplementedError();
+
+  @override
+  Future<VaultImportCheck> validateImport(String sourcePath) =>
+      throw UnimplementedError();
 }
 
 void main() {

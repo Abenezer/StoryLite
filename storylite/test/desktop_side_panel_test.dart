@@ -57,7 +57,7 @@ void main() {
       // 30 exceeds on-hand (23) -> clamp + snackbar.
       await _commitField(tester, const Key('panel-qty-p1'), '30');
       expect(find.textContaining('Only 23 kg in stock'), findsOneWidget);
-      expect(find.widgetWithText(ElevatedButton, 'Complete Sale (ETB 1150.00)'),
+      expect(find.widgetWithText(ElevatedButton, 'Complete Sale (ETB 1,150.00)'),
           findsOneWidget);
 
       // Normal entry updates the total.
