@@ -23,10 +23,15 @@ import). **Version History** lists the vault. **Restore** replaces the active da
 with a selected snapshot — after automatically taking a **safety snapshot** of the
 current state, so every restore can itself be undone. **Import** brings a backup file in
 from outside the vault — the device-transfer path (export on one device, send via
-Telegram/WhatsApp/Email/USB/Drive, import on another).
+Telegram/WhatsApp/Email/USB/Drive, import on another). Import opens at **two doors**: the
+vault screen (owner session) and the onboarding screen (no session yet — gated by a
+**PIN challenge** against the incoming file's owner). Import also offers
+confirm-or-renumber of the incoming device identity, so a store can move to a second
+device that keeps trading without colliding refNos.
 
 All decisions below were settled in a grilling session with the owner and are reflected
-in `CONTEXT.md` (Data vault section) and ADR-0014.
+in `CONTEXT.md` (Data vault section), ADR-0014, ADR-0015 (onboarding door + PIN
+challenge), and ADR-0016 (Import may renumber the device identity; Restore may not).
 
 ## User Stories
 
@@ -54,6 +59,14 @@ in `CONTEXT.md` (Data vault section) and ADR-0014.
     grows.
 12. As an owner, I want a restore to require a fresh login, so that session state never
     outlives the database it came from.
+13. As someone setting up a fresh install from an existing backup, I want to open the
+    `.storylite` file during onboarding and prove the owner PIN, so that I move my store
+    without recreating the store and users.
+14. As an owner, I want to confirm or renumber the device identity when importing, so
+    that a second device can keep trading without refNo collisions.
+15. As an owner importing to a second live device, I want the new identity to mint refs
+    afresh from sequence 1 while history keeps the old identity, so that refs stay unique
+    in the wild even though the data sets never sync.
 
 ## Implementation Decisions
 
@@ -125,6 +138,17 @@ in `CONTEXT.md` (Data vault section) and ADR-0014.
   effect**: (1) SQLite magic header, (2) opens cleanly, (3) StoryLite shape (`app_info`
   and `Store` present), (4) schema version equals the running app's. Failure changes
   nothing — no safety snapshot, no vault write, no DB touch.
+- **PIN challenge (onboarding door only)**: where no session can exist, possession of the
+  file alone is not the credential. Before adoption the owner PIN is verified against the
+  incoming file's own user table (the file has exactly one owner by construction —
+  onboarding creates it, user management only creates operators), read-only, before any
+  side effect. It is a gate, not a login: a successful import still lands on the login
+  screen. The vault door needs no challenge — it already requires an owner session.
+- **Renumber validation (both doors)**: if the owner renumbers the incoming device
+  identity, the new id must not appear in the incoming data's per-device sequence table
+  (the one authority on every device that ever minted a ref). Simplest sufficient check:
+  the dialog suggests `max(id) + 1` and refuses a taken id. A device that never minted a
+  ref cannot collide, so no deeper scan is needed.
 
 ### Restore and import mechanics
 
@@ -136,12 +160,18 @@ in `CONTEXT.md` (Data vault section) and ADR-0014.
   itself on Android/desktop; "restart" means reopen + state reset.
 - **Import** = validate temp copy → safety snapshot → capture the imported file into
   the vault as a manual snapshot (note "Imported from <filename>") → `restoreFrom` it.
-  One code path for both flows.
-- **Adoption**: the restored DB brings its store name, users/PINs, `settings.deviceId`,
-  `DeviceSequence` counters, and audit trail wholesale — the device becomes the
-  snapshot's device. Accepted consequences: refNos continue from the snapshot's
-  sequences; the previous session's user may not exist → forced login; the audit trail
-  rewinds (restore is the one thing that can — see `CONTEXT.md`, Audit log).
+  One code path for both flows. On the onboarding door the PIN challenge precedes this;
+  at both doors a confirm-or-renumber step precedes adoption.
+- **Adoption — Restore**: the restored DB brings its store name, users/PINs,
+  `settings.deviceId`, `DeviceSequence` counters, and audit trail wholesale — the device
+  becomes the snapshot's device. Accepted consequences: refNos continue from the
+  snapshot's sequences; the previous session's user may not exist → forced login; the
+  audit trail rewinds (restore is the one thing that can — see `CONTEXT.md`, Audit log).
+- **Adoption — Import identity renumber**: the owner confirms the incoming identity or
+  renumbers it. Renumber = set `settings.deviceId` to the new id, seed `DeviceSequence`
+  rows for the new id at 0 (next ref mints `{prefix}-{newId}-1`), and leave the old id's
+  rows and every minted ref in history untouched. Restore never renumbers — it is
+  rollback on the same machine.
 
 ### Retention and size
 
@@ -152,7 +182,8 @@ in `CONTEXT.md` (Data vault section) and ADR-0014.
 
 ### Access and audit
 
-- The entire Data Vault menu is **owner-only**.
+- The Data Vault menu is **owner-only**. The onboarding door is the one pre-session
+  exception: its gate is the PIN challenge, not a session (ADR-0015).
 - **No outbox events** from any vault operation — the vault operates below the business
   domain (ADR-0014).
 
@@ -160,18 +191,33 @@ in `CONTEXT.md` (Data vault section) and ADR-0014.
 
 - Drawer section **Data Vault** (owner-gated): Create Backup, Version History, Import
   Backup.
+- **Onboarding door**: on the onboarding screen, a "Open backup file" path beside the
+  wizard. Choosing it fully discards the wizard — the import path is a fork, not a
+  parallel flow, so none of the wizard's fields survive. Picking a file → PIN challenge
+  (owner PIN against the file) → confirmation showing the incoming store name, user
+  count, and device id → confirm-or-renumber the device id → import. On success the app
+  lands on the login screen with the imported store live (onboarding auto-completes —
+  the `onboardingComplete` flag lives inside the adopted database). On refusal the wizard
+  continues untouched.
 - **Version History**: chronological entries (date, note, device, app version) with a
   total-vault-size header.
 - **Backup Details**: business, created, device, app version, schema, note; actions
   Restore / Export / Delete. Restore confirms: "Current data will be replaced. A safety
   snapshot of the current state will be created automatically."
+- **Import device id dialog** (both doors): shows the incoming id with `max + 1`
+  suggested, accepts a renumber validated against the incoming `DeviceSequence`, and
+  states plainly: "Documents will be numbered {id}-… from 1; history keeps the old id."
 - **Native only** (Android + Windows) in V1; the web build hides the Data Vault menu.
+  The onboarding door shares the vault's native-only, file-path-based flow in V1 (on
+  web it reports "Importing is not available here" and leaves the wizard untouched).
 
 ### Services
 
 - **`VaultService`** (new): owns all vault file IO — capture (stamp + consistent copy),
   list, delete, retention sweep, export path, import validation, `restoreFrom`. UI
-  never touches vault paths or raw DB files.
+  never touches vault paths or raw DB files. It also owns the two onboarding-door
+  additions: reading the incoming file's owner + PIN hash for the challenge (read-only),
+  and applying a renumber before adoption (device id + fresh `DeviceSequence` rows).
 
 ## Testing Decisions
 
@@ -182,11 +228,15 @@ in `CONTEXT.md` (Data vault section) and ADR-0014.
   cleanup; import validation matrix (corrupt bytes, foreign SQLite without `app_info`,
   older schema, newer schema, valid) asserting zero side effects on failure; refNo
   continuity — after restoring a snapshot, the next minted refNo continues the
-  snapshot's `DeviceSequence`.
+  snapshot's `DeviceSequence`. **New**: PIN challenge — wrong PIN refused with zero side
+  effects, right PIN passes; renumber — adopted id mints `{prefix}-{newId}-1`, old id's
+  rows untouched, taken id refused, `max + 1` suggestion.
 - **`migration_test.dart`**: 9→10 additive case — existing data survives (first
   non-wipe migration).
 - **Widget tests** (GoRouter + provider harness, per `create_sale_test.dart`): vault
-  screens behind the owner gate; restore confirm dialog; forced login after restore.
+  screens behind the owner gate; restore confirm dialog; forced login after restore;
+  onboarding door — file picked, PIN challenged, import lands on login; refusal returns
+  to the wizard.
 - Prior art: `stock_batch_service_test.dart`, `migration_test.dart`,
   `create_sale_test.dart`.
 
@@ -203,8 +253,9 @@ in `CONTEXT.md` (Data vault section) and ADR-0014.
 ## Further Notes
 
 - Terms are already pinned in `CONTEXT.md` under **Data vault** (snapshot, manual/auto/
-  safety snapshot, backup file, export, import, restore); the **Audit log** entry names
-  restore as the one thing that can rewind the trail.
-- ADR-0014 records the architecture decision and its rejected alternatives.
+  safety snapshot, backup file, export, import, restore, PIN challenge); the **Audit
+  log** entry names restore as the one thing that can rewind the trail.
+- ADR-0014 records the architecture decision and its rejected alternatives; ADR-0015
+  the onboarding door + PIN challenge; ADR-0016 the Import device-identity renumber.
 - Requires `dart run build_runner build` after the schema change and clean
   `dart analyze lib/` per repo conventions.

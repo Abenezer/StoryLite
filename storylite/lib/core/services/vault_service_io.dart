@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -345,6 +346,67 @@ class VaultServiceIo implements VaultService {
     }
   }
 
+  /// The import gate plus a read-only peek at the incoming file's store name,
+  /// user count, and device identity — the confirmation data for both Import
+  /// doors, and the `max + 1` renumber suggestion (ADR-0016).
+  @override
+  Future<VaultImportInspection> inspectImport(String sourcePath) async {
+    final check = await validateImport(sourcePath);
+    if (!check.ok) {
+      return VaultImportInspection(check: check);
+    }
+
+    final raw = sqlite3.open(sourcePath, mode: OpenMode.readOnly);
+    try {
+      final store = raw.select('SELECT name FROM store LIMIT 1');
+      final userCount =
+          raw.select('SELECT COUNT(*) AS c FROM user').first['c'] as int;
+      final deviceRow =
+          raw.select("SELECT value FROM settings WHERE key = 'deviceId'");
+      final currentId = deviceRow.isEmpty
+          ? null
+          : int.tryParse(deviceRow.first['value'] as String);
+      final ids = raw
+          .select('SELECT DISTINCT device_id FROM device_sequence')
+          .map((r) => r['device_id'] as int)
+          .toSet();
+      if (currentId != null) ids.add(currentId);
+      final maxId = ids.isEmpty ? 0 : ids.reduce((a, b) => a > b ? a : b);
+
+      return VaultImportInspection(
+        check: check,
+        storeName: store.isEmpty ? null : store.first['name'] as String,
+        userCount: userCount,
+        deviceId: currentId?.toString(),
+        suggestedDeviceId: maxId + 1,
+        takenDeviceIds: ids.toList()..sort(),
+      );
+    } finally {
+      raw.dispose();
+    }
+  }
+
+  /// Whether [pin] is the owner PIN of the incoming file — the onboarding-door
+  /// credential (ADR-0015). The owner is exactly one by construction (the
+  /// bootstrap user is the only one user management can create as owner).
+  @override
+  Future<bool> verifyImportOwnerPin(String sourcePath, String pin) async {
+    final check = await validateImport(sourcePath);
+    if (!check.ok) return false;
+
+    final raw = sqlite3.open(sourcePath, mode: OpenMode.readOnly);
+    try {
+      final rows = raw.select(
+          "SELECT pin_hash, salt FROM user WHERE role = 'owner' LIMIT 1");
+      if (rows.isEmpty) return false;
+      final row = rows.first;
+      final hash = sha256.convert(utf8.encode('$pin${row['salt']}')).toString();
+      return hash == row['pin_hash'];
+    } finally {
+      raw.dispose();
+    }
+  }
+
   /// The full import flow: validate the picked file (nothing changes on
   /// failure), snapshot the current state, capture the file into the vault as
   /// a manual snapshot, and restore from it. Returns the fresh database bound
@@ -354,10 +416,21 @@ class VaultServiceIo implements VaultService {
   Future<AppDatabase> importAndRestore(
     String sourcePath, {
     String? originalFileName,
+    int? newDeviceId,
   }) async {
     final check = await validateImport(sourcePath);
     if (!check.ok) {
       throw VaultException(VaultService.importMessage(check.problem!));
+    }
+
+    // Renumber validation runs before any side effect (ADR-0016): a taken id
+    // must not even take a safety snapshot.
+    if (newDeviceId != null) {
+      final inspection = await inspectImport(sourcePath);
+      if (inspection.takenDeviceIds.contains(newDeviceId)) {
+        throw VaultException(
+            'Device ID $newDeviceId is already used in this backup');
+      }
     }
 
     await capture(note: 'Auto Snapshot — Before Import', kind: vaultAutoKind);
@@ -367,6 +440,10 @@ class VaultServiceIo implements VaultService {
     final tmp = File(tmpPath);
     if (tmp.existsSync()) tmp.deleteSync();
     File(sourcePath).copySync(tmpPath);
+
+    if (newDeviceId != null) {
+      _renumberDeviceIdentity(tmpPath, newDeviceId);
+    }
 
     final importedAt = _clock();
     _updateStampCopy(tmpPath,
@@ -390,6 +467,40 @@ class VaultServiceIo implements VaultService {
     // The safety snapshot was already taken above; the restore must not take
     // a second one.
     return restoreFrom(fileName, safetySnapshot: false);
+  }
+
+  /// Rewrites the adopted copy to a new device identity (ADR-0016): the
+  /// `settings.deviceId` and the `app_info` stamp move to [newDeviceId], the
+  /// new id gets fresh per-entity sequence rows at 0, and every old row and
+  /// every minted reference in history stays untouched.
+  void _renumberDeviceIdentity(String path, int newDeviceId) {
+    final raw = sqlite3.open(path);
+    try {
+      final entityTypes = raw
+          .select('SELECT DISTINCT entity_type FROM device_sequence')
+          .map((r) => r['entity_type'] as String)
+          .toSet();
+      for (final type in entityTypes) {
+        final escaped = type.replaceAll("'", "''");
+        raw.execute(
+          "INSERT OR IGNORE INTO device_sequence "
+          "(device_id, entity_type, last_sequence) "
+          "VALUES ($newDeviceId, '$escaped', 0)",
+        );
+      }
+
+      final deviceSetting = raw.select(
+          "SELECT value FROM settings WHERE key = 'deviceId'");
+      if (deviceSetting.isNotEmpty) {
+        raw.execute(
+          "UPDATE settings SET value = '$newDeviceId' WHERE key = 'deviceId'",
+        );
+      }
+      raw.execute(
+          "UPDATE app_info SET device_id = '$newDeviceId' WHERE id = 1");
+    } finally {
+      raw.dispose();
+    }
   }
 
   /// Restamps a snapshot copy as it enters this vault: the note names its

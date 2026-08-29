@@ -50,8 +50,16 @@ class _VaultServiceWeb implements VaultService {
       throw _unsupported();
 
   @override
+  Future<VaultImportInspection> inspectImport(String sourcePath) =>
+      throw _unsupported();
+
+  @override
+  Future<bool> verifyImportOwnerPin(String sourcePath, String pin) =>
+      throw _unsupported();
+
+  @override
   Future<AppDatabase> importAndRestore(String sourcePath,
-          {String? originalFileName}) =>
+          {String? originalFileName, int? newDeviceId}) =>
       throw _unsupported();
 }
 

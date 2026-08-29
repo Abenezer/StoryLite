@@ -868,6 +868,32 @@
     }
   },
   "importBackup": "መጠባበቂያ አስመጣ",
+  "openBackupFile": "የመጠባበቂያ ፋይል ክፈት",
+  "deviceIdentity": "የመሣሪያ ማንነት",
+  "deviceIdentityDescription": "የዚህ ሱቅ ሰነዶች በመሣሪያ {id} የተቆጠሩ ናቸው። ውሰዱ፣ ወይም ይህን መሣሪያ እንደገና ቁጠሩ።",
+  "@deviceIdentityDescription": {
+    "placeholders": {
+      "id": {"type": "String"}
+    }
+  },
+  "deviceIdentityUnnumbered": "ይህ የመጠባበቂያ ፋይል የመሣሪያ ማንነት የለውም። ያስገቡ፣ ወይም እንዳለ ለመውሰድ ይቀጥሉ።",
+  "deviceIdentitySuggestion": "የታቀደው፡ {id}",
+  "@deviceIdentitySuggestion": {
+    "placeholders": {
+      "id": {"type": "String"}
+    }
+  },
+  "deviceIdentityRenumberNote": "እንደገና የተቆጠረ መሣሪያ አዳዲስ ማመሳከሪያዎችን ከ1 ይጀምራል፤ ታሪኩ የቀድሞውን ማንነት ይይዛል።",
+  "vaultDeviceIdInUse": "ይህ የመሣሪያ መለያ በመጠባበቂያው ውስጥ ቀድሞ ጥቅም ላይ ውሏል",
+  "verifyOwnerPinTitle": "የባለቤት PIN ያረጋግጡ",
+  "verifyOwnerPinDescription": "የ{store} የባለቤት PIN ያስገቡ",
+  "@verifyOwnerPinDescription": {
+    "placeholders": {
+      "store": {"type": "String"}
+    }
+  },
+  "invalidPin": "የተሳሳተ PIN",
+  "continueText": "ቀጥል",
   "unknownDate": "ያልታወቀ ቀን",
   "versionPrefix": "v{version}",
   "@versionPrefix": {

@@ -61,6 +61,35 @@ class VaultImportCheck {
   bool get ok => problem == null;
 }
 
+/// The import gate plus a read-only peek at the incoming file: enough for the
+/// confirmation and device-identity steps of Import (ADR-0016). Only meaningful
+/// when [ok] — a failed gate carries nulls.
+class VaultImportInspection {
+  final VaultImportCheck check;
+  final String? storeName;
+  final int? userCount;
+  final String? deviceId;
+
+  /// The simplest renumber suggestion: one more than every device id the file
+  /// has ever seen (its own identity included).
+  final int? suggestedDeviceId;
+
+  /// Every device id present in the incoming data — the ids a renumber must
+  /// avoid (per-device sequence rows are the authority on minted references).
+  final List<int> takenDeviceIds;
+
+  const VaultImportInspection({
+    required this.check,
+    this.storeName,
+    this.userCount,
+    this.deviceId,
+    this.suggestedDeviceId,
+    this.takenDeviceIds = const [],
+  });
+
+  bool get ok => check.ok;
+}
+
 /// A vault operation failed — the file is missing, not a StoryLite database,
 /// or incompatible with the running app.
 class VaultException implements Exception {
@@ -124,11 +153,25 @@ abstract interface class VaultService {
   /// change**.
   Future<VaultImportCheck> validateImport(String sourcePath);
 
+  /// The import gate plus a read-only peek at the incoming file — store name,
+  /// user count, device identity, and the ids a renumber must avoid. Used by
+  /// both Import doors for their confirmation and device-identity steps.
+  Future<VaultImportInspection> inspectImport(String sourcePath);
+
+  /// Whether [pin] is the owner PIN of the incoming file — the credential at
+  /// the onboarding door (ADR-0015), verified against the file's own user
+  /// table, read-only, before any change.
+  Future<bool> verifyImportOwnerPin(String sourcePath, String pin);
+
   /// The full import flow: validate, snapshot the current state, capture the
-  /// file into the vault, and restore from it.
+  /// file into the vault, and restore from it. When [newDeviceId] is given the
+  /// incoming device identity is renumbered before adoption (ADR-0016): the id
+  /// must be unused in the incoming data, the sequence restarts from 1 under
+  /// it, and history keeps the old identity.
   Future<AppDatabase> importAndRestore(
     String sourcePath, {
     String? originalFileName,
+    int? newDeviceId,
   });
 
   // --- Pure helpers, shared with the native implementation ---

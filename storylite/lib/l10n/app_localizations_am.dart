@@ -1630,6 +1630,47 @@ class AppLocalizationsAm extends AppLocalizations {
   String get importBackup => 'መጠባበቂያ አስመጣ';
 
   @override
+  String get openBackupFile => 'የመጠባበቂያ ፋይል ክፈት';
+
+  @override
+  String get deviceIdentity => 'የመሣሪያ ማንነት';
+
+  @override
+  String deviceIdentityDescription(String id) {
+    return 'የዚህ ሱቅ ሰነዶች በመሣሪያ $id የተቆጠሩ ናቸው። ውሰዱ፣ ወይም ይህን መሣሪያ እንደገና ቁጠሩ።';
+  }
+
+  @override
+  String get deviceIdentityUnnumbered =>
+      'ይህ የመጠባበቂያ ፋይል የመሣሪያ ማንነት የለውም። ያስገቡ፣ ወይም እንዳለ ለመውሰድ ይቀጥሉ።';
+
+  @override
+  String deviceIdentitySuggestion(String id) {
+    return 'የታቀደው፡ $id';
+  }
+
+  @override
+  String get deviceIdentityRenumberNote =>
+      'እንደገና የተቆጠረ መሣሪያ አዳዲስ ማመሳከሪያዎችን ከ1 ይጀምራል፤ ታሪኩ የቀድሞውን ማንነት ይይዛል።';
+
+  @override
+  String get vaultDeviceIdInUse => 'ይህ የመሣሪያ መለያ በመጠባበቂያው ውስጥ ቀድሞ ጥቅም ላይ ውሏል';
+
+  @override
+  String get verifyOwnerPinTitle => 'የባለቤት PIN ያረጋግጡ';
+
+  @override
+  String verifyOwnerPinDescription(String store) {
+    return 'የ$store የባለቤት PIN ያስገቡ';
+  }
+
+  @override
+  String get invalidPin => 'የተሳሳተ PIN';
+
+  @override
+  String get continueText => 'ቀጥል';
+
+  @override
   String get unknownDate => 'ያልታወቀ ቀን';
 
   @override

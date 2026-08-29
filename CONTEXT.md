@@ -201,7 +201,8 @@ settings or users.
 
 **Device**:
 An installation of the app on a physical machine. Each device mints its own document
-references from a per-device sequence, so references are unique across devices.
+references from a per-device sequence, so references are unique across devices. A device
+identity travels with its data set and can be renumbered on import.
 
 ### Audit
 
@@ -255,12 +256,23 @@ Writing a snapshot out of the vault as a backup file.
 
 **Import**:
 Bringing a backup file into the vault and making it the active database — the
-device-transfer path. Distinct from restore: import starts from a file outside the vault.
-_Avoid_: restore
+device-transfer path. Opened at two doors: the vault screen (owner session required) and
+the onboarding screen (no session yet — gated by a PIN challenge). The importer confirms
+or renumbers the incoming device identity; a renumbered identity mints document
+references afresh from 1, and history keeps the old identity. Distinct from restore:
+import starts from a file outside the vault.
+_Avoid_: restore, open (when meaning import)
 
 **Restore**:
 Replacing the active database with a selected snapshot, after taking a safety snapshot.
 The app adopts the snapshot's store, users, device identity, refNo sequences, and audit
-trail wholesale, and requires a fresh login. Snapshots whose schema version differs from
-the running app's are refused in either direction.
+trail wholesale, and requires a fresh login. Distinct from import: the device identity
+is adopted unchanged. Snapshots whose schema version differs from the running app's are
+refused in either direction.
 _Avoid_: rollback, undo
+
+**PIN challenge**:
+Proving the owner PIN of the incoming backup file before an onboarding-door import is
+accepted — the credential when no session exists. A gate, not a login: after import the
+app still requires a fresh login.
+_Avoid_: login, password prompt

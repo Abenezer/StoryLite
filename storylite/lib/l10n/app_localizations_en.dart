@@ -1640,6 +1640,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importBackup => 'Import Backup';
 
   @override
+  String get openBackupFile => 'Open backup file';
+
+  @override
+  String get deviceIdentity => 'Device identity';
+
+  @override
+  String deviceIdentityDescription(String id) {
+    return 'This store\'s documents are numbered with device $id. Adopt it, or renumber this device.';
+  }
+
+  @override
+  String get deviceIdentityUnnumbered =>
+      'This backup carries no device identity. Enter one, or continue to adopt it as-is.';
+
+  @override
+  String deviceIdentitySuggestion(String id) {
+    return 'Suggested: $id';
+  }
+
+  @override
+  String get deviceIdentityRenumberNote =>
+      'A renumbered device mints new references from 1; history keeps the old identity.';
+
+  @override
+  String get vaultDeviceIdInUse =>
+      'This device ID is already used in the backup';
+
+  @override
+  String get verifyOwnerPinTitle => 'Verify owner PIN';
+
+  @override
+  String verifyOwnerPinDescription(String store) {
+    return 'Enter the owner PIN for $store';
+  }
+
+  @override
+  String get invalidPin => 'Incorrect PIN';
+
+  @override
+  String get continueText => 'Continue';
+
+  @override
   String get unknownDate => 'Unknown date';
 
   @override

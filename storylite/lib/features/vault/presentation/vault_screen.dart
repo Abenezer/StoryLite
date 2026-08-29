@@ -1,14 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/services/active_database.dart';
-import '../../../core/services/session_provider.dart';
 import '../../../core/services/vault_service.dart';
 import '../../../l10n/app_localizations.dart';
+import 'import_backup_flow.dart';
 import 'vault_format.dart';
 
 /// Version History: every snapshot in the vault, newest first, with the total
@@ -39,23 +36,6 @@ class _VaultScreenState extends State<VaultScreen> {
 
   void _reload() {
     _snapshots = context.read<VaultService>().listSnapshots();
-  }
-
-  String _vaultMessage(AppLocalizations l10n, String message) {
-    switch (message) {
-      case 'This file is not a valid backup file':
-        return l10n.vaultNotValidBackup;
-      case 'This file is not a StoryLite backup':
-        return l10n.vaultNotStoryLite;
-      case String m
-          when m.startsWith('This backup was created by a newer version'):
-        return l10n.vaultNewerVersion;
-      case String m
-          when m.startsWith('This backup was created by an older version'):
-        return l10n.vaultOlderVersion;
-      default:
-        return message;
-    }
   }
 
   Future<void> _createBackup() async {
@@ -113,57 +93,11 @@ class _VaultScreenState extends State<VaultScreen> {
     );
   }
 
-  /// Device transfer, in-half: validate the picked backup file (nothing
-  /// changes on failure), capture it into the vault as a manual snapshot,
-  /// then restore from it and force a fresh login.
-  Future<void> _importBackup() async {
-    final l10n = AppLocalizations.of(context);
-    final vault = context.read<VaultService>();
-    final active = context.read<ActiveDatabase>();
-    final session = context.read<SessionProvider>();
-    final messenger = ScaffoldMessenger.of(context);
-    final router = GoRouter.of(context);
-
-    final List<PlatformFile> picked;
-    try {
-      picked = await FilePicker.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: ['storylite'],
-        dialogTitle: l10n.chooseBackupFile,
-      );
-    } on MissingPluginException {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.importingUnavailable)),
-      );
-      return;
-    } on UnimplementedError {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.importingUnavailable)),
-      );
-      return;
-    }
-    if (picked.isEmpty) return;
-
-    final file = picked.single;
-    try {
-      final newDb = await vault.importAndRestore(
-        file.path!,
-        originalFileName: file.name,
-      );
-      active.replace(newDb);
-      session.logout();
-      router.go('/login');
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.importedFile(file.name))),
-      );
-    } on VaultException catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(_vaultMessage(l10n, e.message))));
-    } catch (_) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.importBackupFailed)),
-      );
-    }
-  }
+  /// Device transfer, in-half: pick a backup file, confirm-or-renumber the
+  /// device identity, adopt it, and force a fresh login. Runs the shared flow
+  /// (vault door — owner session already exists, so no PIN challenge).
+  Future<void> _importBackup() =>
+      runImportBackupFlow(context, requireOwnerPin: false);
 
   @override
   Widget build(BuildContext context) {

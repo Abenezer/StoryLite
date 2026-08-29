@@ -2842,6 +2842,72 @@ abstract class AppLocalizations {
   /// **'Import Backup'**
   String get importBackup;
 
+  /// No description provided for @openBackupFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open backup file'**
+  String get openBackupFile;
+
+  /// No description provided for @deviceIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Device identity'**
+  String get deviceIdentity;
+
+  /// No description provided for @deviceIdentityDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This store\'s documents are numbered with device {id}. Adopt it, or renumber this device.'**
+  String deviceIdentityDescription(String id);
+
+  /// No description provided for @deviceIdentityUnnumbered.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup carries no device identity. Enter one, or continue to adopt it as-is.'**
+  String get deviceIdentityUnnumbered;
+
+  /// No description provided for @deviceIdentitySuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested: {id}'**
+  String deviceIdentitySuggestion(String id);
+
+  /// No description provided for @deviceIdentityRenumberNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A renumbered device mints new references from 1; history keeps the old identity.'**
+  String get deviceIdentityRenumberNote;
+
+  /// No description provided for @vaultDeviceIdInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This device ID is already used in the backup'**
+  String get vaultDeviceIdInUse;
+
+  /// No description provided for @verifyOwnerPinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify owner PIN'**
+  String get verifyOwnerPinTitle;
+
+  /// No description provided for @verifyOwnerPinDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the owner PIN for {store}'**
+  String verifyOwnerPinDescription(String store);
+
+  /// No description provided for @invalidPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect PIN'**
+  String get invalidPin;
+
+  /// No description provided for @continueText.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueText;
+
   /// No description provided for @unknownDate.
   ///
   /// In en, this message translates to:

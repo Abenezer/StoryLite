@@ -878,6 +878,32 @@
     }
   },
   "importBackup": "Import Backup",
+  "openBackupFile": "Open backup file",
+  "deviceIdentity": "Device identity",
+  "deviceIdentityDescription": "This store's documents are numbered with device {id}. Adopt it, or renumber this device.",
+  "@deviceIdentityDescription": {
+    "placeholders": {
+      "id": {"type": "String"}
+    }
+  },
+  "deviceIdentityUnnumbered": "This backup carries no device identity. Enter one, or continue to adopt it as-is.",
+  "deviceIdentitySuggestion": "Suggested: {id}",
+  "@deviceIdentitySuggestion": {
+    "placeholders": {
+      "id": {"type": "String"}
+    }
+  },
+  "deviceIdentityRenumberNote": "A renumbered device mints new references from 1; history keeps the old identity.",
+  "vaultDeviceIdInUse": "This device ID is already used in the backup",
+  "verifyOwnerPinTitle": "Verify owner PIN",
+  "verifyOwnerPinDescription": "Enter the owner PIN for {store}",
+  "@verifyOwnerPinDescription": {
+    "placeholders": {
+      "store": {"type": "String"}
+    }
+  },
+  "invalidPin": "Incorrect PIN",
+  "continueText": "Continue",
   "unknownDate": "Unknown date",
   "versionPrefix": "v{version}",
   "@versionPrefix": {

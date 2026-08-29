@@ -33,3 +33,24 @@ String localizeVaultNote(AppLocalizations l10n, String note) {
       return note;
   }
 }
+
+/// Maps a [VaultException] import message (stored in English) to localized
+/// text for both Import doors. Unknown messages pass through untouched.
+String vaultImportErrorText(AppLocalizations l10n, String message) {
+  switch (message) {
+    case 'This file is not a valid backup file':
+      return l10n.vaultNotValidBackup;
+    case 'This file is not a StoryLite backup':
+      return l10n.vaultNotStoryLite;
+    case String m
+        when m.startsWith('This backup was created by a newer version'):
+      return l10n.vaultNewerVersion;
+    case String m
+        when m.startsWith('This backup was created by an older version'):
+      return l10n.vaultOlderVersion;
+    case String m when m.startsWith('Device ID '):
+      return l10n.vaultDeviceIdInUse;
+    default:
+      return message;
+  }
+}

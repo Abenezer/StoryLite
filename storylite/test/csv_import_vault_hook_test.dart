@@ -33,7 +33,16 @@ class _SpyVault implements VaultService {
   Future<AppDatabase> importAndRestore(
     String sourcePath, {
     String? originalFileName,
+    int? newDeviceId,
   }) =>
+      throw UnimplementedError();
+
+  @override
+  Future<VaultImportInspection> inspectImport(String sourcePath) =>
+      throw UnimplementedError();
+
+  @override
+  Future<bool> verifyImportOwnerPin(String sourcePath, String pin) =>
       throw UnimplementedError();
 
   @override

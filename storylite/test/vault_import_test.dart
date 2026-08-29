@@ -1,11 +1,14 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:drift/drift.dart' as drift;
 import 'package:drift/native.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'package:storylite/core/database/database.dart';
+import 'package:storylite/core/services/auth_service.dart';
 import 'package:storylite/core/services/vault_service.dart';
+import 'package:storylite/core/utils/ref_no.dart';
 
 /// The import validation gate and the startup pre-update hook: everything
 /// that reads database files the live app did not create.
@@ -216,6 +219,211 @@ void main() {
         vault.readSnapshotBytes('nope-20260101-000000.storylite'),
         throwsA(isA<VaultException>()),
       );
+    });
+  });
+
+  /// Builds a snapshot on a separate database ("another device") that carries
+  /// [deviceId], an owner and an operator, and one item. Returns the file path.
+  Future<String> buildOtherSnapshot({
+    required int deviceId,
+    required String storeName,
+    String? ownerPin,
+    int saleSequence = 42,
+  }) async {
+    final otherVaultDir = Directory('${tempDir.path}/other-vault-$deviceId');
+    final otherDbFile = File('${tempDir.path}/other-$deviceId.sqlite');
+    final otherRaw = sqlite3.open(otherDbFile.path);
+    final otherDb = AppDatabase.forTesting(NativeDatabase.opened(otherRaw));
+    addTearDown(otherDb.close);
+    await otherDb.into(otherDb.store).insert(
+          StoreCompanion.insert(id: 's$deviceId', name: storeName),
+        );
+    await otherDb.into(otherDb.settings).insert(
+          SettingsCompanion.insert(key: 'deviceId', value: '$deviceId'),
+        );
+    if (ownerPin != null) {
+      await AuthService(otherDb).createUser(
+        name: 'Owner',
+        pin: ownerPin,
+        role: 'owner',
+      );
+    }
+    await AuthService(otherDb).createUser(
+      name: 'Kas',
+      pin: '2222',
+      role: 'operator',
+    );
+    await otherDb.into(otherDb.unit).insert(
+          UnitCompanion.insert(id: 'u1', name: 'Piece', symbol: 'pcs'),
+        );
+    await otherDb.into(otherDb.item).insert(
+          ItemCompanion.insert(
+            id: 'x1',
+            name: 'Soap',
+            unitId: 'u1',
+            costPrice: 1000,
+            sellingPrice: 2000,
+          ),
+        );
+    await otherDb.into(otherDb.deviceSequence).insert(
+          DeviceSequenceCompanion.insert(
+              deviceId: deviceId, entityType: 'sale', lastSequence: saleSequence),
+        );
+    final otherVault = VaultService(otherDb,
+        vaultDir: otherVaultDir.path, databasePath: otherDbFile.path);
+    final backup = await otherVault.capture(kind: vaultManualKind);
+    return '${otherVaultDir.path}/${backup.fileName}';
+  }
+
+  group('inspectImport', () {
+    test('peeks at the incoming store, users, and device identity', () async {
+      final backupPath = await buildOtherSnapshot(
+        deviceId: 7,
+        storeName: 'Bonta Shop',
+        ownerPin: '1234',
+      );
+
+      final inspection = await vault.inspectImport(backupPath);
+
+      expect(inspection.ok, isTrue);
+      expect(inspection.storeName, 'Bonta Shop');
+      expect(inspection.userCount, 2);
+      expect(inspection.deviceId, '7');
+      // max id + 1: device 7 is the only id the file has ever seen.
+      expect(inspection.suggestedDeviceId, 8);
+      expect(inspection.takenDeviceIds, [7]);
+    });
+
+    test('suggested id accounts for every device in the sequences', () async {
+      final backupPath = await buildOtherSnapshot(
+        deviceId: 7,
+        storeName: 'Bonta Shop',
+      );
+      final raw = sqlite3.open(backupPath);
+      raw.execute('INSERT INTO device_sequence '
+          '(device_id, entity_type, last_sequence) VALUES (3, \'sale\', 9)');
+      raw.dispose();
+
+      final inspection = await vault.inspectImport(backupPath);
+
+      expect(inspection.suggestedDeviceId, 8);
+      expect(inspection.takenDeviceIds, [3, 7]);
+    });
+
+    test('an invalid file carries the gate problem and no peek data', () async {
+      final file = File('${tempDir.path}/corrupt.storylite')
+        ..writeAsBytesSync([0, 1, 2]);
+
+      final inspection = await vault.inspectImport(file.path);
+
+      expect(inspection.ok, isFalse);
+      expect(inspection.check.problem, VaultImportProblem.notSqlite);
+      expect(inspection.storeName, isNull);
+      expect(inspection.userCount, isNull);
+      expect(inspection.suggestedDeviceId, isNull);
+      expect(inspection.takenDeviceIds, isEmpty);
+    });
+  });
+
+  group('verifyImportOwnerPin', () {
+    test('accepts the file\'s owner PIN and refuses wrong ones', () async {
+      final backupPath = await buildOtherSnapshot(
+        deviceId: 7,
+        storeName: 'Bonta Shop',
+        ownerPin: '1234',
+      );
+
+      expect(await vault.verifyImportOwnerPin(backupPath, '1234'), isTrue);
+      expect(await vault.verifyImportOwnerPin(backupPath, '9999'), isFalse);
+      expect(await vault.verifyImportOwnerPin(backupPath, ''), isFalse);
+    });
+
+    test('refuses a file with no owner and an invalid file', () async {
+      final noOwnerPath = await buildOtherSnapshot(
+        deviceId: 7,
+        storeName: 'Bonta Shop',
+      );
+      expect(await vault.verifyImportOwnerPin(noOwnerPath, '1234'), isFalse);
+
+      final corrupt = File('${tempDir.path}/corrupt.storylite')
+        ..writeAsBytesSync([0, 1, 2]);
+      expect(await vault.verifyImportOwnerPin(corrupt.path, '1234'), isFalse);
+    });
+  });
+
+  group('importAndRestore (device renumber, ADR-0016)', () {
+    test('adopts a renumbered identity and mints refs from 1 under it',
+        () async {
+      final backupPath = await buildOtherSnapshot(
+        deviceId: 7,
+        storeName: 'Bonta Shop',
+        ownerPin: '1234',
+      );
+
+      final newDb = await vault.importAndRestore(backupPath,
+          originalFileName: 'bonta.storylite', newDeviceId: 8);
+
+      // settings.deviceId moved to the new identity; the old sequence row and
+      // the minted history are untouched.
+      final setting = await (newDb.select(newDb.settings)
+            ..where((s) => s.key.equals('deviceId')))
+          .getSingle();
+      expect(setting.value, '8');
+      final oldRow = await (newDb.select(newDb.deviceSequence)
+            ..where((ds) =>
+                ds.deviceId.equals(7) & ds.entityType.equals('sale')))
+          .getSingleOrNull();
+      expect(oldRow!.lastSequence, 42);
+
+      // The new identity mints afresh from 1.
+      expect(await generateRefNo(newDb, 8, 'sale'), 'SALE-8-1');
+
+      // The imported snapshot in the vault shows the new identity.
+      final snapshots = await vault.listSnapshots();
+      final imported = snapshots
+          .firstWhere((s) => s.note!.startsWith('Imported from'));
+      expect(imported.deviceId, '8');
+
+      await newDb.close();
+    });
+
+    test('refuses a taken device id with zero side effects', () async {
+      final backupPath = await buildOtherSnapshot(
+        deviceId: 7,
+        storeName: 'Bonta Shop',
+      );
+      final before = await vault.listSnapshots();
+
+      await expectLater(
+        vault.importAndRestore(backupPath,
+            originalFileName: 'bonta.storylite', newDeviceId: 7),
+        throwsA(isA<VaultException>()),
+      );
+
+      // Nothing changed: no safety snapshot, live database untouched.
+      expect(await vault.listSnapshots(), before);
+      expect(before.where((s) => s.note == 'Auto Snapshot — Before Import'),
+          isEmpty);
+    });
+
+    test('adopting the identity wholesale still works without a renumber',
+        () async {
+      final backupPath = await buildOtherSnapshot(
+        deviceId: 7,
+        storeName: 'Bonta Shop',
+        ownerPin: '1234',
+      );
+
+      final newDb = await vault.importAndRestore(backupPath,
+          originalFileName: 'bonta.storylite');
+
+      final setting = await (newDb.select(newDb.settings)
+            ..where((s) => s.key.equals('deviceId')))
+          .getSingle();
+      expect(setting.value, '7');
+      expect(await generateRefNo(newDb, 7, 'sale'), 'SALE-7-43');
+
+      await newDb.close();
     });
   });
 

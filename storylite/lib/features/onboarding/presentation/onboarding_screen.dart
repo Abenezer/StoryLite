@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../vault/presentation/import_backup_flow.dart';
 import '../application/onboarding_service.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -60,6 +61,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       if (mounted) setState(() => _isSubmitting = false);
     }
   }
+
+  /// The device-transfer door: open a `.storylite` file instead of setting up
+  /// a new store. The wizard is fully discarded — the imported database brings
+  /// its own store, users, and identity (ADR-0015).
+  Future<void> _openBackupFile() =>
+      runImportBackupFlow(context, requireOwnerPin: true);
 
   @override
   Widget build(BuildContext context) {
@@ -165,6 +172,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : Text(l10n.start),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: _isSubmitting ? null : _openBackupFile,
+                    icon: const Icon(Icons.folder_open),
+                    label: Text(l10n.openBackupFile),
                   ),
                 ],
               ),
