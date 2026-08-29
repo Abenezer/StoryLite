@@ -523,6 +523,13 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
   }
 
   Widget _buildItemRow(ItemWithStock item) {
+    final wide = MediaQuery.sizeOf(context).width >= kDesktopBreakpoint;
+    return wide ? _buildWideItemRow(item) : _buildMobileItemRow(item);
+  }
+
+  /// Desktop item row: single-line ListTile with the price/qty controls in the
+  /// trailing slot, where there is room to breathe.
+  Widget _buildWideItemRow(ItemWithStock item) {
     final p = item.item;
     final l10n = AppLocalizations.of(context);
     final qty = _cart.quantityOf(p.id);
@@ -567,6 +574,99 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
       ),
       onTap:
           qty == 0 && item.quantityOnHand > 0 ? () => _increment(item) : null,
+    );
+  }
+
+  /// Mobile item row: two lines so the name stays readable. The first line
+  /// carries the title with the item description as a subtitle; the second
+  /// line carries the price/count editing controls beside the stock info.
+  Widget _buildMobileItemRow(ItemWithStock item) {
+    final p = item.item;
+    final l10n = AppLocalizations.of(context);
+    final qty = _cart.quantityOf(p.id);
+    final outOfStock = item.quantityOnHand <= 0;
+    final theme = Theme.of(context);
+    final description = p.description;
+
+    return InkWell(
+      onTap:
+          qty == 0 && item.quantityOnHand > 0 ? () => _increment(item) : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  backgroundColor: outOfStock
+                      ? theme.brightness == Brightness.dark
+                          ? Colors.grey.shade800
+                          : Colors.grey.shade200
+                      : theme.colorScheme.primaryContainer,
+                  child: Icon(
+                    outOfStock ? Icons.block : Icons.inventory_2_outlined,
+                    color: outOfStock ? Colors.grey : null,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        p.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: outOfStock
+                              ? theme.colorScheme.onSurfaceVariant
+                              : null,
+                        ),
+                      ),
+                      if (description != null && description.isNotEmpty)
+                        Text(
+                          description,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.stockCountPrice(item.quantityOnHand.toInt(),
+                        item.unitSymbol, formatEtb(p.sellingPrice)),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                _PriceEditAndStepper(
+                  item: item,
+                  qty: qty,
+                  overridePrice: _cart.overridePriceOf(p.id),
+                  canIncrement: _canIncrement(item) || qty > 0,
+                  onIncrement: () => _increment(item),
+                  onDecrement: () => _decrement(item),
+                  onEditQty: () => _openQuantityEntry(item),
+                  onEditPrice: () => _openPriceEntry(item),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

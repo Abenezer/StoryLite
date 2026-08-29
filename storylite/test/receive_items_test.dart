@@ -56,6 +56,7 @@ void main() {
     expect(find.text('Sugar'), findsWidgets);
     expect(find.text('All Items'), findsOneWidget);
     expect(find.textContaining('Stock: 23'), findsWidgets);
+    expect(find.text('Granulated white sugar'), findsOneWidget);
     // Two items => two Receive buttons.
     expect(find.widgetWithText(FilledButton, 'Receive'), findsNWidgets(2));
     // Frequently received section hidden with no prior receipts.
@@ -305,6 +306,7 @@ Future<void> _seed(AppDatabase db) async {
   await db.into(db.item).insert(ItemCompanion.insert(
         id: 'p1',
         name: 'Sugar',
+        description: const Value('Granulated white sugar'),
         unitId: 'u1',
         costPrice: 3000,
         sellingPrice: 5000,

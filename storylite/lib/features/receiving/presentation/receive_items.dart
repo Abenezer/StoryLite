@@ -495,6 +495,13 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
   }
 
   Widget _buildItemRow(ItemWithStock item) {
+    final wide = MediaQuery.sizeOf(context).width >= kDesktopBreakpoint;
+    return wide ? _buildWideItemRow(item) : _buildMobileItemRow(item);
+  }
+
+  /// Desktop item row: single-line layout where the name has room beside the
+  /// Receive/Edit action.
+  Widget _buildWideItemRow(ItemWithStock item) {
     final p = item.item;
     final addedQty = _receiving.quantityOf(p.id);
     final addedCost = _receiving.costPriceOf(p.id);
@@ -569,6 +576,109 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
                   icon: const Icon(Icons.download, size: 20),
                   label: Text(AppLocalizations.of(context).receive),
                 ),
+        ],
+      ),
+    );
+  }
+
+  /// Mobile item row: two lines so the name stays readable. The first line
+  /// carries the title with the item description as a subtitle; the second
+  /// line carries the stock summary beside the Receive/Edit action.
+  Widget _buildMobileItemRow(ItemWithStock item) {
+    final p = item.item;
+    final addedQty = _receiving.quantityOf(p.id);
+    final addedCost = _receiving.costPriceOf(p.id);
+    final outOfStock = item.quantityOnHand <= 0;
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final description = p.description;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: outOfStock
+                    ? theme.colorScheme.primaryContainer
+                    : theme.colorScheme.surfaceContainerHighest,
+                child: const Icon(Icons.inventory_2_outlined),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      p.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    if (description != null && description.isNotEmpty)
+                      Text(
+                        description,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  addedQty > 0
+                      ? l10n.stockAndAdded(
+                          _formatQty(item.quantityOnHand),
+                          item.unitSymbol,
+                          _formatQty(addedQty),
+                          formatEtb(addedCost),
+                        )
+                      : l10n.stockCount(
+                          item.quantityOnHand,
+                          item.unitSymbol,
+                        ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: addedQty > 0
+                        ? theme.colorScheme.primary
+                        : theme.colorScheme.onSurfaceVariant,
+                    fontWeight: addedQty > 0 ? FontWeight.w600 : null,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              addedQty > 0
+                  ? FilledButton.tonal(
+                      onPressed: () => _openQuantityEntry(item),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: theme.colorScheme.primaryContainer,
+                        minimumSize: const Size(0, 40),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                      ),
+                      child: Text(l10n.edit),
+                    )
+                  : FilledButton.tonalIcon(
+                      onPressed: () => _openQuantityEntry(item),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 40),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                      ),
+                      icon: const Icon(Icons.download, size: 20),
+                      label: Text(l10n.receive),
+                    ),
+            ],
+          ),
         ],
       ),
     );

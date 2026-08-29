@@ -7,14 +7,17 @@
 #
 # Deploys automatically on push to the default branch; use the Netlify UI or
 # `netlify deploy` for preview branches.
+#
+# Netlify's build image does not ship Flutter, so the command boots the SDK
+# first (tool/netlify_build.sh) before building the Wasm web target.
 
 [build]
-  command = "flutter build web --release --wasm"
+  command = "tool/netlify_build.sh"
   publish = "build/web"
   base = "storylite"
 
 [build.environment]
-  # Netlify's build image pins Flutter via this env var. Match the local SDK
+  # Pinned in tool/netlify_build.sh unless overridden here. Match the local SDK
   # version from AGENTS.md (Flutter 3.47.1, Dart 3.13.1).
   FLUTTER_VERSION = "3.47.1"
 
