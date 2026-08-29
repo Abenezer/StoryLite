@@ -4,8 +4,26 @@ import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../../core/services/session_provider.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../core/utils/ui_error.dart';
 import '../../items/application/item_service.dart';
 import '../application/stock_service.dart';
+
+/// Localizes the machine `StockMovement.type` values for the history list.
+String movementTypeLabel(AppLocalizations l10n, String type) {
+  switch (type) {
+    case 'receiving':
+      return l10n.movementReceiving;
+    case 'sale':
+      return l10n.movementSale;
+    case 'sale_void':
+      return l10n.movementSaleVoid;
+    case 'adjustment':
+      return l10n.movementAdjustment;
+    default:
+      return type;
+  }
+}
 
 class StockAdjustmentScreen extends StatefulWidget {
   final String itemId;
@@ -63,25 +81,25 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
   Future<void> _submit() async {
     final qtyText = _quantityController.text.trim();
     if (qtyText.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Enter a quantity change')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).enterQuantityChange)),
+      );
       return;
     }
 
     final qty = double.tryParse(qtyText);
     if (qty == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Enter a valid number')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).enterValidNumber)),
+      );
       return;
     }
 
     final reason = _reasonController.text.trim();
     if (reason.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Enter a reason')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).enterReason)),
+      );
       return;
     }
 
@@ -101,16 +119,16 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
       );
 
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Stock adjusted')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).stockAdjusted)),
+        );
         context.pop();
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Error: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(localizedErrorMessage(AppLocalizations.of(context), e))),
+        );
       }
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
@@ -120,6 +138,7 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
+    final l10n = AppLocalizations.of(context);
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -136,7 +155,7 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Current stock: $_quantityOnHand',
+                  l10n.currentStockCount('$_quantityOnHand'),
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
                   ),
@@ -148,9 +167,9 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
         const SizedBox(height: 16),
         TextFormField(
           controller: _quantityController,
-          decoration: const InputDecoration(
-            labelText: 'Quantity Change',
-            hintText: 'e.g. +5 or -3',
+          decoration: InputDecoration(
+            labelText: l10n.quantityChange,
+            hintText: l10n.quantityChangeHint,
           ),
           keyboardType: const TextInputType.numberWithOptions(
             decimal: true,
@@ -160,9 +179,9 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
         const SizedBox(height: 16),
         TextFormField(
           controller: _reasonController,
-          decoration: const InputDecoration(
-            labelText: 'Reason',
-            hintText: 'e.g. Damaged, recount, expired',
+          decoration: InputDecoration(
+            labelText: l10n.reason,
+            hintText: l10n.reasonHint,
           ),
           maxLines: 2,
         ),
@@ -175,16 +194,16 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
                   height: 20,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Text('Adjust Stock'),
+              : Text(l10n.adjustStock),
         ),
         const SizedBox(height: 24),
         Text(
-          'Movement History',
+          l10n.movementHistory,
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: 8),
         if (_movements.isEmpty)
-          const Text('No movements yet')
+          Text(l10n.noMovementsYet)
         else
           ..._movements.map((m) {
             final sign = m.quantityChange >= 0 ? '+' : '';
@@ -198,7 +217,8 @@ class _StockAdjustmentScreenState extends State<StockAdjustmentScreen> {
                     : Icons.arrow_downward,
                 color: color,
               ),
-              title: Text('$sign${m.quantityChange} (${m.type})'),
+              title: Text(
+                  '$sign${m.quantityChange} (${movementTypeLabel(l10n, m.type)})'),
               subtitle: Text(m.createdAt.toString().substring(0, 16)),
             );
           }),

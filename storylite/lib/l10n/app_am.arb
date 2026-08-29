@@ -327,5 +327,593 @@
     "placeholders": {
       "number": {"type": "int"}
     }
+  },
+  "chooseCustomerForCreditSale": "ለብድር ሽያጭ ደንበኛ ይምረጡ",
+  "saleCompletedExpiredWarning": "ሽያጭ ተጠናቋል። ማስጠንቀቂያ፦ የ{names} ጊዜው ያለፈ ክምችት ተሽጧል",
+  "@saleCompletedExpiredWarning": {
+    "placeholders": {
+      "names": {"type": "String"}
+    }
+  },
+  "errorDetail": "ስህተት፦ {error}",
+  "@errorDetail": {
+    "placeholders": {
+      "error": {"type": "String"}
+    }
+  },
+  "onlyCountInStock": "በክምችት ውስጥ {count} {unit} ብቻ ነው",
+  "@onlyCountInStock": {
+    "placeholders": {
+      "count": {"type": "num"},
+      "unit": {"type": "String"}
+    }
+  },
+  "cart": "ቅርጥ",
+  "cartIsEmpty": "ቅርጡ ባዶ ነው",
+  "tapItemsToAdd": "ለመጨመር በግራ በኩል ያሉትን ዕቃዎች ይንኩ",
+  "remove": "አስወግድ",
+  "showZeroSalesDays": "ዜሮ ሽያጭ የነበራቸውን ቀናት አሳይ",
+  "noSales": "ምንም ሽያጭ የለም",
+  "itemsAndRevenue": "{count, plural, =1{{count} ዕቃ} other{{count} ዕቃዎች}} · {revenue}",
+  "@itemsAndRevenue": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "revenue": {"type": "String"}
+    }
+  },
+  "invoice": "ደረሰኝ",
+  "invoiceVoided": "ደረሰኝ — ተሰርዟል",
+  "storeWithName": "ሱቅ፦ {name}",
+  "@storeWithName": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "invoiceRefNo": "ደረሰኝ #፦ {refNo}",
+  "@invoiceRefNo": {
+    "placeholders": {
+      "refNo": {"type": "String"}
+    }
+  },
+  "dateLabel": "ቀን፦ {date}",
+  "@dateLabel": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "customerWithName": "ደንበኛ፦ {name}",
+  "@customerWithName": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "qty": "ብዛት",
+  "unitPrice": "የአንዱ ዋጋ",
+  "lineTotal": "የመስመር ድምር",
+  "totalWithAmount": "ድምር፦ {amount}",
+  "@totalWithAmount": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "voidedOnDate": "በ{date} ተሰርዟል",
+  "@voidedOnDate": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "sharePdfFailed": "PDF መጋራት አልተሳካም፦ {error}",
+  "@sharePdfFailed": {
+    "placeholders": {
+      "error": {"type": "String"}
+    }
+  },
+  "getInvoice": "ደረሰኝ አግኝ",
+  "saleLineBreakdown": "{quantity} {unit} x {unitPrice} = {subtotal}  |  ዋጋ፦ {cogs}",
+  "@saleLineBreakdown": {
+    "placeholders": {
+      "quantity": {"type": "String"},
+      "unit": {"type": "String"},
+      "unitPrice": {"type": "String"},
+      "subtotal": {"type": "String"},
+      "cogs": {"type": "String"}
+    }
+  },
+  "hideItems": "ዕቃዎች ደብቅ",
+  "showItems": "ዕቃዎች አሳይ",
+  "showOlderDays": "የቀደሙ ቀናትን አሳይ",
+  "customerRequired": "ደንበኛ (ይፈለጋል)",
+  "customerOptional": "ደንበኛ (አማራጭ)",
+  "pickCustomerForCredit": "ብድሩን ለመመዝገብ ደንበኛ ይምረጡ",
+  "creditBalanceNote": "መጠኑ በዚህ ደንበኛ ሒሳብ ላይ ይጨመራል።",
+  "discountAndNotesSoon": "ቅናሽ እና ማስታወሻዎች በቅርቡ ይመጣሉ።",
+  "cash": "ጥሬ ገንዘብ",
+  "credit": "ብድር",
+  "stockCountPrice": "ክምችት፦ {count} {unit}   {price}",
+  "@stockCountPrice": {
+    "placeholders": {
+      "count": {"type": "num"},
+      "unit": {"type": "String"},
+      "price": {"type": "String"}
+    }
+  },
+  "stockAndAdded": "ክምችት፦ {count} {unit}   ተጨምሯል፦ +{addedQty} @ {cost}",
+  "@stockAndAdded": {
+    "placeholders": {
+      "count": {"type": "String"},
+      "unit": {"type": "String"},
+      "addedQty": {"type": "String"},
+      "cost": {"type": "String"}
+    }
+  },
+  "tapReceiveToAdd": "ለመጨመር በዕቃዎቹ ላይ «ተቀበል» ይንኩ",
+  "clearExpiry": "የሚያበቃበትን ቀን አጽዳ",
+  "setExpiry": "የሚያበቃበትን ቀን አዘጋጅ",
+  "receivings": "መቀበያዎች",
+  "showZeroReceivingDays": "ዜሮ መቀበያ የነበራቸውን ቀናት አሳይ",
+  "noReceiving": "ምንም መቀበያ የለም",
+  "receivingNotFound": "መቀበያው አልተገኘም",
+  "cost": "ዋጋ",
+  "noStockCountApplied": "እስካሁን የክምችት ቆጠራ አልተተገበረም — ሁሉንም እንቅስቃሴ ያሳያል",
+  "sinceLastCount": "ከመጨረሻው ቆጠራ ጀምሮ {date}",
+  "@sinceLastCount": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "countStock": "ክምችት ቆጥር",
+  "to": "እስከ",
+  "batchCount": "{count, plural, =1{{count} ባች} other{{count} ባቾች}}",
+  "@batchCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "initial": "የመጀመሪያ",
+  "sold": "የተሸጠ",
+  "adjusted": "የተስተካከለ",
+  "sinceLastCountTitle": "ከመጨረሻው ቆጠራ ጀምሮ",
+  "itemNotFound": "ዕቃው አልተገኘም",
+  "onHandAcrossBatches": "{count} በእጅ በ{batchCount, plural, =1{{batchCount} ባች} other{{batchCount} ባቾች}} ውስጥ",
+  "@onHandAcrossBatches": {
+    "placeholders": {
+      "count": {"type": "String"},
+      "batchCount": {"type": "int"}
+    }
+  },
+  "noOpenBatches": "ክፍት ባች የለም",
+  "qtyRemaining": "{count} ቀርቷል",
+  "@qtyRemaining": {
+    "placeholders": {
+      "count": {"type": "String"}
+    }
+  },
+  "pricePerUnit": "{price} / አንድ",
+  "@pricePerUnit": {
+    "placeholders": {
+      "price": {"type": "String"}
+    }
+  },
+  "receivedOnDate": "የተቀበለው {date}",
+  "@receivedOnDate": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "countShelfDescription": "በመደርደሪያው ላይ ያለውን በአካል ይቁጠሩ። የስርዓቱ ብዛት ሆን ተብሎ ተደብቋል።",
+  "countedQuantity": "የተቆጠረው ብዛት ({unit})",
+  "@countedQuantity": {
+    "placeholders": {
+      "unit": {"type": "String"}
+    }
+  },
+  "reviewDifferences": "ልዩነቶችን ይገምግሙ",
+  "countAppliedToStock": "ቆጠራ በክምችት ላይ ተተግብሯል",
+  "countEverythingMatches": "ሁሉም ተዛምዷል — ቆጠራው ከክምችት ጋር ይስማማል።",
+  "countDifferencesDescription": "{count, plural, =1{{count} ዕቃ ይለያል} other{{count} ዕቃዎች ይለያሉ}} ከክምችት። መተግበር ክምችቱን ከቆጠራዎ ጋር ያስተካክላል።",
+  "@countDifferencesDescription": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "closeCount": "ቆጠራ ዝጋ",
+  "applyCount": "ቆጠራ ተግብር",
+  "systemQuantity": "ስርዓት፦ {count} {unit}",
+  "@systemQuantity": {
+    "placeholders": {
+      "count": {"type": "String"},
+      "unit": {"type": "String"}
+    }
+  },
+  "countedQuantityLabel": "የተቆጠረ፦ {count} {unit}",
+  "@countedQuantityLabel": {
+    "placeholders": {
+      "count": {"type": "String"},
+      "unit": {"type": "String"}
+    }
+  },
+  "match": "ተዛምዷል",
+  "searchItemsToCount": "ለመቁጠር ዕቃዎችን ይፈልጉ...",
+  "onHandWithUnit": "በእጅ፦ {count} {unit}",
+  "@onHandWithUnit": {
+    "placeholders": {
+      "count": {"type": "String"},
+      "unit": {"type": "String"}
+    }
+  },
+  "startCounting": "መቁጠር ጀምር ({count})",
+  "@startCounting": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "description": "መግለጫ",
+  "addNewCategory": "አዲስ ምድብ ጨምር…",
+  "initialStockQuantity": "የመጀመሪያ ክምችት (ብዛት)",
+  "initialStockHint": "አማራጭ — በዋጋ የክምችት ባች ይከፍታል",
+  "mustBeZeroOrMore": "ዜሮ ወይም ከዚያ በላይ መሆን አለበት",
+  "trackExpiryDate": "የሚያበቃበትን ቀን ይከታተል",
+  "trackExpiryDateDesc": "ይህ ዕቃ ሲቀበሉ የሚያበቃበትን ቀን ይጠይቁ",
+  "create": "ፍጠር",
+  "all": "ሁሉም",
+  "active": "ነቃ",
+  "filterItems": "ዕቃዎችን አጣራ",
+  "downloadTemplate": "አብነት አውርድ",
+  "importFromCsv": "ከCSV አስመጣ",
+  "importItems": "ዕቃዎች አስመጣ",
+  "importedSummary": "ተስመጧል፦ {created} ተፈጥረዋል፣ {updated} ዘምነዋል",
+  "@importedSummary": {
+    "placeholders": {
+      "created": {"type": "int"},
+      "updated": {"type": "int"}
+    }
+  },
+  "batchBreakdown": "የባች ዝርዝር",
+  "backupDetails": "የመጠባበቂያ ዝርዝር",
+  "cashTransaction": "የጥሬ ገንዘብ እንቅስቃሴ",
+  "blindCount": "ዕውር ቆጠራ",
+  "reviewCount": "ቆጠራ ገምግም",
+  "movementReceiving": "መቀበያ",
+  "movementSale": "ሽያጭ",
+  "movementSaleVoid": "የሽያጭ መሰረዝ",
+  "movementAdjustment": "ማስተካከያ",
+  "negativeStockError": "ማስተካከያው አሉታዊ ክምችት ያስከትላል",
+  "saleAlreadyVoided": "ሽያጩ አስቀድሞ ተሰርዟል",
+  "insufficientStock": "ለ{name} በቂ ክምችት የለም፦ {have} {unit} አለ፣ {need} {unit} ያስፈልጋል",
+  "@insufficientStock": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "have": {"type": "String"},
+      "need": {"type": "String"},
+      "unit": {"type": "String"}
+    }
+  },
+  "csvReadFailed": "ይህ ፋይል እንደ CSV ማንበብ አልተቻለም",
+  "csvEmptyFile": "ፋይሉ ባዶ ነው",
+  "csvHeaderNotRecognized": "የራስጌ ረድፍ አልታወቀም — አብነቱን ይጠቀሙ",
+  "csvNameRequired": "ስም ያስፈልጋል",
+  "csvUnitRequired": "መለኪያ ያስፈልጋል",
+  "csvCostPriceInvalid": "የመግዣ ዋጋ (ETB) ቁጥር ≥ 0 መሆን አለበት",
+  "csvSellingPriceInvalid": "የመሸጫ ዋጋ (ETB) ቁጥር ≥ 0 መሆን አለበት",
+  "csvLowStockInvalid": "ዝቅተኛ ክምችት ደረጃ ሙሉ ቁጥር መሆን አለበት",
+  "csvTrackExpiryInvalid": "የሚያበቃበት ቀን መከታተል «አዎ» ወይም «አይደለም» መሆን አለበት",
+  "csvInitialStockInvalid": "የመጀመሪያ ክምችት ብዛት ቁጥር ≥ 0 መሆን አለበት",
+  "csvAllowOverrideInvalid": "የዋጋ መሻር ፍቃድ «አዎ» ወይም «አይደለም» መሆን አለበት",
+  "vaultNotValidBackup": "ይህ ፋይል ትክክለኛ የመጠባበቂያ ፋይል አይደለም",
+  "vaultNotStoryLite": "ይህ ፋይል የStoryLite መጠባበቂያ አይደለም",
+  "vaultNewerVersion": "ይህ መጠባበቂያ በአዲስ የStoryLite ስሪት ተፈጥሯል። እባክዎ መተግበሪያውን መጀመሪያ ያዘምኑ።",
+  "vaultOlderVersion": "ይህ መጠባበቂያ በአሮጌ የStoryLite ስሪት ተፈጥሯል እና እዚህ መከፈት አይችልም።",
+  "vaultNoteBeforeRestore": "ራስ-ሰር ቅጽበታዊ ቅጂ — ወደነበረበት ከመመለስ በፊት",
+  "vaultNoteBeforeImport": "ራስ-ሰር ቅጽበታዊ ቅጂ — ከማስመጣት በፊት",
+  "vaultNoteBeforeUpdate": "ራስ-ሰር ቅጽበታዊ ቅጂ — ከማዘመን በፊት",
+  "vaultNoteBeforeItemImport": "ራስ-ሰር ቅጽበታዊ ቅጂ — ዕቃ ከማስመጣት በፊት",
+  "vaultNoteImportedFrom": "ከ{name} ተስመጧል",
+  "@vaultNoteImportedFrom": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "noItemsMatch": "ምንም ዕቃ ከ«{query}» ጋር አይዛመድም",
+  "@noItemsMatch": {
+    "placeholders": {
+      "query": {"type": "String"}
+    }
+  },
+  "addItemWithThisName": "በዚህ ስም አዲስ ዕቃ ይፍጠሩ",
+  "addItem": "ዕቃ ጨምር",
+  "statusWithLabel": "ሁኔታ፦ {status}",
+  "@statusWithLabel": {
+    "placeholders": {
+      "status": {"type": "String"}
+    }
+  },
+  "saveImportTemplate": "የዕቃ ማስመጫ አብነት አስቀምጥ",
+  "saveTemplateFailed": "የአብነት ፋይል ማስቀመጥ አልተሳካም",
+  "fileSavingUnavailable": "እዚህ ፋይል ማስቀመጥ አይገኝም",
+  "chooseCsv": "የዕቃ CSV ይምረጡ",
+  "nothingToImport": "ምንም ማስመጣት የለም",
+  "fileCouldNotBeUsed": "ፋይሉ መጠቀም አልተቻለም። እነዚህን ረድፎች አስተካክለው እንደገና ይሞክሩ፦",
+  "rowError": "ረድፍ {rowNumber}፦ {reason}",
+  "@rowError": {
+    "placeholders": {
+      "rowNumber": {"type": "int"},
+      "reason": {"type": "String"}
+    }
+  },
+  "importFailed": "ማስመጣት አልተሳካም — ምንም አልተለወጠም።",
+  "rowsSkipped": "{count} ረድፎች ተዘለሉ",
+  "@rowsSkipped": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "itemsToImport": "{count, plural, =1{{count} ዕቃ} other{{count} ዕቃዎች}} ለማስመጣት",
+  "@itemsToImport": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "newItemLabel": "አዲስ ዕቃ",
+  "updateExisting": "ያለውን ያዘምኑ",
+  "importing": "በማስመጣት ላይ…",
+  "importCount": "አስመጣ {count}",
+  "@importCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "createdCount": "{count} አዲስ",
+  "@createdCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "updatedCount": "{count} የዘመነ",
+  "@updatedCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "skippedCount": "{count} የተዘለለ",
+  "@skippedCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "enterValidAmount": "ትክክለኛ መጠን ያስገቡ",
+  "pickCustomerForMovement": "ለዚህ እንቅስቃሴ ደንበኛ ይምረጡ",
+  "movementRecorded": "እንቅስቃሴ ተመዝግቧል",
+  "moneyIn": "ገንዘብ ገቢ",
+  "moneyOut": "ገንዘብ ወጪ",
+  "type": "ዓይነት",
+  "amountEtb": "መጠን (ETB)",
+  "customer": "ደንበኛ",
+  "noteOptional": "ማስታወሻ (አማራጭ)",
+  "recordMoneyIn": "ገቢ ገንዘብ መዝግብ",
+  "recordMoneyOut": "ወጪ ገንዘብ መዝግብ",
+  "sale": "ሽያጭ",
+  "customerPayment": "የደንበኛ ክፍያ",
+  "expense": "ወጪ",
+  "ownerWithdrawal": "የባለቤት ማውጣት",
+  "ownerDeposit": "የባለቤት ማስገባት",
+  "other": "ሌላ",
+  "cashLedgerDescription": "እያንዳንዱ እንቅስቃሴ የጥሬ ገንዘብ መዝገብ እና የጥሬ ገንዘብ ሚዛን ያዘምናል። የብድር ክፍያዎች እና የእጅ ተመላሾች የደንበኛውን የቀሪ ሒሳብ ያስተካክላሉ።",
+  "cashBalance": "የጥሬ ገንዘብ ሚዛን",
+  "noCashMovementsYet": "እስካሁን ምንም የጥሬ ገንዘብ እንቅስቃሴ የለም",
+  "enterValidCountedAmount": "ትክክለኛ የተቆጠረ መጠን ያስገቡ",
+  "countSaved": "ቆጠራ ተቀምጧል",
+  "balanced": "ተመጣጣኝ",
+  "surplusAmount": "ትርፍ {amount}",
+  "@surplusAmount": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "shortAmount": "ጉድለት {amount}",
+  "@shortAmount": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "expectedCash": "የሚጠበቅ ጥሬ ገንዘብ",
+  "fromFirstMovement": "ከሱቁ የመጀመሪያ እንቅስቃሴ ጀምሮ",
+  "sinceLastCountDescription": "ከመጨረሻው ቆጠራ ({date}) ጀምሮ\nየሚጠበቅ = ገቢ ገንዘብ ሲቀነስ ወጪ ገንዘብ በዚያ ጊዜ ውስጥ።",
+  "@sinceLastCountDescription": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "cashAvailableEtb": "ያለ ጥሬ ገንዘብ (ETB)",
+  "differenceLabel": "ልዩነት፦",
+  "saveCount": "ቆጠራ አስቀምጥ",
+  "pastCounts": "ያለፉ ቆጠራዎች",
+  "noCountsYet": "እስካሁን ምንም ቆጠራ የለም",
+  "expectedCounted": "የሚጠበቅ {expected} · የተቆጠረ {counted}",
+  "@expectedCounted": {
+    "placeholders": {
+      "expected": {"type": "String"},
+      "counted": {"type": "String"}
+    }
+  },
+  "cashTransactionNotFound": "የጥሬ ገንዘብ እንቅስቃሴ አልተገኘም",
+  "direction": "አቅጣጫ",
+  "amount": "መጠን",
+  "note": "ማስታወሻ",
+  "recordedBy": "የመዘገበው",
+  "reference": "ማጣቀሻ",
+  "document": "ሰነድ",
+  "noCustomersYet": "እስካሁን ምንም ደንበኛ የለም",
+  "owesAmount": "ያለበት {amount}",
+  "@owesAmount": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "noOutstandingBalance": "ቀሪ ሒሳብ የለም",
+  "prepaidAmount": "ቀድሞ የተከፈለ {amount}",
+  "@prepaidAmount": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "creditSale": "የብድር ሽያጭ",
+  "payment": "ክፍያ",
+  "refund": "ተመላሽ",
+  "settleBalanceFor": "ሒሳብ አረጋግጥ — {name}",
+  "@settleBalanceFor": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "settledAmount": "ተከፍሏል {amount}",
+  "@settledAmount": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "customerStatement": "የደንበኛ መግለጫ",
+  "generatedOnDate": "የተፈጠረ፦ {date}",
+  "@generatedOnDate": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "date": "ቀን",
+  "entry": "ግቤት",
+  "balance": "ሒሳብ",
+  "closingBalance": "የመዝጊያ ሒሳብ፦ {amount}",
+  "@closingBalance": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "settleBalance": "ሒሳብ አረጋግጥ",
+  "sharePdf": "PDF አጋራ",
+  "noCustomerActivity": "ለዚህ ደንበኛ ምንም እንቅስቃሴ የለም",
+  "amountGreaterThanZero": "ከዜሮ በላይ መጠን ያስገቡ",
+  "cannotSettleMore": "ከቀሪ ሒሳብ ({amount}) በላይ ማረጋገጥ አይቻልም",
+  "@cannotSettleMore": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "outstandingAmount": "ቀሪ {amount}",
+  "@outstandingAmount": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "confirmPayment": "ክፍያ ያረጋግጡ",
+  "userRole": "{name} ({role})",
+  "@userRole": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "role": {"type": "String"}
+    }
+  },
+  "bookCashTransaction": "የጥሬ ገንዘብ እንቅስቃሴ መዝግብ",
+  "cashLedger": "የጥሬ ገንዘብ መዝገብ",
+  "reconcileCash": "ጥሬ ገንዘብ አስተሳስር",
+  "customerBalances": "የደንበኛ ሒሳቦች",
+  "dataVault": "የመረጃ ማከማቻ",
+  "expandSidebar": "የጎን አሞሌ አስፋ",
+  "collapseSidebar": "የጎን አሞሌ አጥብቅ",
+  "todayCount": "{count} ዛሬ",
+  "@todayCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "expiredOnDate": "ጊዜው ያለፈ {date}",
+  "@expiredOnDate": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "dateRange": "{start} - {end}",
+  "@dateRange": {
+    "placeholders": {
+      "start": {"type": "String"},
+      "end": {"type": "String"}
+    }
+  },
+  "setupFailedDetail": "ማዋቀር አልተሳካም፦ {error}",
+  "@setupFailedDetail": {
+    "placeholders": {
+      "error": {"type": "String"}
+    }
+  },
+  "snapshotCreated": "ቅጽበታዊ ቅጂ ተፈጠረ",
+  "snapshotCreateFailed": "ቅጽበታዊ ቅጂ መፍጠር አልተሳካም",
+  "createBackup": "መጠባበቂያ ፍጠር",
+  "noteHint": "ለምሳሌ፦ ከክምችት ቆጠራ በፊት",
+  "saveBackup": "መጠባበቂያ አስቀምጥ",
+  "chooseBackupFile": "የመጠባበቂያ ፋይል ይምረጡ",
+  "importingUnavailable": "እዚህ ማስመጣት አይገኝም",
+  "importedFile": "ተስመጧል {name}",
+  "@importedFile": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "importBackupFailed": "ይህን የመጠባበቂያ ፋይል ማስመጣት አልተሳካም",
+  "vaultLoadFailed": "ማከማቻውን መጫን አልተሳካም",
+  "retry": "ደግሞ ሞክር",
+  "noSnapshotsYet": "እስካሁን ምንም ቅጽበታዊ ቅጂ የለም",
+  "createFirstBackup": "የሱቅዎን መረጃ ለመጠበቅ የመጀመሪያ መጠባበቂያዎን ይፍጠሩ።",
+  "totalVaultSize": "አጠቃላይ የማከማቻ መጠን፦ {size}",
+  "@totalVaultSize": {
+    "placeholders": {
+      "size": {"type": "String"}
+    }
+  },
+  "importBackup": "መጠባበቂያ አስመጣ",
+  "unknownDate": "ያልታወቀ ቀን",
+  "versionPrefix": "v{version}",
+  "@versionPrefix": {
+    "placeholders": {
+      "version": {"type": "String"}
+    }
+  },
+  "business": "ንግድ",
+  "created": "የተፈጠረ",
+  "device": "መሣሪያ",
+  "appVersion": "የመተግበሪያ ስሪት",
+  "schema": "ስኪማ",
+  "kind": "ዓይነት",
+  "size": "መጠን",
+  "restore": "ወደነበረበት መልስ",
+  "export": "ላክ",
+  "exportSnapshot": "ቅጽበታዊ ቅጂ ላክ",
+  "exportSnapshotFailed": "ቅጽበታዊ ቅጂ መላክ አልተሳካም",
+  "exportingUnavailable": "እዚህ መላክ አይገኝም",
+  "deleteSnapshotConfirm": "ይህን ቅጽበታዊ ቅጂ ይሰርዝ?",
+  "deleteSnapshotDescription": "የቅጽበታዊ ቅጂ ፋይሉ ከማከማቻው ይወገዳል። ይህን መቀልበስ አይቻልም።",
+  "snapshotDeleted": "ቅጽበታዊ ቅጂ ተሰርዟል",
+  "deleteSnapshotFailed": "ቅጽበታዊ ቅጂ መሰረዝ አልተሳካም",
+  "restoreBackupConfirm": "ይህን መጠባበቂያ ወደነበረበት ይመልስ?",
+  "restoreBackupDescription": "አሁን ያለው መረጃ ይተካል።\n\nየአሁኑ ሁኔታ የደህንነት ቅጽበታዊ ቅጂ በራስ-ሰር ይፈጠራል።",
+  "snapshotRestored": "ቅጽበታዊ ቅጂ ወደነበረበት ተመልሷል",
+  "restoreSnapshotFailed": "ቅጽበታዊ ቅጂ ወደነበረበት መመለስ አልተሳካም",
+  "autoSnapshot": "ራስ-ሰር ቅጽበታዊ ቅጂ",
+  "manualBackup": "የእጅ መጠባበቂያ",
+  "snapshot": "ቅጽበታዊ ቅጂ",
+  "bytesLabel": "{bytes} B",
+  "@bytesLabel": {
+    "placeholders": {
+      "bytes": {"type": "int"}
+    }
+  },
+  "kilobytesLabel": "{size} KB",
+  "@kilobytesLabel": {
+    "placeholders": {
+      "size": {"type": "String"}
+    }
+  },
+  "megabytesLabel": "{size} MB",
+  "@megabytesLabel": {
+    "placeholders": {
+      "size": {"type": "String"}
+    }
   }
 }

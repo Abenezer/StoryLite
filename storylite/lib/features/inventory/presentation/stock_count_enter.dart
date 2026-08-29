@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../core/utils/ui_error.dart';
 import '../application/stock_count_service.dart';
 
 /// Step 2 of the stock count: the blind count. Only item name and unit are
@@ -70,9 +72,11 @@ class _StockCountEnterScreenState extends State<StockCountEnterScreen> {
     } catch (e) {
       if (mounted) {
         setState(() => _saving = false);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Error: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(localizedErrorMessage(AppLocalizations.of(context), e)),
+          ),
+        );
       }
     }
   }
@@ -91,14 +95,14 @@ class _StockCountEnterScreenState extends State<StockCountEnterScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
+    final l10n = AppLocalizations.of(context);
 
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: Text(
-            'Count what is physically on the shelf. '
-            'The system quantity is hidden on purpose.',
+            l10n.countShelfDescription,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -131,8 +135,7 @@ class _StockCountEnterScreenState extends State<StockCountEnterScreen> {
                         ),
                         decoration: InputDecoration(
                           labelText: item.itemName,
-                          helperText:
-                              'Counted quantity (${item.unitSymbol})',
+                          helperText: l10n.countedQuantity(item.unitSymbol),
                           suffixText: item.unitSymbol,
                           prefixIcon:
                               const Icon(Icons.inventory_2_outlined),
@@ -163,7 +166,7 @@ class _StockCountEnterScreenState extends State<StockCountEnterScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.visibility),
-              label: const Text('Review Differences'),
+              label: Text(l10n.reviewDifferences),
             ),
           ),
         ),

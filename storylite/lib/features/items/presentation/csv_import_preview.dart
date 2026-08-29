@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/session_provider.dart';
 import '../../../core/services/vault_service.dart';
+import '../../../l10n/app_localizations.dart';
 import '../application/csv_import_parser.dart';
 import '../application/csv_import_service.dart';
 
@@ -59,7 +60,7 @@ class _CsvImportPreviewScreenState extends State<CsvImportPreviewScreen> {
       if (!mounted) return;
       setState(() {
         _committing = false;
-        _error = 'Import failed — nothing was changed.\n$e';
+        _error = '${AppLocalizations.of(context).importFailed}\n$e';
       });
     }
   }
@@ -67,6 +68,7 @@ class _CsvImportPreviewScreenState extends State<CsvImportPreviewScreen> {
   @override
   Widget build(BuildContext context) {
     final plan = _plan;
+    final l10n = AppLocalizations.of(context);
 
     return Column(
       children: [
@@ -97,7 +99,8 @@ class _CsvImportPreviewScreenState extends State<CsvImportPreviewScreen> {
                       Padding(
                         padding: const EdgeInsets.all(16),
                         child: Text(
-                          '${widget.parseResult.errors.length} rows skipped',
+                          l10n.rowsSkipped(
+                              widget.parseResult.errors.length),
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                       ),
@@ -106,12 +109,14 @@ class _CsvImportPreviewScreenState extends State<CsvImportPreviewScreen> {
                         dense: true,
                         leading: const Icon(Icons.error_outline,
                             color: Colors.red),
-                        title: Text('Row ${error.rowNumber}: ${error.reason}'),
+                        title: Text(l10n.rowError(
+                            error.rowNumber,
+                            csvImportReasonLabel(l10n, error.reason))),
                       ),
                     Padding(
                       padding: const EdgeInsets.all(16),
                       child: Text(
-                        '${plan.length} ${plan.length == 1 ? 'item' : 'items'} to import',
+                        l10n.itemsToImport(plan.length),
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                     ),
@@ -129,7 +134,7 @@ class _CsvImportPreviewScreenState extends State<CsvImportPreviewScreen> {
                         title: Text(entry.row.name),
                         subtitle: Text(
                           'Row ${entry.row.rowNumber} · '
-                          '${entry.action == CsvImportAction.create ? 'new item' : 'update existing'}'
+                          '${entry.action == CsvImportAction.create ? l10n.newItemLabel : l10n.updateExisting}'
                           '${entry.row.category != null ? ' · ${entry.row.category}' : ''}',
                         ),
                       ),
@@ -145,7 +150,7 @@ class _CsvImportPreviewScreenState extends State<CsvImportPreviewScreen> {
                   child: OutlinedButton(
                     onPressed:
                         _committing ? null : () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
+                    child: Text(l10n.cancel),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -162,9 +167,7 @@ class _CsvImportPreviewScreenState extends State<CsvImportPreviewScreen> {
                           )
                         : const Icon(Icons.upload),
                     label: Text(
-                      _committing
-                          ? 'Importing…'
-                          : 'Import ${plan?.length ?? 0}',
+                      _committing ? l10n.importing : l10n.importCount(plan?.length ?? 0),
                     ),
                   ),
                 ),
@@ -187,6 +190,7 @@ class _SummaryHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final created = plan.where((p) => p.action == CsvImportAction.create).length;
     final updated = plan.length - created;
+    final l10n = AppLocalizations.of(context);
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -195,9 +199,11 @@ class _SummaryHeader extends StatelessWidget {
         spacing: 24,
         runSpacing: 8,
         children: [
-          Text('$created new', style: Theme.of(context).textTheme.titleMedium),
-          Text('$updated update', style: Theme.of(context).textTheme.titleMedium),
-          Text('${errors.length} skipped',
+          Text(l10n.createdCount(created),
+              style: Theme.of(context).textTheme.titleMedium),
+          Text(l10n.updatedCount(updated),
+              style: Theme.of(context).textTheme.titleMedium),
+          Text(l10n.skippedCount(errors.length),
               style: Theme.of(context).textTheme.titleMedium),
         ],
       ),

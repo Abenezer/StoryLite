@@ -5,6 +5,7 @@ import '../../../core/database/database.dart';
 import '../../../core/services/session_provider.dart';
 import '../../../core/utils/money.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../core/utils/ui_error.dart';
 import '../application/item_service.dart';
 
 class ItemFormScreen extends StatefulWidget {
@@ -131,7 +132,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       if (mounted) {
         setState(() => _selectedCategory = null);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
+          SnackBar(content: Text(localizedErrorMessage(AppLocalizations.of(context), e))),
         );
       }
     }
@@ -193,7 +194,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
+          SnackBar(content: Text(localizedErrorMessage(AppLocalizations.of(context), e))),
         );
       }
     } finally {
@@ -210,7 +211,13 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         createdBy: context.read<SessionProvider>().userId ?? '');
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(newState ? 'Item activated' : 'Item deactivated')),
+        SnackBar(
+          content: Text(
+            newState
+                ? AppLocalizations.of(context).itemActivated
+                : AppLocalizations.of(context).itemDeactivated,
+          ),
+        ),
       );
       context.pop();
     }
@@ -220,6 +227,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   Widget build(BuildContext context) {
     if (_isLoading) return const Center(child: CircularProgressIndicator());
 
+    final l10n = AppLocalizations.of(context);
     final isEditing = widget.itemId != null;
     final creatorName = _existingItem?.createdByName;
 
@@ -239,26 +247,27 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
           ],
           TextFormField(
             controller: _nameController,
-            decoration: const InputDecoration(labelText: 'Item Name'),
-            validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+            decoration: InputDecoration(labelText: l10n.itemName),
+            validator: (v) =>
+                (v == null || v.trim().isEmpty) ? l10n.required : null,
           ),
           const SizedBox(height: 16),
           TextFormField(
             controller: _descriptionController,
             maxLines: 3,
-            decoration: const InputDecoration(
-              labelText: 'Description',
-              hintText: 'Optional',
+            decoration: InputDecoration(
+              labelText: l10n.description,
+              hintText: l10n.optional,
             ),
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<ItemCategoryData?>(
             initialValue: _selectedCategory,
-            decoration: const InputDecoration(labelText: 'Category'),
+            decoration: InputDecoration(labelText: l10n.category),
             items: [
-              const DropdownMenuItem<ItemCategoryData?>(
+              DropdownMenuItem<ItemCategoryData?>(
                 value: null,
-                child: Text('None'),
+                child: Text(l10n.none),
               ),
               ..._categories.map((c) => DropdownMenuItem<ItemCategoryData?>(
                     value: c,
@@ -268,10 +277,10 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                 value: _addNewCategory,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
-                  children: const [
-                    Icon(Icons.add, size: 18),
-                    SizedBox(width: 8),
-                    Text('Add new category…'),
+                  children: [
+                    const Icon(Icons.add, size: 18),
+                    const SizedBox(width: 8),
+                    Text(l10n.addNewCategory),
                   ],
                 ),
               ),
@@ -287,8 +296,8 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
           const SizedBox(height: 16),
           DropdownButtonFormField<UnitData>(
             initialValue: _selectedUnit,
-            decoration: const InputDecoration(labelText: 'Unit'),
-            validator: (v) => v == null ? 'Required' : null,
+            decoration: InputDecoration(labelText: l10n.unit),
+            validator: (v) => v == null ? l10n.required : null,
             items: _units.map((u) => DropdownMenuItem(
                   value: u,
                   child: Text('${u.name} (${u.symbol})'),
@@ -298,28 +307,28 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
           const SizedBox(height: 16),
           TextFormField(
             controller: _costPriceController,
-            decoration: const InputDecoration(
-              labelText: 'Cost Price (ETB)',
+            decoration: InputDecoration(
+              labelText: l10n.costPrice,
               hintText: '0.00',
             ),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             validator: (v) {
-              if (v == null || v.trim().isEmpty) return 'Required';
-              if (double.tryParse(v) == null) return 'Enter a valid number';
+              if (v == null || v.trim().isEmpty) return l10n.required;
+              if (double.tryParse(v) == null) return l10n.enterValidNumber;
               return null;
             },
           ),
           const SizedBox(height: 16),
           TextFormField(
             controller: _sellingPriceController,
-            decoration: const InputDecoration(
-              labelText: 'Selling Price (ETB)',
+            decoration: InputDecoration(
+              labelText: l10n.sellingPrice,
               hintText: '0.00',
             ),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             validator: (v) {
-              if (v == null || v.trim().isEmpty) return 'Required';
-              if (double.tryParse(v) == null) return 'Enter a valid number';
+              if (v == null || v.trim().isEmpty) return l10n.required;
+              if (double.tryParse(v) == null) return l10n.enterValidNumber;
               return null;
             },
           ),
@@ -327,25 +336,25 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
           if (!isEditing) ...[
             TextFormField(
               controller: _initialStockController,
-              decoration: const InputDecoration(
-                labelText: 'Initial Stock (quantity)',
-                hintText: 'Optional — opens a stock batch at cost',
+              decoration: InputDecoration(
+                labelText: l10n.initialStockQuantity,
+                hintText: l10n.initialStockHint,
               ),
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) return null;
                 final value = double.tryParse(v);
-                if (value == null) return 'Enter a valid number';
-                if (value < 0) return 'Must be zero or more';
+                if (value == null) return l10n.enterValidNumber;
+                if (value < 0) return l10n.mustBeZeroOrMore;
                 return null;
               },
             ),
             const SizedBox(height: 16),
           ],
           SwitchListTile(
-            title: const Text('Allow Price Override'),
-            subtitle: const Text('Operator can change price at point of sale'),
+            title: Text(l10n.allowPriceOverride),
+            subtitle: Text(l10n.allowPriceOverrideDesc),
             value: _allowPriceOverride,
             onChanged: (v) => setState(() => _allowPriceOverride = v),
             contentPadding: EdgeInsets.zero,
@@ -353,17 +362,16 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
           const SizedBox(height: 16),
           TextFormField(
             controller: _lowStockThresholdController,
-            decoration: const InputDecoration(
-              labelText: 'Low Stock Threshold',
-              hintText: 'Optional',
+            decoration: InputDecoration(
+              labelText: l10n.lowStockThreshold,
+              hintText: l10n.optional,
             ),
             keyboardType: TextInputType.number,
           ),
           const SizedBox(height: 16),
           SwitchListTile(
-            title: const Text('Track Expiry Date'),
-            subtitle: const Text(
-                'Ask for an expiry date when this item is received'),
+            title: Text(l10n.trackExpiryDate),
+            subtitle: Text(l10n.trackExpiryDateDesc),
             value: _hasExpiryDate,
             onChanged: (v) => setState(() => _hasExpiryDate = v),
             contentPadding: EdgeInsets.zero,
@@ -376,7 +384,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                     width: 20, height: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : Text(isEditing ? 'Update Item' : 'Create Item'),
+                : Text(isEditing ? l10n.updateItem : l10n.createItem),
           ),
           if (isEditing) ...[
             const SizedBox(height: 12),
@@ -387,7 +395,9 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                 color: _existingItem?.isActive == true ? Colors.red : Colors.green,
               ),
               label: Text(
-                _existingItem?.isActive == true ? 'Deactivate Item' : 'Activate Item',
+                _existingItem?.isActive == true
+                    ? l10n.deactivateItem
+                    : l10n.activateItem,
               ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: _existingItem?.isActive == true ? Colors.red : Colors.green,
@@ -421,21 +431,22 @@ class _NewCategoryDialogState extends State<_NewCategoryDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      title: const Text('New category'),
+      title: Text(l10n.newCategory),
       content: TextField(
         controller: _controller,
         autofocus: true,
-        decoration: const InputDecoration(labelText: 'Category name'),
+        decoration: InputDecoration(labelText: l10n.categoryName),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         TextButton(
           onPressed: () => Navigator.pop(context, _controller.text.trim()),
-          child: const Text('Create'),
+          child: Text(l10n.create),
         ),
       ],
     );

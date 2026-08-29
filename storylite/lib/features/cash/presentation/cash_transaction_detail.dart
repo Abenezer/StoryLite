@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:storylite/l10n/app_localizations.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/counterparty_service.dart';
 import '../../../core/utils/date_format.dart';
@@ -84,10 +85,11 @@ class _CashTransactionDetailScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     if (_loading) return const Center(child: CircularProgressIndicator());
     final row = _row;
     if (row == null) {
-      return const Center(child: Text('Cash transaction not found'));
+      return Center(child: Text(l10n.cashTransactionNotFound));
     }
 
     final theme = Theme.of(context);
@@ -125,7 +127,7 @@ class _CashTransactionDetailScreenState
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      '${isIn ? 'Money In' : 'Money Out'} · '
+                      '${isIn ? l10n.moneyIn : l10n.moneyOut} · '
                       '${formatEtb(row.amount)}',
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
@@ -139,19 +141,22 @@ class _CashTransactionDetailScreenState
           ),
         ),
         const SizedBox(height: 8),
-        _DetailRow(label: 'Type', value: cashTypeLabels[row.type] ?? row.type),
-        _DetailRow(label: 'Direction', value: isIn ? 'Money In' : 'Money Out'),
-        _DetailRow(label: 'Amount', value: formatEtb(row.amount)),
+        _DetailRow(label: l10n.type, value: cashTypeLabel(l10n, row.type)),
+        _DetailRow(
+          label: l10n.direction,
+          value: isIn ? l10n.moneyIn : l10n.moneyOut,
+        ),
+        _DetailRow(label: l10n.amount, value: formatEtb(row.amount)),
         if (row.customerId != null)
-          _DetailRow(label: 'Customer', value: _customerName ?? '—'),
+          _DetailRow(label: l10n.customer, value: _customerName ?? '—'),
         if (row.note != null && row.note!.trim().isNotEmpty)
-          _DetailRow(label: 'Note', value: row.note!),
+          _DetailRow(label: l10n.note, value: row.note!),
         if (_creatorName != null)
-          _DetailRow(label: 'Recorded by', value: _creatorName!),
-        _DetailRow(label: 'Reference', value: row.refNo),
+          _DetailRow(label: l10n.recordedBy, value: _creatorName!),
+        _DetailRow(label: l10n.reference, value: row.refNo),
         if (row.saleId != null && _referenceSaleRefNo != null)
           _DetailRow(
-            label: 'Document',
+            label: l10n.document,
             valueWidget: RefNoLink(
               refNo: _referenceSaleRefNo!,
               onTap: () => context.push('/sales/${row.saleId}'),
@@ -179,8 +184,8 @@ class _DetailRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 120,
+SizedBox(
+              width: 140,
             child: Text(
               label,
               style: theme.textTheme.bodyMedium?.copyWith(

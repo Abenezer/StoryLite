@@ -4,27 +4,29 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../application/csv_import_parser.dart';
 
 /// Downloads the item import template as a header-only CSV.
 Future<void> downloadItemTemplate(BuildContext context) async {
   final bytes = utf8.encode(Csv().encode([csvTemplateHeaders]));
   final messenger = ScaffoldMessenger.of(context);
+  final l10n = AppLocalizations.of(context);
 
   try {
     await FilePicker.saveFile(
       fileName: 'item-template.csv',
       bytes: bytes,
       mimeType: 'text/csv',
-      dialogTitle: 'Save item import template',
+      dialogTitle: l10n.saveImportTemplate,
     );
   } on PlatformException {
     messenger.showSnackBar(
-      const SnackBar(content: Text('Could not save the template file')),
+      SnackBar(content: Text(l10n.saveTemplateFailed)),
     );
   } on MissingPluginException {
     messenger.showSnackBar(
-      const SnackBar(content: Text('File saving is not available here')),
+      SnackBar(content: Text(l10n.fileSavingUnavailable)),
     );
   }
 }
@@ -33,11 +35,11 @@ Future<void> downloadItemTemplate(BuildContext context) async {
 /// `null` when the picker was cancelled. When the file could not be parsed at
 /// all, shows the errors in a dialog and returns the result so the caller can
 /// decide.
-Future<CsvParseResult?> pickAndParseItemCsv() async {
+Future<CsvParseResult?> pickAndParseItemCsv(BuildContext context) async {
   final picked = await FilePicker.pickFiles(
     type: FileType.custom,
     allowedExtensions: ['csv'],
-    dialogTitle: 'Choose items CSV',
+    dialogTitle: AppLocalizations.of(context).chooseCsv,
   );
   if (picked.isEmpty) return null;
 
@@ -57,14 +59,13 @@ Future<void> showParseErrorsDialog(
   return showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Nothing to import'),
+      title: Text(AppLocalizations.of(context).nothingToImport),
       content: SizedBox(
         width: double.maxFinite,
         child: ListView(
           shrinkWrap: true,
           children: [
-            const Text('The file could not be used. Fix these rows and try '
-                'again:'),
+            Text(AppLocalizations.of(context).fileCouldNotBeUsed),
             for (final error in result.errors)
               ListTile(
                 dense: true,
@@ -72,8 +73,12 @@ Future<void> showParseErrorsDialog(
                 leading: const Icon(Icons.error_outline, color: Colors.red),
                 title: Text(
                   error.rowNumber == 0
-                      ? error.reason
-                      : 'Row ${error.rowNumber}: ${error.reason}',
+                      ? csvImportReasonLabel(
+                          AppLocalizations.of(context), error.reason)
+                      : AppLocalizations.of(context).rowError(
+                          error.rowNumber,
+                          csvImportReasonLabel(
+                              AppLocalizations.of(context), error.reason)),
                 ),
               ),
           ],
@@ -82,7 +87,7 @@ Future<void> showParseErrorsDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
+          child: Text(AppLocalizations.of(context).close),
         ),
       ],
     ),

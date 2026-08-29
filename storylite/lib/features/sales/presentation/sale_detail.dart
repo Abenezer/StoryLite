@@ -11,6 +11,7 @@ import '../../../core/utils/pdf_document.dart';
 import '../../../core/utils/qty_format.dart';
 import '../../../core/utils/quantity.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../core/utils/ui_error.dart';
 import '../application/sale_service.dart';
 
 class SaleDetailScreen extends StatefulWidget {
@@ -73,13 +74,16 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Void Sale'),
-        content: Text('Void sale ${_sale!.refNo}? Stock will be restored.'),
+        title: Text(AppLocalizations.of(context).voidSale),
+        content: Text(AppLocalizations.of(context).voidSaleConfirm(_sale!.refNo)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(AppLocalizations.of(context).cancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Void', style: TextStyle(color: Colors.red)),
+            child: Text(AppLocalizations.of(context).voidButton,
+                style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -100,13 +104,15 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Sale voided, stock restored')),
+          SnackBar(
+              content: Text(
+                  AppLocalizations.of(context).saleVoidedStockRestored)),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
+          SnackBar(content: Text(localizedErrorMessage(AppLocalizations.of(context), e))),
         );
       }
     } finally {
@@ -116,22 +122,23 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
 
   /// A customer-facing invoice: store header, invoice number, line items and
   /// the total only. Cost, COGS and profit are internal and never appear here.
-  PdfDocument _buildInvoicePdf() {
+  PdfDocument _buildInvoicePdf(AppLocalizations l10n) {
     final isVoided = _sale!.saleStatus == 'voided';
     return PdfDocument(
-      title: isVoided ? 'Invoice — VOIDED' : 'Invoice',
+      title: isVoided ? l10n.invoiceVoided : l10n.invoice,
       headerLines: [
-        if (_storeName != null && _storeName!.isNotEmpty) 'Store: $_storeName',
-        'Invoice #: ${_sale!.refNo}',
-        'Date: ${formatDateTime(_sale!.createdAt)}',
-        if (_customerName != null) 'Customer: $_customerName',
+        if (_storeName != null && _storeName!.isNotEmpty)
+          l10n.storeWithName(_storeName!),
+        l10n.invoiceRefNo(_sale!.refNo),
+        l10n.dateLabel(formatDateTime(_sale!.createdAt)),
+        if (_customerName != null) l10n.customerWithName(_customerName!),
       ],
-      columns: const [
-        PdfColumn(header: 'Item', flex: 2.4),
-        PdfColumn(header: 'Qty', flex: 0.8),
-        PdfColumn(header: 'Unit', flex: 0.8),
-        PdfColumn(header: 'Unit Price', flex: 1.2, align: pdfAlignRight),
-        PdfColumn(header: 'Line Total', flex: 1.2, align: pdfAlignRight),
+      columns: [
+        PdfColumn(header: l10n.item, flex: 2.4),
+        PdfColumn(header: l10n.qty, flex: 0.8),
+        PdfColumn(header: l10n.unit, flex: 0.8),
+        PdfColumn(header: l10n.unitPrice, flex: 1.2, align: pdfAlignRight),
+        PdfColumn(header: l10n.lineTotal, flex: 1.2, align: pdfAlignRight),
       ],
       rows: [
         for (final item in _items)
@@ -144,9 +151,10 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
           ],
       ],
       footerLines: [
-        'Total: ${formatEtb(_sale!.totalAmount)}',
+        l10n.totalWithAmount(formatEtb(_sale!.totalAmount)),
         if (isVoided)
-          'VOIDED on ${formatDateTime(_sale!.voidedAt ?? _sale!.createdAt)}',
+          l10n.voidedOnDate(
+              formatDateTime(_sale!.voidedAt ?? _sale!.createdAt)),
       ],
     );
   }
@@ -154,7 +162,7 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
   Future<void> _getInvoice() async {
     setState(() => _sharingPdf = true);
     try {
-      final bytes = await buildPdfBytes(_buildInvoicePdf());
+      final bytes = await buildPdfBytes(_buildInvoicePdf(AppLocalizations.of(context)));
       await shareOrSavePdf(
         bytes: bytes,
         filename: 'invoice-${_sale!.refNo}.pdf',
@@ -162,7 +170,7 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not share PDF: $e')),
+          SnackBar(content: Text(AppLocalizations.of(context).sharePdfFailed('$e'))),
         );
       }
     } finally {
@@ -173,7 +181,8 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
-    if (_sale == null) return const Center(child: Text('Sale not found'));
+    final l10n = AppLocalizations.of(context);
+    if (_sale == null) return Center(child: Text(l10n.saleNotFound));
 
     final isVoided = _sale!.saleStatus == 'voided';
     final totalCogs = _items.fold<int>(0, (sum, item) => sum + item.cogs);
@@ -251,16 +260,16 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
                 runSpacing: 8,
                 children: [
                   if (quantityTotal.isNotEmpty)
-                    _buildMetricChip(context, 'Items', quantityTotal, Colors.blue, isDark),
-                  _buildMetricChip(context, 'COGS', formatEtb(totalCogs), Colors.orange, isDark),
-                  _buildMetricChip(context, 'Profit', formatEtb(grossProfit),
+                    _buildMetricChip(context, l10n.items, quantityTotal, Colors.blue, isDark),
+                  _buildMetricChip(context, l10n.cogs, formatEtb(totalCogs), Colors.orange, isDark),
+                  _buildMetricChip(context, l10n.profit, formatEtb(grossProfit),
                       grossProfit >= 0 ? Colors.green : Colors.red, isDark),
                 ],
               ),
               if (isVoided) ...[
                 const SizedBox(height: 4),
                 Chip(
-                  label: const Text('Voided'),
+                  label: Text(l10n.voided),
                   backgroundColor: isDark
                       ? Colors.red.shade200
                       : Colors.white,
@@ -280,7 +289,9 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
               return ListTile(
                 title: Text(item.itemName),
                 subtitle: Text(
-                  '${item.quantity} ${item.unitSymbol} x ${formatEtb(item.unitPrice)} = ${formatEtb(item.subtotal)}  |  Cost: ${formatEtb(item.cogs)}',
+                  l10n.saleLineBreakdown('${item.quantity}', item.unitSymbol,
+                      formatEtb(item.unitPrice), formatEtb(item.subtotal),
+                      formatEtb(item.cogs)),
                 ),
               );
             },
@@ -300,7 +311,7 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.picture_as_pdf_outlined),
-                label: const Text('Get Invoice'),
+                label: Text(l10n.getInvoice),
               ),
               if (!isVoided) ...[
                 const SizedBox(height: 12),
@@ -309,7 +320,7 @@ class _SaleDetailScreenState extends State<SaleDetailScreen> {
                   icon: _isVoiding
                       ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                       : Icon(Icons.cancel, color: isDark ? Colors.red.shade300 : Colors.red),
-                  label: const Text('Void Sale'),
+                  label: Text(l10n.voidSale),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: isDark
                         ? Colors.red.shade900.withValues(alpha: 0.35)

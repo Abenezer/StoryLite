@@ -772,4 +772,964 @@ class AppLocalizationsEn extends AppLocalizations {
   String patchNumber(int number) {
     return 'Patch $number';
   }
+
+  @override
+  String get chooseCustomerForCreditSale =>
+      'Choose a customer for a credit sale';
+
+  @override
+  String saleCompletedExpiredWarning(String names) {
+    return 'Sale completed. Warning: sold expired stock of $names';
+  }
+
+  @override
+  String errorDetail(String error) {
+    return 'Error: $error';
+  }
+
+  @override
+  String onlyCountInStock(num count, String unit) {
+    return 'Only $count $unit in stock';
+  }
+
+  @override
+  String get cart => 'Cart';
+
+  @override
+  String get cartIsEmpty => 'Cart is empty';
+
+  @override
+  String get tapItemsToAdd => 'Tap items on the left to add them';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get showZeroSalesDays => 'Show zero-sales days';
+
+  @override
+  String get noSales => 'No sales';
+
+  @override
+  String itemsAndRevenue(int count, String revenue) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '$count item',
+    );
+    return '$_temp0 · $revenue';
+  }
+
+  @override
+  String get invoice => 'Invoice';
+
+  @override
+  String get invoiceVoided => 'Invoice — VOIDED';
+
+  @override
+  String storeWithName(String name) {
+    return 'Store: $name';
+  }
+
+  @override
+  String invoiceRefNo(String refNo) {
+    return 'Invoice #: $refNo';
+  }
+
+  @override
+  String dateLabel(String date) {
+    return 'Date: $date';
+  }
+
+  @override
+  String customerWithName(String name) {
+    return 'Customer: $name';
+  }
+
+  @override
+  String get qty => 'Qty';
+
+  @override
+  String get unitPrice => 'Unit Price';
+
+  @override
+  String get lineTotal => 'Line Total';
+
+  @override
+  String totalWithAmount(String amount) {
+    return 'Total: $amount';
+  }
+
+  @override
+  String voidedOnDate(String date) {
+    return 'VOIDED on $date';
+  }
+
+  @override
+  String sharePdfFailed(String error) {
+    return 'Could not share PDF: $error';
+  }
+
+  @override
+  String get getInvoice => 'Get Invoice';
+
+  @override
+  String saleLineBreakdown(
+    String quantity,
+    String unit,
+    String unitPrice,
+    String subtotal,
+    String cogs,
+  ) {
+    return '$quantity $unit x $unitPrice = $subtotal  |  Cost: $cogs';
+  }
+
+  @override
+  String get hideItems => 'Hide items';
+
+  @override
+  String get showItems => 'Show items';
+
+  @override
+  String get showOlderDays => 'Show older days';
+
+  @override
+  String get customerRequired => 'Customer (required)';
+
+  @override
+  String get customerOptional => 'Customer (optional)';
+
+  @override
+  String get pickCustomerForCredit => 'Pick a customer to record the credit';
+
+  @override
+  String get creditBalanceNote =>
+      'The amount will be added to this customer\'s balance.';
+
+  @override
+  String get discountAndNotesSoon => 'Discount and notes arrive soon.';
+
+  @override
+  String get cash => 'Cash';
+
+  @override
+  String get credit => 'Credit';
+
+  @override
+  String stockCountPrice(num count, String unit, String price) {
+    return 'Stock: $count $unit   $price';
+  }
+
+  @override
+  String stockAndAdded(
+    String count,
+    String unit,
+    String addedQty,
+    String cost,
+  ) {
+    return 'Stock: $count $unit   Added: +$addedQty @ $cost';
+  }
+
+  @override
+  String get tapReceiveToAdd => 'Tap Receive on items to add them';
+
+  @override
+  String get clearExpiry => 'Clear expiry';
+
+  @override
+  String get setExpiry => 'Set expiry';
+
+  @override
+  String get receivings => 'Receivings';
+
+  @override
+  String get showZeroReceivingDays => 'Show zero-receiving days';
+
+  @override
+  String get noReceiving => 'No receiving';
+
+  @override
+  String get receivingNotFound => 'Receiving not found';
+
+  @override
+  String get cost => 'Cost';
+
+  @override
+  String get noStockCountApplied =>
+      'No stock count applied yet — showing all movement';
+
+  @override
+  String sinceLastCount(String date) {
+    return 'Since last count $date';
+  }
+
+  @override
+  String get countStock => 'Count Stock';
+
+  @override
+  String get to => 'to';
+
+  @override
+  String batchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count batches',
+      one: '$count batch',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get initial => 'Initial';
+
+  @override
+  String get sold => 'Sold';
+
+  @override
+  String get adjusted => 'Adjusted';
+
+  @override
+  String get sinceLastCountTitle => 'Since Last Count';
+
+  @override
+  String get itemNotFound => 'Item not found';
+
+  @override
+  String onHandAcrossBatches(String count, int batchCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      batchCount,
+      locale: localeName,
+      other: '$batchCount batches',
+      one: '$batchCount batch',
+    );
+    return '$count on hand across $_temp0';
+  }
+
+  @override
+  String get noOpenBatches => 'No open batches';
+
+  @override
+  String qtyRemaining(String count) {
+    return '$count remaining';
+  }
+
+  @override
+  String pricePerUnit(String price) {
+    return '$price / unit';
+  }
+
+  @override
+  String receivedOnDate(String date) {
+    return 'Received $date';
+  }
+
+  @override
+  String get countShelfDescription =>
+      'Count what is physically on the shelf. The system quantity is hidden on purpose.';
+
+  @override
+  String countedQuantity(String unit) {
+    return 'Counted quantity ($unit)';
+  }
+
+  @override
+  String get reviewDifferences => 'Review Differences';
+
+  @override
+  String get countAppliedToStock => 'Count applied to stock';
+
+  @override
+  String get countEverythingMatches =>
+      'Everything matches — the count agrees with stock.';
+
+  @override
+  String countDifferencesDescription(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items differ',
+      one: '$count item differs',
+    );
+    return '$_temp0 from stock. Applying will adjust stock to match your count.';
+  }
+
+  @override
+  String get closeCount => 'Close Count';
+
+  @override
+  String get applyCount => 'Apply Count';
+
+  @override
+  String systemQuantity(String count, String unit) {
+    return 'System: $count $unit';
+  }
+
+  @override
+  String countedQuantityLabel(String count, String unit) {
+    return 'Counted: $count $unit';
+  }
+
+  @override
+  String get match => 'Match';
+
+  @override
+  String get searchItemsToCount => 'Search items to count...';
+
+  @override
+  String onHandWithUnit(String count, String unit) {
+    return 'On hand: $count $unit';
+  }
+
+  @override
+  String startCounting(int count) {
+    return 'Start Counting ($count)';
+  }
+
+  @override
+  String get description => 'Description';
+
+  @override
+  String get addNewCategory => 'Add new category…';
+
+  @override
+  String get initialStockQuantity => 'Initial Stock (quantity)';
+
+  @override
+  String get initialStockHint => 'Optional — opens a stock batch at cost';
+
+  @override
+  String get mustBeZeroOrMore => 'Must be zero or more';
+
+  @override
+  String get trackExpiryDate => 'Track Expiry Date';
+
+  @override
+  String get trackExpiryDateDesc =>
+      'Ask for an expiry date when this item is received';
+
+  @override
+  String get create => 'Create';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get active => 'Active';
+
+  @override
+  String get filterItems => 'Filter items';
+
+  @override
+  String get downloadTemplate => 'Download template';
+
+  @override
+  String get importFromCsv => 'Import from CSV';
+
+  @override
+  String get importItems => 'Import Items';
+
+  @override
+  String importedSummary(int created, int updated) {
+    return 'Imported: $created created, $updated updated';
+  }
+
+  @override
+  String get batchBreakdown => 'Batch Breakdown';
+
+  @override
+  String get backupDetails => 'Backup Details';
+
+  @override
+  String get cashTransaction => 'Cash Transaction';
+
+  @override
+  String get blindCount => 'Blind Count';
+
+  @override
+  String get reviewCount => 'Review Count';
+
+  @override
+  String get movementReceiving => 'Receiving';
+
+  @override
+  String get movementSale => 'Sale';
+
+  @override
+  String get movementSaleVoid => 'Sale void';
+
+  @override
+  String get movementAdjustment => 'Adjustment';
+
+  @override
+  String get negativeStockError => 'Adjustment would result in negative stock';
+
+  @override
+  String get saleAlreadyVoided => 'Sale is already voided';
+
+  @override
+  String insufficientStock(String name, String have, String need, String unit) {
+    return 'Insufficient stock for $name: have $have $unit, need $need $unit';
+  }
+
+  @override
+  String get csvReadFailed => 'Could not read this file as CSV';
+
+  @override
+  String get csvEmptyFile => 'The file is empty';
+
+  @override
+  String get csvHeaderNotRecognized =>
+      'Header row not recognized — use the template';
+
+  @override
+  String get csvNameRequired => 'Name is required';
+
+  @override
+  String get csvUnitRequired => 'Unit is required';
+
+  @override
+  String get csvCostPriceInvalid => 'Cost Price (ETB) must be a number ≥ 0';
+
+  @override
+  String get csvSellingPriceInvalid =>
+      'Selling Price (ETB) must be a number ≥ 0';
+
+  @override
+  String get csvLowStockInvalid => 'Low Stock Threshold must be a whole number';
+
+  @override
+  String get csvTrackExpiryInvalid => 'Track Expiry must be \"yes\" or \"no\"';
+
+  @override
+  String get csvInitialStockInvalid =>
+      'Initial Stock Quantity must be a number ≥ 0';
+
+  @override
+  String get csvAllowOverrideInvalid =>
+      'Allow Price Override must be \"yes\" or \"no\"';
+
+  @override
+  String get vaultNotValidBackup => 'This file is not a valid backup file';
+
+  @override
+  String get vaultNotStoryLite => 'This file is not a StoryLite backup';
+
+  @override
+  String get vaultNewerVersion =>
+      'This backup was created by a newer version of StoryLite. Please update the application first.';
+
+  @override
+  String get vaultOlderVersion =>
+      'This backup was created by an older version of StoryLite and cannot be opened here.';
+
+  @override
+  String get vaultNoteBeforeRestore => 'Auto Snapshot — Before Restore';
+
+  @override
+  String get vaultNoteBeforeImport => 'Auto Snapshot — Before Import';
+
+  @override
+  String get vaultNoteBeforeUpdate => 'Auto Snapshot — Before Update';
+
+  @override
+  String get vaultNoteBeforeItemImport => 'Auto Snapshot — Before Item Import';
+
+  @override
+  String vaultNoteImportedFrom(String name) {
+    return 'Imported from $name';
+  }
+
+  @override
+  String noItemsMatch(String query) {
+    return 'No items match \"$query\"';
+  }
+
+  @override
+  String get addItemWithThisName => 'Add a new item with this name';
+
+  @override
+  String get addItem => 'Add item';
+
+  @override
+  String statusWithLabel(String status) {
+    return 'Status: $status';
+  }
+
+  @override
+  String get saveImportTemplate => 'Save item import template';
+
+  @override
+  String get saveTemplateFailed => 'Could not save the template file';
+
+  @override
+  String get fileSavingUnavailable => 'File saving is not available here';
+
+  @override
+  String get chooseCsv => 'Choose items CSV';
+
+  @override
+  String get nothingToImport => 'Nothing to import';
+
+  @override
+  String get fileCouldNotBeUsed =>
+      'The file could not be used. Fix these rows and try again:';
+
+  @override
+  String rowError(int rowNumber, String reason) {
+    return 'Row $rowNumber: $reason';
+  }
+
+  @override
+  String get importFailed => 'Import failed — nothing was changed.';
+
+  @override
+  String rowsSkipped(int count) {
+    return '$count rows skipped';
+  }
+
+  @override
+  String itemsToImport(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '$count item',
+    );
+    return '$_temp0 to import';
+  }
+
+  @override
+  String get newItemLabel => 'new item';
+
+  @override
+  String get updateExisting => 'update existing';
+
+  @override
+  String get importing => 'Importing…';
+
+  @override
+  String importCount(int count) {
+    return 'Import $count';
+  }
+
+  @override
+  String createdCount(int count) {
+    return '$count new';
+  }
+
+  @override
+  String updatedCount(int count) {
+    return '$count update';
+  }
+
+  @override
+  String skippedCount(int count) {
+    return '$count skipped';
+  }
+
+  @override
+  String get enterValidAmount => 'Enter a valid amount';
+
+  @override
+  String get pickCustomerForMovement => 'Pick a customer for this movement';
+
+  @override
+  String get movementRecorded => 'Movement recorded';
+
+  @override
+  String get moneyIn => 'Money In';
+
+  @override
+  String get moneyOut => 'Money Out';
+
+  @override
+  String get type => 'Type';
+
+  @override
+  String get amountEtb => 'Amount (ETB)';
+
+  @override
+  String get customer => 'Customer';
+
+  @override
+  String get noteOptional => 'Note (optional)';
+
+  @override
+  String get recordMoneyIn => 'Record Money In';
+
+  @override
+  String get recordMoneyOut => 'Record Money Out';
+
+  @override
+  String get sale => 'Sale';
+
+  @override
+  String get customerPayment => 'Customer payment';
+
+  @override
+  String get expense => 'Expense';
+
+  @override
+  String get ownerWithdrawal => 'Owner withdrawal';
+
+  @override
+  String get ownerDeposit => 'Owner deposit';
+
+  @override
+  String get other => 'Other';
+
+  @override
+  String get cashLedgerDescription =>
+      'Every movement updates the cash ledger and the cash balance. Credit payments and manual refunds also adjust the customer\'s outstanding balance.';
+
+  @override
+  String get cashBalance => 'Cash balance';
+
+  @override
+  String get noCashMovementsYet => 'No cash movements yet';
+
+  @override
+  String get enterValidCountedAmount => 'Enter a valid counted amount';
+
+  @override
+  String get countSaved => 'Count saved';
+
+  @override
+  String get balanced => 'Balanced';
+
+  @override
+  String surplusAmount(String amount) {
+    return 'Surplus $amount';
+  }
+
+  @override
+  String shortAmount(String amount) {
+    return 'Short $amount';
+  }
+
+  @override
+  String get expectedCash => 'Expected cash';
+
+  @override
+  String get fromFirstMovement => 'From the store\'s first movement';
+
+  @override
+  String sinceLastCountDescription(String date) {
+    return 'Since the last count ($date)\nExpected = money in minus money out in that window.';
+  }
+
+  @override
+  String get cashAvailableEtb => 'Cash Available (ETB)';
+
+  @override
+  String get differenceLabel => 'Difference:';
+
+  @override
+  String get saveCount => 'Save Count';
+
+  @override
+  String get pastCounts => 'Past counts';
+
+  @override
+  String get noCountsYet => 'No counts yet';
+
+  @override
+  String expectedCounted(String expected, String counted) {
+    return 'Expected $expected · Counted $counted';
+  }
+
+  @override
+  String get cashTransactionNotFound => 'Cash transaction not found';
+
+  @override
+  String get direction => 'Direction';
+
+  @override
+  String get amount => 'Amount';
+
+  @override
+  String get note => 'Note';
+
+  @override
+  String get recordedBy => 'Recorded by';
+
+  @override
+  String get reference => 'Reference';
+
+  @override
+  String get document => 'Document';
+
+  @override
+  String get noCustomersYet => 'No customers yet';
+
+  @override
+  String owesAmount(String amount) {
+    return 'Owes $amount';
+  }
+
+  @override
+  String get noOutstandingBalance => 'No outstanding balance';
+
+  @override
+  String prepaidAmount(String amount) {
+    return 'Prepaid $amount';
+  }
+
+  @override
+  String get creditSale => 'Credit sale';
+
+  @override
+  String get payment => 'Payment';
+
+  @override
+  String get refund => 'Refund';
+
+  @override
+  String settleBalanceFor(String name) {
+    return 'Settle balance — $name';
+  }
+
+  @override
+  String settledAmount(String amount) {
+    return 'Settled $amount';
+  }
+
+  @override
+  String get customerStatement => 'Customer Statement';
+
+  @override
+  String generatedOnDate(String date) {
+    return 'Generated: $date';
+  }
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get entry => 'Entry';
+
+  @override
+  String get balance => 'Balance';
+
+  @override
+  String closingBalance(String amount) {
+    return 'Closing balance: $amount';
+  }
+
+  @override
+  String get settleBalance => 'Settle balance';
+
+  @override
+  String get sharePdf => 'Share PDF';
+
+  @override
+  String get noCustomerActivity => 'No activity for this customer';
+
+  @override
+  String get amountGreaterThanZero => 'Enter an amount greater than zero';
+
+  @override
+  String cannotSettleMore(String amount) {
+    return 'Cannot settle more than the outstanding balance ($amount)';
+  }
+
+  @override
+  String outstandingAmount(String amount) {
+    return 'Outstanding $amount';
+  }
+
+  @override
+  String get confirmPayment => 'Confirm Payment';
+
+  @override
+  String userRole(String name, String role) {
+    return '$name ($role)';
+  }
+
+  @override
+  String get bookCashTransaction => 'Book Cash Transaction';
+
+  @override
+  String get cashLedger => 'Cash Ledger';
+
+  @override
+  String get reconcileCash => 'Reconcile Cash';
+
+  @override
+  String get customerBalances => 'Customer Balances';
+
+  @override
+  String get dataVault => 'Data Vault';
+
+  @override
+  String get expandSidebar => 'Expand sidebar';
+
+  @override
+  String get collapseSidebar => 'Collapse sidebar';
+
+  @override
+  String todayCount(int count) {
+    return '$count today';
+  }
+
+  @override
+  String expiredOnDate(String date) {
+    return 'EXPIRED $date';
+  }
+
+  @override
+  String dateRange(String start, String end) {
+    return '$start - $end';
+  }
+
+  @override
+  String setupFailedDetail(String error) {
+    return 'Setup failed: $error';
+  }
+
+  @override
+  String get snapshotCreated => 'Snapshot created';
+
+  @override
+  String get snapshotCreateFailed => 'Could not create the snapshot';
+
+  @override
+  String get createBackup => 'Create Backup';
+
+  @override
+  String get noteHint => 'e.g. Before Stock Count';
+
+  @override
+  String get saveBackup => 'Save Backup';
+
+  @override
+  String get chooseBackupFile => 'Choose a backup file';
+
+  @override
+  String get importingUnavailable => 'Importing is not available here';
+
+  @override
+  String importedFile(String name) {
+    return 'Imported $name';
+  }
+
+  @override
+  String get importBackupFailed => 'Could not import this backup file';
+
+  @override
+  String get vaultLoadFailed => 'Could not load the vault';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get noSnapshotsYet => 'No snapshots yet';
+
+  @override
+  String get createFirstBackup =>
+      'Create your first backup to protect your store data.';
+
+  @override
+  String totalVaultSize(String size) {
+    return 'Total vault size: $size';
+  }
+
+  @override
+  String get importBackup => 'Import Backup';
+
+  @override
+  String get unknownDate => 'Unknown date';
+
+  @override
+  String versionPrefix(String version) {
+    return 'v$version';
+  }
+
+  @override
+  String get business => 'Business';
+
+  @override
+  String get created => 'Created';
+
+  @override
+  String get device => 'Device';
+
+  @override
+  String get appVersion => 'App Version';
+
+  @override
+  String get schema => 'Schema';
+
+  @override
+  String get kind => 'Kind';
+
+  @override
+  String get size => 'Size';
+
+  @override
+  String get restore => 'Restore';
+
+  @override
+  String get export => 'Export';
+
+  @override
+  String get exportSnapshot => 'Export snapshot';
+
+  @override
+  String get exportSnapshotFailed => 'Could not export the snapshot';
+
+  @override
+  String get exportingUnavailable => 'Exporting is not available here';
+
+  @override
+  String get deleteSnapshotConfirm => 'Delete this snapshot?';
+
+  @override
+  String get deleteSnapshotDescription =>
+      'The snapshot file will be removed from the vault. This cannot be undone.';
+
+  @override
+  String get snapshotDeleted => 'Snapshot deleted';
+
+  @override
+  String get deleteSnapshotFailed => 'Could not delete the snapshot';
+
+  @override
+  String get restoreBackupConfirm => 'Restore this backup?';
+
+  @override
+  String get restoreBackupDescription =>
+      'Current data will be replaced.\n\nA safety snapshot of the current state will be created automatically.';
+
+  @override
+  String get snapshotRestored => 'Snapshot restored';
+
+  @override
+  String get restoreSnapshotFailed => 'Could not restore this snapshot';
+
+  @override
+  String get autoSnapshot => 'Auto Snapshot';
+
+  @override
+  String get manualBackup => 'Manual Backup';
+
+  @override
+  String get snapshot => 'Snapshot';
+
+  @override
+  String bytesLabel(int bytes) {
+    return '$bytes B';
+  }
+
+  @override
+  String kilobytesLabel(String size) {
+    return '$size KB';
+  }
+
+  @override
+  String megabytesLabel(String size) {
+    return '$size MB';
+  }
 }

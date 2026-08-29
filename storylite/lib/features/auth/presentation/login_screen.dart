@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/services/session_provider.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../onboarding/application/onboarding_service.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -58,7 +59,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     final pin = _pinController.text.trim();
     if (pin.isEmpty) {
-      setState(() => _error = 'Enter PIN');
+      setState(() => _error = AppLocalizations.of(context).enterPin);
       return;
     }
 
@@ -76,7 +77,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
       context.go('/dashboard');
     } else {
-      setState(() => _error = 'Incorrect PIN');
+      setState(() => _error = AppLocalizations.of(context).incorrectPin);
       _pinController.clear();
     }
   }
@@ -89,6 +90,8 @@ class _LoginScreenState extends State<LoginScreen> {
       );
     }
 
+    final l10n = AppLocalizations.of(context);
+
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -98,8 +101,8 @@ class _LoginScreenState extends State<LoginScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'StoryLite',
+                Text(
+                  l10n.appName,
                   style: TextStyle(
                     fontSize: 32,
                     fontWeight: FontWeight.bold,
@@ -141,7 +144,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 TextFormField(
                   controller: _pinController,
                   decoration: InputDecoration(
-                    labelText: 'PIN',
+                    labelText: l10n.pin,
                     errorText: _error,
                   ),
                   keyboardType: TextInputType.number,
@@ -152,7 +155,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 24),
                 ElevatedButton(
                   onPressed: _login,
-                  child: const Text('Unlock'),
+                  child: Text(l10n.unlock),
                 ),
               ],
             ),

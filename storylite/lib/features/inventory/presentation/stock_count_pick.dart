@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/session_provider.dart';
 import '../../../core/utils/qty_format.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../items/application/item_service.dart';
 import '../application/stock_count_service.dart';
 
@@ -60,6 +61,7 @@ class _StockCountPickScreenState extends State<StockCountPickScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
+    final l10n = AppLocalizations.of(context);
 
     final q = _search.trim().toLowerCase();
     final visible = q.isEmpty
@@ -74,7 +76,7 @@ class _StockCountPickScreenState extends State<StockCountPickScreen> {
           padding: const EdgeInsets.all(16),
           child: TextField(
             decoration: InputDecoration(
-              hintText: 'Search items to count...',
+              hintText: l10n.searchItemsToCount,
               prefixIcon: const Icon(Icons.search),
             ),
             onChanged: (v) => setState(() => _search = v),
@@ -82,7 +84,7 @@ class _StockCountPickScreenState extends State<StockCountPickScreen> {
         ),
         Expanded(
           child: visible.isEmpty
-              ? const Center(child: Text('No items in stock'))
+              ? Center(child: Text(l10n.noItemsInStock))
               : ListView.builder(
                   itemCount: visible.length,
                   itemBuilder: (context, index) {
@@ -100,7 +102,10 @@ class _StockCountPickScreenState extends State<StockCountPickScreen> {
                       ),
                       title: Text(p.name),
                       subtitle: Text(
-                        'On hand: ${formatQty(item.quantityOnHand)} ${item.unitSymbol}',
+                        l10n.onHandWithUnit(
+                          formatQty(item.quantityOnHand),
+                          item.unitSymbol,
+                        ),
                       ),
                       onTap: () => setState(() {
                         if (checked) {
@@ -120,7 +125,7 @@ class _StockCountPickScreenState extends State<StockCountPickScreen> {
             child: ElevatedButton.icon(
               onPressed: _selected.isEmpty ? null : _startCount,
               icon: const Icon(Icons.playlist_add_check),
-              label: Text('Start Counting (${_selected.length})'),
+              label: Text(l10n.startCounting(_selected.length)),
             ),
           ),
         ),

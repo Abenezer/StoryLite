@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:storylite/l10n/app_localizations.dart';
+import 'package:storylite/core/utils/ui_error.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/cash_count_service.dart';
 import '../../../core/services/cash_service.dart';
@@ -62,7 +64,9 @@ class _CashReconcileScreenState extends State<CashReconcileScreen> {
     final actual = double.tryParse(_amountController.text.trim());
     if (actual == null || actual < 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a valid counted amount')),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).enterValidCountedAmount),
+        ),
       );
       return;
     }
@@ -79,32 +83,37 @@ class _CashReconcileScreenState extends State<CashReconcileScreen> {
       );
 
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Count saved')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).countSaved)),
+        );
         _amountController.clear();
         _load();
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Error: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(localizedErrorMessage(AppLocalizations.of(context), e)),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
   }
 
-  String _differenceText(CashCountData count) {
+  String _differenceText(AppLocalizations l10n, CashCountData count) {
     final diff = count.difference;
-    if (diff == 0) return 'Balanced';
+    if (diff == 0) return l10n.balanced;
     final over = diff > 0;
-    return '${over ? 'Surplus' : 'Short'} ${formatEtb(diff.abs())}';
+    return over
+        ? l10n.surplusAmount(formatEtb(diff.abs()))
+        : l10n.shortAmount(formatEtb(diff.abs()));
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     if (_loading) return const Center(child: CircularProgressIndicator());
 
     final theme = Theme.of(context);
@@ -121,7 +130,7 @@ class _CashReconcileScreenState extends State<CashReconcileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Expected cash', style: theme.textTheme.labelLarge),
+                Text(l10n.expectedCash, style: theme.textTheme.labelLarge),
                 const SizedBox(height: 4),
                 Text(
                   formatEtb(_expectedCash),
@@ -133,10 +142,10 @@ class _CashReconcileScreenState extends State<CashReconcileScreen> {
                 const SizedBox(height: 4),
                 Text(
                   _sinceDate == null
-                      ? 'From the store\'s first movement'
-                      : 'Since the last count '
-                            '(${formatDateTime(_sinceDate!)})\nExpected = money in '
-                            'minus money out in that window.',
+                      ? l10n.fromFirstMovement
+                      : l10n.sinceLastCountDescription(
+                          formatDateTime(_sinceDate!),
+                        ),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -149,9 +158,9 @@ class _CashReconcileScreenState extends State<CashReconcileScreen> {
         TextFormField(
           controller: _amountController,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(
-            labelText: 'Cash Available (ETB)',
-            prefixIcon: Icon(Icons.payments_outlined),
+          decoration: InputDecoration(
+            labelText: l10n.cashAvailableEtb,
+            prefixIcon: const Icon(Icons.payments_outlined),
           ),
           onChanged: (_) => setState(() {}),
         ),
@@ -159,7 +168,7 @@ class _CashReconcileScreenState extends State<CashReconcileScreen> {
         Row(
           children: [
             Text(
-              'Difference: ',
+              l10n.differenceLabel,
               style: theme.textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
@@ -185,13 +194,13 @@ class _CashReconcileScreenState extends State<CashReconcileScreen> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.how_to_reg),
-          label: const Text('Save Count'),
+          label: Text(l10n.saveCount),
         ),
         const SizedBox(height: 24),
-        Text('Past counts', style: theme.textTheme.titleMedium),
+        Text(l10n.pastCounts, style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
         if (_counts.isEmpty)
-          const Text('No counts yet')
+          Text(l10n.noCountsYet)
         else
           ..._counts.map((count) {
             final diffColor = count.difference == 0
@@ -208,12 +217,14 @@ class _CashReconcileScreenState extends State<CashReconcileScreen> {
                 style: theme.textTheme.bodySmall,
               ),
               subtitle: Text(
-                'Expected ${formatEtb(count.expectedCash)}  ·  '
-                'Counted ${formatEtb(count.actualCash)}',
+                l10n.expectedCounted(
+                  formatEtb(count.expectedCash),
+                  formatEtb(count.actualCash),
+                ),
                 style: theme.textTheme.bodySmall,
               ),
               trailing: Text(
-                _differenceText(count),
+                _differenceText(l10n, count),
                 style: theme.textTheme.labelMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: diffColor,

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/session_provider.dart';
+import '../../../l10n/app_localizations.dart';
 import '../application/item_service.dart';
 
 class CategoryListScreen extends StatefulWidget {
@@ -33,17 +34,20 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
     final name = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('New Category'),
+        title: Text(AppLocalizations.of(ctx).newCategory),
         content: TextField(
           controller: nameController,
-          decoration: const InputDecoration(hintText: 'Category name'),
+          decoration: InputDecoration(
+              hintText: AppLocalizations.of(ctx).categoryName),
           autofocus: true,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(AppLocalizations.of(ctx).cancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, nameController.text.trim()),
-            child: const Text('Add'),
+            child: Text(AppLocalizations.of(ctx).add),
           ),
         ],
       ),
@@ -62,10 +66,12 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
 
+    final l10n = AppLocalizations.of(context);
+
     return Column(
       children: [
         if (_categories.isEmpty)
-          const Expanded(child: Center(child: Text('No categories yet')))
+          Expanded(child: Center(child: Text(l10n.noCategoriesYet)))
         else
           Expanded(
             child: ListView.builder(
@@ -84,7 +90,7 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
           child: ElevatedButton.icon(
             onPressed: _addCategory,
             icon: const Icon(Icons.add),
-            label: const Text('Add Category'),
+            label: Text(l10n.addCategory),
           ),
         ),
       ],

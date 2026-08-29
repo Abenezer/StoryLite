@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:storylite/l10n/app_localizations.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/cash_service.dart';
 import '../../../core/utils/date_format.dart';
@@ -44,6 +45,7 @@ class _CashLedgerScreenState extends State<CashLedgerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     if (_loading) return const Center(child: CircularProgressIndicator());
 
     return Column(
@@ -56,9 +58,9 @@ class _CashLedgerScreenState extends State<CashLedgerScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Cash balance',
-                    style: TextStyle(fontWeight: FontWeight.w600),
+                  Text(
+                    l10n.cashBalance,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                   Text(
                     formatEtb(_drawerBalance),
@@ -74,7 +76,7 @@ class _CashLedgerScreenState extends State<CashLedgerScreen> {
         ),
         Expanded(
           child: _rows.isEmpty
-              ? const Center(child: Text('No cash movements yet'))
+              ? Center(child: Text(l10n.noCashMovementsYet))
               : ListView.builder(
                   itemCount: _rows.length,
                   itemBuilder: (context, index) {
@@ -86,7 +88,7 @@ class _CashLedgerScreenState extends State<CashLedgerScreen> {
                         cashDirectionIcon(isIn: isIn),
                         color: color,
                       ),
-                      title: Text(cashTypeLabels[row.type] ?? row.type),
+                      title: Text(cashTypeLabel(l10n, row.type)),
                       subtitle: Row(
                         children: [
                           Text(

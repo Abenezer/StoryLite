@@ -7,6 +7,7 @@ import '../../../core/services/outbox_service.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/qty_format.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../items/application/item_service.dart';
 import '../application/receiving_service.dart';
 
@@ -142,6 +143,7 @@ class _ReceivingListScreenState extends State<ReceivingListScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final Widget content;
     if (_loading) {
       content = const Center(child: CircularProgressIndicator());
@@ -150,10 +152,10 @@ class _ReceivingListScreenState extends State<ReceivingListScreen>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('No receiving yet',
+            Text(l10n.noReceivingsYet,
                 style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
-            Text('Received items will appear here',
+            Text(l10n.receivedItemsWillAppear,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     )),
@@ -166,16 +168,16 @@ class _ReceivingListScreenState extends State<ReceivingListScreen>
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
             child: SegmentedButton<_ReceivingView>(
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: _ReceivingView.items,
-                  icon: Icon(Icons.shopping_basket_outlined),
-                  label: Text('Items'),
+                  icon: const Icon(Icons.shopping_basket_outlined),
+                  label: Text(l10n.items),
                 ),
                 ButtonSegment(
                   value: _ReceivingView.receivings,
-                  icon: Icon(Icons.inventory_2),
-                  label: Text('Receivings'),
+                  icon: const Icon(Icons.inventory_2),
+                  label: Text(l10n.receivings),
                 ),
               ],
               selected: {_view},
@@ -195,7 +197,7 @@ class _ReceivingListScreenState extends State<ReceivingListScreen>
                         : Icons.visibility_off,
                     size: 18,
                   ),
-                  label: const Text('Show zero-receiving days'),
+                  label: Text(l10n.showZeroReceivingDays),
                   selected: _showZeroReceivingsDays,
                   onSelected: (v) =>
                       setState(() => _showZeroReceivingsDays = v),
@@ -223,7 +225,7 @@ class _ReceivingListScreenState extends State<ReceivingListScreen>
             heroTag: 'new-receiving-fab',
             onPressed: () => context.push('/receiving/new'),
             icon: const Icon(Icons.add),
-            label: const Text('New Receiving'),
+            label: Text(l10n.newReceiving),
           ),
         ),
       ],
@@ -259,15 +261,15 @@ class _ReceivingListScreenState extends State<ReceivingListScreen>
       expanded: expanded,
       onToggle: () => _toggleDay(key),
       title: formatDayHeader(context, day),
-      summary:
-          '${rows.length} item${rows.length == 1 ? '' : 's'}  ·  ${formatEtb(value)}',
+      summary: AppLocalizations.of(context)
+          .itemsAndRevenue(rows.length, formatEtb(value)),
       children: rows.isEmpty
           ? [
               Padding(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 child: Text(
-                  'No receiving',
+                  AppLocalizations.of(context).noReceiving,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -324,15 +326,14 @@ class _ReceivingListScreenState extends State<ReceivingListScreen>
       expanded: expanded,
       onToggle: () => _toggleDay(key),
       title: formatDayHeader(context, day),
-      summary:
-          '${dayReceivings.length} receiving${dayReceivings.length == 1 ? '' : 's'}  ·  ${formatEtb(total)}',
+      summary: '${AppLocalizations.of(context).receivingsCount(dayReceivings.length)} · ${formatEtb(total)}',
       children: dayReceivings.isEmpty
           ? [
               Padding(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 child: Text(
-                  'No receiving',
+                  AppLocalizations.of(context).noReceiving,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -380,7 +381,9 @@ class _ReceivingListScreenState extends State<ReceivingListScreen>
           subtitle: Text(lines.join(' · '),
               maxLines: 2, overflow: TextOverflow.ellipsis),
           trailing: IconButton(
-            tooltip: expanded ? 'Hide items' : 'Show items',
+            tooltip: expanded
+                ? AppLocalizations.of(context).hideItems
+                : AppLocalizations.of(context).showItems,
             icon: Icon(expanded ? Icons.expand_less : Icons.expand_more),
             onPressed: () {
               setState(() {
@@ -429,7 +432,7 @@ class _ReceivingListScreenState extends State<ReceivingListScreen>
         child: TextButton.icon(
           onPressed: _showOlderDays,
           icon: const Icon(Icons.expand_more),
-          label: const Text('Show older days'),
+          label: Text(AppLocalizations.of(context).showOlderDays),
         ),
       ),
     );

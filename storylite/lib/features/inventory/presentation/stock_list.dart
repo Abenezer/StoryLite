@@ -5,6 +5,7 @@ import '../../../core/database/database.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/utils/qty_format.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../items/application/item_service.dart';
 import '../application/stock_period.dart';
 import '../application/stock_service.dart';
@@ -65,6 +66,7 @@ class _StockListScreenState extends State<StockListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Stack(
       children: [
         Column(
@@ -73,7 +75,7 @@ class _StockListScreenState extends State<StockListScreen> {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               child: TextField(
                 decoration: InputDecoration(
-                  hintText: 'Search...',
+                  hintText: l10n.search,
                   prefixIcon: const Icon(Icons.search),
                   suffixIcon: _search.isNotEmpty
                       ? IconButton(
@@ -133,10 +135,9 @@ class _StockListScreenState extends State<StockListScreen> {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         _noCountYet
-                            ? 'No stock count applied yet — showing all movement'
+                            ? l10n.noStockCountApplied
                             : _lastCountAt != null
-                            ? 'Since last count '
-                                  '${formatDate(_lastCountAt!)}'
+                            ? l10n.sinceLastCount(formatDate(_lastCountAt!))
                             : '',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
@@ -151,7 +152,7 @@ class _StockListScreenState extends State<StockListScreen> {
               child: _loading
                   ? const Center(child: CircularProgressIndicator())
                   : _items.isEmpty
-                  ? const Center(child: Text('No items in stock'))
+                  ? Center(child: Text(l10n.noItemsInStock))
                   : LayoutBuilder(builder: (context, constraints) {
                       final columns = _columnsForWidth(
                         constraints.maxWidth,
@@ -200,7 +201,7 @@ class _StockListScreenState extends State<StockListScreen> {
               if (mounted) _loadStock();
             },
             icon: const Icon(Icons.playlist_add_check),
-            label: const Text('Count Stock'),
+            label: Text(l10n.countStock),
           ),
         ),
       ],
@@ -220,7 +221,7 @@ class _StockListScreenState extends State<StockListScreen> {
             ),
           ),
           const SizedBox(width: 8),
-          const Text('to'),
+          Text(AppLocalizations.of(context).to),
           const SizedBox(width: 8),
           Expanded(
             child: OutlinedButton.icon(
@@ -348,8 +349,9 @@ class _StockListScreenState extends State<StockListScreen> {
                         if (entry.openBatchCount > 0) ...[
                           const SizedBox(height: 4),
                           Text(
-                            '${entry.openBatchCount} '
-                            '${entry.openBatchCount == 1 ? 'batch' : 'batches'}',
+                            AppLocalizations.of(
+                              context,
+                            ).batchCount(entry.openBatchCount),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
@@ -364,20 +366,20 @@ class _StockListScreenState extends State<StockListScreen> {
               Row(
                 children: [
                   _statCell(
-                    label: 'Initial',
+                    label: AppLocalizations.of(context).initial,
                     value: formatQty(initial),
                     valueColor: theme.colorScheme.onSurfaceVariant,
                   ),
                   _statCell(
-                    label: 'Sold',
+                    label: AppLocalizations.of(context).sold,
                     value: formatQty(figures.sold),
                   ),
                   _statCell(
-                    label: 'Received',
+                    label: AppLocalizations.of(context).received,
                     value: formatQty(figures.received),
                   ),
                   _statCell(
-                    label: 'Adjusted',
+                    label: AppLocalizations.of(context).adjusted,
                     value: _formatSigned(figures.adjusted),
                     valueColor: _signColor(figures.adjusted),
                   ),
@@ -445,15 +447,15 @@ class _StockListScreenState extends State<StockListScreen> {
   String _periodLabel(StockPeriodOption option) {
     switch (option) {
       case StockPeriodOption.sinceLastCount:
-        return 'Since Last Count';
+        return AppLocalizations.of(context).sinceLastCountTitle;
       case StockPeriodOption.today:
-        return 'Today';
+        return AppLocalizations.of(context).today;
       case StockPeriodOption.thisWeek:
-        return 'This Week';
+        return AppLocalizations.of(context).thisWeek;
       case StockPeriodOption.thisMonth:
-        return 'This Month';
+        return AppLocalizations.of(context).thisMonth;
       case StockPeriodOption.custom:
-        return 'Custom';
+        return AppLocalizations.of(context).custom;
     }
   }
 }

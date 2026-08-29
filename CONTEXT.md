@@ -143,10 +143,25 @@ _Avoid_: receipt, purchase order
 **Sale**:
 A sales transaction with one or more line items; deducts stock and consumes stock batches.
 
+**Cart**:
+The in-progress collection of sale line items being assembled before a sale is posted.
+Not a document: completing it posts the Sale and empties it.
+_Avoid_: basket, checkout
+
+**Receiving session**:
+The in-progress collection of goods staged for a Receiving — quantities, unit costs, and
+expiry dates not yet posted. Not a document: posting it creates the Receiving.
+_Avoid_: cart (when staging inbound goods)
+
 **Line item**:
 A single item line on a document (sale or receiving), snapshotting the item's name,
 price, unit, and cost at the time the document was made.
 _Avoid_: item (when meaning a line on a document — use "line item")
+
+**Price override**:
+A line item's unit price set away from the item's selling price at sale time. Permitted
+only when the item allows it, and it changes that line alone — never the selling price.
+_Avoid_: price adjustment, adjust (when meaning a price change)
 
 **Sale void**:
 Rendering a sale inactive by compensation rather than deletion: stock is restored to

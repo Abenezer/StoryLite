@@ -123,9 +123,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Consumer<LocaleProvider>(
                   builder: (context, lp, _) {
                     return SegmentedButton<String>(
-                      segments: const [
-                        ButtonSegment(value: 'en', label: Text('English')),
-                        ButtonSegment(value: 'am', label: Text('አማርኛ')),
+                      segments: [
+                        ButtonSegment(value: 'en', label: Text(l10n.english)),
+                        ButtonSegment(value: 'am', label: const Text('አማርኛ')),
                       ],
                       selected: {lp.locale.languageCode},
                       onSelectionChanged: (selected) {

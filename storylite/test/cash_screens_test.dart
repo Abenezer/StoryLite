@@ -10,6 +10,7 @@ import 'package:storylite/core/services/cash_service.dart';
 import 'package:storylite/core/services/outbox_service.dart';
 import 'package:storylite/core/services/session_provider.dart';
 import 'package:storylite/core/utils/money.dart';
+import 'package:storylite/l10n/app_localizations.dart';
 import 'package:storylite/features/cash/presentation/book_cash_transaction.dart';
 import 'package:storylite/features/cash/presentation/cash_ledger.dart';
 import 'package:storylite/features/cash/presentation/cash_reconcile.dart';
@@ -57,7 +58,14 @@ void main() {
         Provider<AppDatabase>.value(value: db),
         ChangeNotifierProvider(create: (_) => SessionProvider()),
       ],
-      child: MaterialApp.router(routerConfig: router),
+      child: MaterialApp.router(
+        routerConfig: router,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
     );
   }
 
@@ -81,7 +89,14 @@ void main() {
         Provider<AppDatabase>.value(value: db),
         ChangeNotifierProvider(create: (_) => SessionProvider()),
       ],
-      child: MaterialApp.router(routerConfig: router),
+      child: MaterialApp.router(
+        routerConfig: router,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
     );
   }
 

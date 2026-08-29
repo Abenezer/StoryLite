@@ -2,13 +2,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import 'package:storylite/l10n/app_localizations.dart';
+import 'package:storylite/core/utils/ui_error.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/counterparty_service.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../../core/services/session_provider.dart';
+import '../../../core/utils/breakpoints.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/quantity.dart';
 import '../../../core/widgets/counterparty_field.dart';
+import '../../../core/widgets/side_panel.dart';
 import '../../items/application/item_service.dart';
 import '../application/sale_service.dart';
 
@@ -126,7 +130,7 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
     _cart.decrement(item.item.id);
   }
 
-  Future<void> _completeSale() async {
+  Future<void> _submitSale({required bool stayOnScreen}) async {
     final items = <SaleItemInput>[];
     for (final id in _cart.itemIds) {
       final item = _itemById(id);
@@ -146,7 +150,9 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
     final customer = _customerController.text.trim();
     if (_paymentMethod.value == 'credit' && customer.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Choose a customer for a credit sale')),
+        SnackBar(
+            content: Text(
+                AppLocalizations.of(context).chooseCustomerForCreditSale)),
       );
       return;
     }
@@ -165,28 +171,40 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
         paymentMethod: _paymentMethod.value,
       );
 
-      _cart.clear();
       if (!mounted) return;
-      Navigator.of(context).pop(); // close checkout sheet
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            result.expiredItemNames.isEmpty
-                ? 'Sale completed'
-                : 'Sale completed. Warning: sold expired stock of '
-                    '${result.expiredItemNames.join(', ')}',
-          ),
-        ),
-      );
-      context.pop();
-    } catch (e) {
-      if (mounted) {
+      final message = result.expiredItemNames.isEmpty
+          ? AppLocalizations.of(context).saleCompleted
+          : AppLocalizations.of(context)
+              .saleCompletedExpiredWarning(result.expiredItemNames.join(', '));
+
+      if (stayOnScreen) {
+        // Desktop panel flow: reset the cart for the next sale and reload
+        // stock so on-hand figures stay accurate.
+        _cart.clear();
+        _paymentMethod.value = 'cash';
+        _customerController.clear();
         _submitting.value = false;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message)),
+        );
+        _load();
+      } else {
+        _cart.clear();
+        if (!mounted) return;
         Navigator.of(context).pop(); // close checkout sheet
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
+          SnackBar(content: Text(message)),
+        );
+        context.pop();
+      }
+    } catch (e) {
+      if (mounted) {
+        _submitting.value = false;
+        if (!stayOnScreen) Navigator.of(context).pop(); // close checkout sheet
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(localizedErrorMessage(AppLocalizations.of(context), e))),
         );
       }
     }
@@ -210,7 +228,7 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
           onIncrement: _increment,
           onDecrement: _decrement,
           onEditQuantity: _openQuantityEntry,
-          onComplete: _completeSale,
+          onComplete: () => _submitSale(stayOnScreen: false),
           customerController: _customerController,
           searchCustomers: _searchCustomers,
           paymentMethod: _paymentMethod,
@@ -219,26 +237,98 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
     );
   }
 
-  /// Opens a focused numeric sheet to set an exact quantity (and price, if the
-  /// item allows it). Opened by tapping the middle quantity number.
-  void _openQuantityEntry(ItemWithStock item) {
-    final already = _cart.quantityOf(item.item.id);
-    final override = _cart.overridePriceOf(item.item.id);
-    showModalBottomSheet<void>(
+  /// Inline qty commit from the desktop cart panel. Returns the canonical
+  /// field text: invalid input reverts, over-stock clamps to on-hand.
+  String _panelQuantityCommit(ItemWithStock item, String raw) {
+    final parsed = int.tryParse(raw.trim());
+    if (parsed == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).enterValidQuantity)),
+      );
+      return '${_cart.quantityOf(item.item.id)}';
+    }
+    if (parsed <= 0) {
+      _cart.remove(item.item.id);
+      return '0';
+    }
+    var qty = parsed;
+    if (qty > item.quantityOnHand) {
+      qty = item.quantityOnHand.floor();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).onlyCountInStock(
+              item.quantityOnHand.toInt(), item.unitSymbol)),
+        ),
+      );
+    }
+    if (qty <= 0) {
+      _cart.remove(item.item.id);
+      return '0';
+    }
+    _cart.setQuantity(item.item.id, qty);
+    return '$qty';
+  }
+
+  /// Inline price commit from the desktop cart panel. Clearing the field (or
+  /// entering 0, or the list price itself) reverts the line to the list price.
+  String _panelPriceCommit(ItemWithStock item, String raw) {
+    final text = raw.trim();
+    final listPrice = item.item.sellingPrice;
+    if (text.isEmpty) {
+      _cart.setOverridePrice(item.item.id, 0);
+      return _priceDisplay(listPrice);
+    }
+    final parsed = double.tryParse(text);
+    if (parsed == null || parsed < 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).enterValidPrice)),
+      );
+      return _priceDisplay(_cart.unitPriceOf(item.item.id, listPrice));
+    }
+    final minor = toMinorUnits(parsed);
+    if (minor <= 0 || minor == listPrice) {
+      _cart.setOverridePrice(item.item.id, 0);
+      return _priceDisplay(listPrice);
+    }
+    _cart.setOverridePrice(item.item.id, minor);
+    return _priceDisplay(minor);
+  }
+
+  /// Focused numeric entry: bottom sheet on narrow screens, centered dialog
+  /// on desktop where sheets feel out of place.
+  Future<T?> _showFocusedEntry<T>({required WidgetBuilder builder}) {
+    final wide = MediaQuery.sizeOf(context).width >= kDesktopBreakpoint;
+    if (wide) {
+      return showDialog<T>(
+        context: context,
+        builder: (dialogContext) => Dialog(child: builder(dialogContext)),
+      );
+    }
+    return showModalBottomSheet<T>(
       context: context,
       isScrollControlled: true,
       enableDrag: true,
       useSafeArea: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       showDragHandle: true,
-      builder: (sheetContext) {
+      builder: builder,
+    );
+  }
+
+  /// Opens a focused numeric sheet to set an exact quantity (and price, if the
+  /// item allows it). Opened by tapping the middle quantity number.
+  void _openQuantityEntry(ItemWithStock item) {
+    final already = _cart.quantityOf(item.item.id);
+    final override = _cart.overridePriceOf(item.item.id);
+    _showFocusedEntry(
+      builder: (entryContext) {
         return _QuantitySheet(
           item: item,
           initialQuantity: already,
           initialPrice: override,
           onConfirm: (qty) {
             _cart.setQuantity(item.item.id, qty);
-            Navigator.of(sheetContext).pop();
+            Navigator.of(entryContext).pop();
           },
           onConfirmPrice: (price) {
             _cart.setOverridePrice(item.item.id, price);
@@ -252,14 +342,8 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
   /// the per-line unit price and ensures the item is in the cart.
   void _openPriceEntry(ItemWithStock item) {
     final override = _cart.overridePriceOf(item.item.id);
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      enableDrag: true,
-      useSafeArea: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      showDragHandle: true,
-      builder: (sheetContext) {
+    _showFocusedEntry(
+      builder: (entryContext) {
         return _PriceSheet(
           item: item,
           initialPrice: override > 0 ? override : item.item.sellingPrice,
@@ -269,7 +353,7 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
             if (_cart.quantityOf(item.item.id) <= 0 && item.quantityOnHand > 0) {
               _cart.setQuantity(item.item.id, 1);
             }
-            Navigator.of(sheetContext).pop();
+            Navigator.of(entryContext).pop();
           },
         );
       },
@@ -278,9 +362,43 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= kDesktopBreakpoint;
     return ListenableBuilder(
       listenable: _cart,
       builder: (context, _) {
+        if (wide) {
+          return Row(
+            children: [
+              Expanded(
+                child: Column(
+                  children: [
+                    _buildSearchBar(),
+                    Expanded(child: _buildBody()),
+                  ],
+                ),
+              ),
+              SidePanel(
+                child: _SaleCartPanel(
+                  cart: _cart,
+                  itemById: _itemById,
+                  lineTotal: _lineTotal,
+                  grandTotal: _grandTotal,
+                  submitting: _submitting,
+                  paymentMethod: _paymentMethod,
+                  customerController: _customerController,
+                  searchCustomers: _searchCustomers,
+                  onIncrement: _increment,
+                  onDecrement: _decrement,
+                  onQuantityCommit: _panelQuantityCommit,
+                  onPriceCommit: _panelPriceCommit,
+                  onRemove: (item) => _cart.remove(item.item.id),
+                  onComplete: () => _submitSale(stayOnScreen: true),
+                ),
+              ),
+            ],
+          );
+        }
+
         final cartHasItems = _cart.isNotEmpty;
         return Column(
           children: [
@@ -300,12 +418,13 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
   }
 
   Widget _buildSearchBar() {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
       child: TextField(
         onChanged: (v) => setState(() => _search = v),
         decoration: InputDecoration(
-          hintText: 'Search item name or code (SKU)',
+          hintText: l10n.searchItemHint,
           prefixIcon: const Icon(Icons.search),
           suffixIcon: _search.isNotEmpty
               ? IconButton(
@@ -321,6 +440,7 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
   Widget _buildBody() {
     if (_loading) return const Center(child: CircularProgressIndicator());
 
+    final l10n = AppLocalizations.of(context);
     final visible = _visibleItems;
     final searching = _search.trim().isNotEmpty;
 
@@ -332,7 +452,7 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
             child: Text(
-              searching ? 'Search results (${visible.length})' : 'All Items',
+              searching ? l10n.searchResults(visible.length) : l10n.allItems,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -340,10 +460,10 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
           ),
         ),
         if (visible.isEmpty)
-          const SliverToBoxAdapter(
+          SliverToBoxAdapter(
             child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Center(child: Text('No items found')),
+              padding: const EdgeInsets.all(24),
+              child: Center(child: Text(l10n.noItemsFound)),
             ),
           )
         else
@@ -361,13 +481,14 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
 
   Widget _buildFrequentSection() {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: Text(
-            'Frequently Sold',
+            l10n.frequentlySold,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
             ),
@@ -403,6 +524,7 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
 
   Widget _buildItemRow(ItemWithStock item) {
     final p = item.item;
+    final l10n = AppLocalizations.of(context);
     final qty = _cart.quantityOf(p.id);
     final outOfStock = item.quantityOnHand <= 0;
 
@@ -428,8 +550,10 @@ class _CreateSaleScreenState extends State<CreateSaleScreen> {
         ),
       ),
       subtitle: Text(
-        'Stock: ${item.quantityOnHand.toInt()} ${item.unitSymbol}'
-        '   ${formatEtb(p.sellingPrice)}',
+        l10n.stockCountPrice(item.quantityOnHand.toInt(), item.unitSymbol,
+            formatEtb(p.sellingPrice)),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
       ),
       trailing: _PriceEditAndStepper(
         item: item,
@@ -570,7 +694,7 @@ class _QuantitySheetState extends State<_QuantitySheet> {
     final parsed = int.tryParse(_controller.text.trim());
     if (parsed == null || parsed <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a valid quantity')),
+        SnackBar(content: Text(AppLocalizations.of(context).enterValidQuantity)),
       );
       return;
     }
@@ -579,7 +703,7 @@ class _QuantitySheetState extends State<_QuantitySheet> {
       final price = double.tryParse(_priceController.text.trim());
       if (price == null || price < 0) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Enter a valid price')),
+          SnackBar(content: Text(AppLocalizations.of(context).enterValidPrice)),
         );
         return;
       }
@@ -592,6 +716,7 @@ class _QuantitySheetState extends State<_QuantitySheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: EdgeInsets.only(
         left: 20,
@@ -614,8 +739,9 @@ class _QuantitySheetState extends State<_QuantitySheet> {
           const SizedBox(height: 4),
           Center(
             child: Text(
-              'Stock: ${widget.item.quantityOnHand.toInt()} ${widget.item.unitSymbol}   '
-              '${formatEtb(widget.item.item.sellingPrice)}',
+              l10n.stockCountPrice(
+                  widget.item.quantityOnHand.toInt(), widget.item.unitSymbol,
+                  formatEtb(widget.item.item.sellingPrice)),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -631,7 +757,7 @@ class _QuantitySheetState extends State<_QuantitySheet> {
               fontWeight: FontWeight.bold,
             ),
             decoration: InputDecoration(
-              labelText: 'Quantity (${widget.item.unitSymbol})',
+              labelText: l10n.quantityWithUnit(widget.item.unitSymbol),
               suffix: Text(widget.item.unitSymbol),
             ),
             onSubmitted: (_) => _submit(),
@@ -646,9 +772,9 @@ class _QuantitySheetState extends State<_QuantitySheet> {
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
-              decoration: const InputDecoration(
-                labelText: 'Unit Price (ETB)',
-                prefixIcon: Icon(Icons.attach_money),
+              decoration: InputDecoration(
+                labelText: l10n.unitPriceEtb,
+                prefixIcon: const Icon(Icons.attach_money),
               ),
               onSubmitted: (_) => _submit(),
             ),
@@ -657,7 +783,7 @@ class _QuantitySheetState extends State<_QuantitySheet> {
           ElevatedButton.icon(
             onPressed: _submit,
             icon: const Icon(Icons.check),
-            label: const Text('Set'),
+            label: Text(l10n.set),
           ),
         ],
       ),
@@ -706,7 +832,7 @@ class _PriceSheetState extends State<_PriceSheet> {
     final price = double.tryParse(_controller.text.trim());
     if (price == null || price < 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a valid price')),
+        SnackBar(content: Text(AppLocalizations.of(context).enterValidPrice)),
       );
       return;
     }
@@ -716,6 +842,7 @@ class _PriceSheetState extends State<_PriceSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: EdgeInsets.only(
         left: 20,
@@ -738,7 +865,7 @@ class _PriceSheetState extends State<_PriceSheet> {
           const SizedBox(height: 4),
           Center(
             child: Text(
-              'List price: ${formatEtb(widget.item.item.sellingPrice)}',
+              l10n.listPrice(formatEtb(widget.item.item.sellingPrice)),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -754,9 +881,9 @@ class _PriceSheetState extends State<_PriceSheet> {
             style: theme.textTheme.headlineMedium?.copyWith(
               fontWeight: FontWeight.bold,
             ),
-            decoration: const InputDecoration(
-              labelText: 'Unit Price (ETB)',
-              prefixIcon: Icon(Icons.attach_money),
+            decoration: InputDecoration(
+              labelText: l10n.unitPriceEtb,
+              prefixIcon: const Icon(Icons.attach_money),
             ),
             onSubmitted: (_) => _submit(),
           ),
@@ -764,7 +891,7 @@ class _PriceSheetState extends State<_PriceSheet> {
           ElevatedButton.icon(
             onPressed: _submit,
             icon: const Icon(Icons.check),
-            label: const Text('Set Price'),
+            label: Text(l10n.setPrice),
           ),
         ],
       ),
@@ -891,6 +1018,7 @@ class _ItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final canOverride = item.item.allowPriceOverride;
     final displayPrice = overridePrice > 0 ? overridePrice : item.item.sellingPrice;
     return Container(
@@ -911,7 +1039,7 @@ class _ItemCard extends StatelessWidget {
           ),
           const Spacer(),
           Text(
-            'Stock: ${item.quantityOnHand.toInt()} ${item.unitSymbol}',
+            l10n.stockCount(item.quantityOnHand.toInt(), item.unitSymbol),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -1056,6 +1184,7 @@ class _StickyCartBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return SafeArea(
       top: false,
       child: Material(
@@ -1072,7 +1201,7 @@ class _StickyCartBar extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '$cartItemCount Item${cartItemCount == 1 ? '' : 's'}'
+                        '${l10n.itemCount(cartItemCount)}'
                         '${unitBreakdown.isEmpty ? '' : ' · $unitBreakdown'}',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onPrimary.withValues(alpha: 0.9),
@@ -1101,7 +1230,7 @@ class _StickyCartBar extends StatelessWidget {
                       Icon(Icons.check_circle, size: 18, color: theme.colorScheme.primary),
                       const SizedBox(width: 6),
                       Text(
-                        'Complete Sale',
+                        l10n.completeSale,
                         style: theme.textTheme.titleSmall?.copyWith(
                           color: theme.colorScheme.primary,
                           fontWeight: FontWeight.w700,
@@ -1153,6 +1282,7 @@ class _CheckoutSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return FractionallySizedBox(
       heightFactor: 0.9,
       child: ListenableBuilder(
@@ -1170,7 +1300,7 @@ class _CheckoutSheet extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
                 child: Text(
-                  'Review sale',
+                  l10n.reviewSale,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
@@ -1181,9 +1311,9 @@ class _CheckoutSheet extends StatelessWidget {
                 child: ListView(
                   children: [
                     if (ids.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Center(child: Text('Your cart is empty')),
+                      Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Center(child: Text(l10n.cartEmpty)),
                       )
                     else
                       for (final id in ids) _buildCartLine(context, id),
@@ -1223,9 +1353,8 @@ class _CheckoutSheet extends StatelessWidget {
                           : const Icon(Icons.point_of_sale),
                       label: Text(
                         isSubmitting
-                            ? 'Completing...'
-                            : 'Complete Sale'
-                                ' (${formatEtb(grandTotalValue)})',
+                            ? l10n.completing
+                            : '${l10n.completeSale} (${formatEtb(grandTotalValue)})',
                       ),
                     ),
                   );
@@ -1241,6 +1370,7 @@ class _CheckoutSheet extends StatelessWidget {
   Widget _buildCartLine(BuildContext context, String itemId) {
     final item = itemById(itemId);
     if (item == null) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
     final qty = cart.quantityOf(itemId);
     final total = lineTotal(item);
     final unitPrice =
@@ -1251,8 +1381,11 @@ class _CheckoutSheet extends StatelessWidget {
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
       title: Text(item.item.name),
       subtitle: Text(
-        '${formatEtb(unitPrice)} each${overridden ? ' (override)' : ''}'
-        '  |  Total ${formatEtb(total)}',
+        '${formatEtb(unitPrice)} ${l10n.each}'
+        '${overridden ? ' ${l10n.priceOverride}' : ''}'
+        '  |  ${l10n.total} ${formatEtb(total)}',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
       ),
       leading: _QtyStepper(
         qty: qty,
@@ -1286,13 +1419,14 @@ class _SaleSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 20),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            _SummaryRow(label: 'Items', value: '$cartItemCount'),
+            _SummaryRow(label: l10n.items, value: '$cartItemCount'),
             const SizedBox(height: 8),
             const Divider(height: 1),
             const SizedBox(height: 8),
@@ -1300,7 +1434,7 @@ class _SaleSummary extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Total',
+                  l10n.total,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -1357,6 +1491,7 @@ class _AdditionalOptions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final isCredit = paymentMethod == 'credit';
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
@@ -1364,22 +1499,22 @@ class _AdditionalOptions extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Additional options',
+            l10n.additionalOptions,
             style: theme.textTheme.labelLarge?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 8),
           SegmentedButton<String>(
-            segments: const [
+            segments: [
               ButtonSegment(
                 value: 'cash',
-                label: Text('Cash'),
+                label: Text(l10n.cash),
                 icon: Icon(Icons.payments_outlined),
               ),
               ButtonSegment(
                 value: 'credit',
-                label: Text('Credit'),
+                label: Text(l10n.credit),
                 icon: Icon(Icons.receipt_long_outlined),
               ),
             ],
@@ -1392,21 +1527,334 @@ class _AdditionalOptions extends StatelessWidget {
           CounterpartyField(
             controller: customerController,
             labelText:
-                isCredit ? 'Customer (required)' : 'Customer (optional)',
+                isCredit ? l10n.customerRequired : l10n.customerOptional,
             prefixIcon: Icons.person_outline,
             loadSuggestions: searchCustomers,
             errorText: isCredit && customerController.text.trim().isEmpty
-                ? 'Pick a customer to record the credit'
+                ? l10n.pickCustomerForCredit
                 : null,
           ),
           const SizedBox(height: 12),
           Text(
-            isCredit
-                ? 'The amount will be added to this customer\'s balance.'
-                : 'Discount and notes arrive soon.',
+            isCredit ? l10n.creditBalanceNote : l10n.discountAndNotesSoon,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Bare Birr figure for an inline price field (no currency prefix).
+String _priceDisplay(int minor) =>
+    fromMinorUnits(minor).toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
+
+/// Desktop right-panel checkout: cart lines with inline quantity and price
+/// editing, the sale summary, payment options, and the Complete Sale action —
+/// the whole flow in one place, no bottom sheet.
+class _SaleCartPanel extends StatelessWidget {
+  final _CartController cart;
+  final ItemWithStock? Function(String) itemById;
+  final int Function(ItemWithStock) lineTotal;
+  final int Function() grandTotal;
+  final ValueListenable<bool> submitting;
+  final ValueNotifier<String> paymentMethod;
+  final TextEditingController customerController;
+  final Future<List<String>> Function(String query) searchCustomers;
+  final ValueChanged<ItemWithStock> onIncrement;
+  final ValueChanged<ItemWithStock> onDecrement;
+  final String Function(ItemWithStock, String) onQuantityCommit;
+  final String Function(ItemWithStock, String) onPriceCommit;
+  final ValueChanged<ItemWithStock> onRemove;
+  final VoidCallback onComplete;
+
+  const _SaleCartPanel({
+    required this.cart,
+    required this.itemById,
+    required this.lineTotal,
+    required this.grandTotal,
+    required this.submitting,
+    required this.paymentMethod,
+    required this.customerController,
+    required this.searchCustomers,
+    required this.onIncrement,
+    required this.onDecrement,
+    required this.onQuantityCommit,
+    required this.onPriceCommit,
+    required this.onRemove,
+    required this.onComplete,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    return ListenableBuilder(
+      listenable: Listenable.merge([cart, customerController, paymentMethod]),
+      builder: (context, _) {
+        final ids = cart.itemIds;
+        final grandTotalValue = grandTotal();
+        final method = paymentMethod.value;
+        final creditWithoutCustomer =
+            method == 'credit' && customerController.text.trim().isEmpty;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: Row(
+                children: [
+                  Text(
+                    l10n.cart,
+                    style: theme.textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  const Spacer(),
+                  Text(
+                    l10n.itemCount(ids.length),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            Expanded(
+              child: ids.isEmpty
+                  ? const _EmptyCartPanel()
+                  : ListView(
+                      children: [
+                        for (final id in ids)
+                          if (itemById(id) case final item?)
+                            _PanelSaleLine(
+                              key: ValueKey(id),
+                              item: item,
+                              qty: cart.quantityOf(id),
+                              unitPrice:
+                                  cart.unitPriceOf(id, item.item.sellingPrice),
+                              overridden: cart.overridePriceOf(id) > 0,
+                              lineTotal: lineTotal(item),
+                              canIncrement:
+                                  cart.quantityOf(id) < item.quantityOnHand,
+                              onIncrement: () => onIncrement(item),
+                              onDecrement: () => onDecrement(item),
+                              onQuantityCommit: (raw) =>
+                                  onQuantityCommit(item, raw),
+                              onPriceCommit: (raw) => onPriceCommit(item, raw),
+                              onRemove: () => onRemove(item),
+                            ),
+                        const SizedBox(height: 8),
+                        _SaleSummary(
+                          cartItemCount: ids.length,
+                          total: grandTotalValue,
+                        ),
+                        _AdditionalOptions(
+                          customerController: customerController,
+                          searchCustomers: searchCustomers,
+                          paymentMethod: method,
+                          onPaymentMethodChanged: (selected) =>
+                              paymentMethod.value = selected,
+                        ),
+                      ],
+                    ),
+            ),
+            ValueListenableBuilder<bool>(
+              valueListenable: submitting,
+              builder: (context, isSubmitting, _) {
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                  child: ElevatedButton.icon(
+                    onPressed: isSubmitting ||
+                            ids.isEmpty ||
+                            creditWithoutCustomer
+                        ? null
+                        : onComplete,
+                    icon: isSubmitting
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child:
+                                CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.point_of_sale),
+                    label: Text(
+                      isSubmitting
+                          ? l10n.completing
+                          : '${l10n.completeSale} (${formatEtb(grandTotalValue)})',
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Empty state of the desktop cart panel.
+class _EmptyCartPanel extends StatelessWidget {
+  const _EmptyCartPanel();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.shopping_cart_outlined,
+              size: 48, color: theme.colorScheme.outline),
+          const SizedBox(height: 12),
+          Text(l10n.cartIsEmpty, style: theme.textTheme.titleMedium),
+          const SizedBox(height: 4),
+          Text(
+            l10n.tapItemsToAdd,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One cart line in the desktop panel: name, inline qty stepper + field,
+/// inline price field (when the item allows overrides), and the line total.
+class _PanelSaleLine extends StatelessWidget {
+  final ItemWithStock item;
+  final int qty;
+  final int unitPrice;
+  final bool overridden;
+  final int lineTotal;
+  final bool canIncrement;
+  final VoidCallback onIncrement;
+  final VoidCallback onDecrement;
+  final String Function(String raw) onQuantityCommit;
+  final String Function(String raw) onPriceCommit;
+  final VoidCallback onRemove;
+
+  const _PanelSaleLine({
+    super.key,
+    required this.item,
+    required this.qty,
+    required this.unitPrice,
+    required this.overridden,
+    required this.lineTotal,
+    required this.canIncrement,
+    required this.onIncrement,
+    required this.onDecrement,
+    required this.onQuantityCommit,
+    required this.onPriceCommit,
+    required this.onRemove,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final canOverride = item.item.allowPriceOverride;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  item.item.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.delete_outline, size: 20),
+                color: theme.brightness == Brightness.dark
+                    ? Colors.red.shade300
+                    : Colors.red.shade400,
+                tooltip: l10n.remove,
+                onPressed: onRemove,
+              ),
+            ],
+          ),
+          Row(
+            children: [
+              PanelIconButton(icon: Icons.remove, onPressed: onDecrement),
+              const SizedBox(width: 4),
+              PanelNumberField(
+                fieldKey: Key('panel-qty-${item.item.id}'),
+                value: '$qty',
+                onCommit: onQuantityCommit,
+                width: 56,
+              ),
+              const SizedBox(width: 4),
+              PanelIconButton(
+                icon: Icons.add,
+                onPressed: canIncrement ? onIncrement : null,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                item.unitSymbol,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                formatEtb(lineTotal),
+                style: theme.textTheme.titleSmall
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              if (canOverride) ...[
+                PanelNumberField(
+                  fieldKey: Key('panel-price-${item.item.id}'),
+                  value: _priceDisplay(unitPrice),
+                  onCommit: onPriceCommit,
+                  width: 100,
+                  decimal: true,
+                ),
+              ] else ...[
+                Text(
+                  formatEtb(unitPrice),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+              const SizedBox(width: 6),
+              Text(
+                '/ ${item.unitSymbol}',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              if (overridden) ...[
+                const SizedBox(width: 8),
+                Text(
+                  formatEtb(item.item.sellingPrice),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    decoration: TextDecoration.lineThrough,
+                  ),
+                ),
+              ],
+            ],
           ),
         ],
       ),

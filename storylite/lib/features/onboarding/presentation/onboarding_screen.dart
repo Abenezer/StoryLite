@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/auth_service.dart';
+import '../../../l10n/app_localizations.dart';
 import '../application/onboarding_service.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -50,7 +51,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Setup failed: $e')),
+          SnackBar(
+              content:
+                  Text(AppLocalizations.of(context).setupFailedDetail('$e'))),
         );
       }
     } finally {
@@ -60,6 +63,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -71,9 +75,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    'Welcome to StoryLite',
-                    style: TextStyle(
+                  Text(
+                    l10n.welcomeToStoryLite,
+                    style: const TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
                     ),
@@ -81,7 +85,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Set up your store',
+                    l10n.setupYourStore,
                     style: TextStyle(
                       fontSize: 16,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -91,37 +95,37 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   const SizedBox(height: 40),
                   TextFormField(
                     controller: _storeNameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Store Name',
-                      hintText: 'e.g. My Shop',
+                    decoration: InputDecoration(
+                      labelText: l10n.storeName,
+                      hintText: l10n.storeNameHint,
                     ),
                     validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? 'Required' : null,
+                        (v == null || v.trim().isEmpty) ? l10n.required : null,
                     textInputAction: TextInputAction.next,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _ownerNameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Your Name',
-                      hintText: 'Owner name',
+                    decoration: InputDecoration(
+                      labelText: l10n.yourName,
+                      hintText: l10n.ownerNameHint,
                     ),
                     validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? 'Required' : null,
+                        (v == null || v.trim().isEmpty) ? l10n.required : null,
                     textInputAction: TextInputAction.next,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _pinController,
-                    decoration: const InputDecoration(
-                      labelText: 'PIN',
-                      hintText: 'Choose a 4+ digit PIN',
+                    decoration: InputDecoration(
+                      labelText: l10n.pin,
+                      hintText: l10n.pinHint,
                     ),
                     keyboardType: TextInputType.number,
                     obscureText: true,
                     validator: (v) {
-                      if (v == null || v.trim().isEmpty) return 'Required';
-                      if (v.trim().length < 4) return 'PIN must be at least 4 digits';
+                      if (v == null || v.trim().isEmpty) return l10n.required;
+                      if (v.trim().length < 4) return l10n.pinMinLength;
                       return null;
                     },
                     textInputAction: TextInputAction.next,
@@ -129,21 +133,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _deviceIdController,
-                    decoration: const InputDecoration(
-                      labelText: 'Device ID',
-                      hintText: 'First device = 1',
+                    decoration: InputDecoration(
+                      labelText: l10n.deviceId,
+                      hintText: l10n.deviceIdHint,
                     ),
                     keyboardType: TextInputType.number,
                     validator: (v) {
-                      if (v == null || v.trim().isEmpty) return 'Required';
+                      if (v == null || v.trim().isEmpty) return l10n.required;
                       final id = int.tryParse(v.trim());
-                      if (id == null || id < 1) return 'Must be a positive number';
+                      if (id == null || id < 1) {
+                        return l10n.mustBePositiveNumber;
+                      }
                       return null;
                     },
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'If this is the first device, keep it as 1.',
+                    l10n.deviceIdDescription,
                     style: TextStyle(
                       fontSize: 12,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -158,7 +164,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             height: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Start'),
+                        : Text(l10n.start),
                   ),
                 ],
               ),

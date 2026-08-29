@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/session_provider.dart';
+import '../../../l10n/app_localizations.dart';
 import '../application/item_service.dart';
 
 class UnitListScreen extends StatefulWidget {
@@ -37,22 +38,24 @@ class _UnitListScreenState extends State<UnitListScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          title: const Text('New Unit'),
+          title: Text(AppLocalizations.of(ctx).newUnit),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: nameController,
-                decoration: const InputDecoration(hintText: 'Unit name (e.g. Box)'),
+                decoration: InputDecoration(
+                    hintText: AppLocalizations.of(ctx).unitNameHint),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: symbolController,
-                decoration: const InputDecoration(hintText: 'Symbol (e.g. bx)'),
+                decoration: InputDecoration(
+                    hintText: AppLocalizations.of(ctx).symbolHint),
               ),
               const SizedBox(height: 12),
               SwitchListTile(
-                title: const Text('Allows Decimals'),
+                title: Text(AppLocalizations.of(ctx).allowsDecimals),
                 value: allowsDecimals,
                 onChanged: (v) => setDialogState(() => allowsDecimals = v),
                 contentPadding: EdgeInsets.zero,
@@ -60,10 +63,12 @@ class _UnitListScreenState extends State<UnitListScreen> {
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(AppLocalizations.of(ctx).cancel)),
             TextButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Add'),
+              child: Text(AppLocalizations.of(ctx).add),
             ),
           ],
         ),
@@ -87,6 +92,8 @@ class _UnitListScreenState extends State<UnitListScreen> {
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
 
+    final l10n = AppLocalizations.of(context);
+
     return Column(
       children: [
         Expanded(
@@ -102,7 +109,7 @@ class _UnitListScreenState extends State<UnitListScreen> {
                   child: Text(unit.symbol, style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
                 title: Text(unit.name),
-                subtitle: Text(unit.isPreset ? 'Built-in' : 'Custom'),
+                subtitle: Text(unit.isPreset ? l10n.builtIn : l10n.customUnit),
               );
             },
           ),
@@ -112,7 +119,7 @@ class _UnitListScreenState extends State<UnitListScreen> {
           child: ElevatedButton.icon(
             onPressed: _addUnit,
             icon: const Icon(Icons.add),
-            label: const Text('Add Custom Unit'),
+            label: Text(l10n.addCustomUnit),
           ),
         ),
       ],

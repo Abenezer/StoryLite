@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/utils/date_format.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../items/application/item_service.dart';
 
 class ExpiringBatchItem {
@@ -40,6 +41,7 @@ class _AttentionSectionState extends State<AttentionSection> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final alertCount = widget.lowStockItems.length +
         widget.expiringItems.length +
         widget.zeroPriceItems;
@@ -69,7 +71,7 @@ class _AttentionSectionState extends State<AttentionSection> {
                   Icon(Icons.notifications_active_outlined,
                       color: Theme.of(context).colorScheme.primary),
                   const SizedBox(width: 8),
-                  Text('Attention',
+                  Text(l10n.attention,
                       style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(width: 8),
                   Container(
@@ -110,6 +112,7 @@ class _AttentionSectionState extends State<AttentionSection> {
   }
 
   Widget _buildExpandedContent(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final redContainer =
         isDark ? Colors.red.shade900.withValues(alpha: 0.4) : Colors.red.shade50;
@@ -136,7 +139,7 @@ class _AttentionSectionState extends State<AttentionSection> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        '${widget.zeroPriceItems} items without selling price',
+                        l10n.itemsWithoutSellingPrice(widget.zeroPriceItems),
                         style: TextStyle(color: redAccent),
                       ),
                     ),
@@ -158,8 +161,8 @@ class _AttentionSectionState extends State<AttentionSection> {
                         Icon(Icons.warning_amber,
                             color: orangeStrong, size: 20),
                         const SizedBox(width: 8),
-                        const Text('Low Stock',
-                            style: TextStyle(fontWeight: FontWeight.w600)),
+                        Text(l10n.lowStock,
+                            style: const TextStyle(fontWeight: FontWeight.w600)),
                       ],
                     ),
                     const SizedBox(height: 8),
@@ -177,7 +180,7 @@ class _AttentionSectionState extends State<AttentionSection> {
                     if (widget.lowStockItems.length > 3) ...[
                       const SizedBox(height: 4),
                       Text(
-                        '${widget.lowStockItems.length} items need attention',
+                        l10n.itemsNeedAttention(widget.lowStockItems.length),
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
@@ -202,8 +205,8 @@ class _AttentionSectionState extends State<AttentionSection> {
                         Icon(Icons.schedule,
                             color: redMid, size: 20),
                         const SizedBox(width: 8),
-                        const Text('Expiring',
-                            style: TextStyle(fontWeight: FontWeight.w600)),
+                        Text(l10n.expiring,
+                            style: const TextStyle(fontWeight: FontWeight.w600)),
                       ],
                     ),
                     const SizedBox(height: 8),
@@ -217,7 +220,7 @@ class _AttentionSectionState extends State<AttentionSection> {
                             '${_fmtQty(b.remainingQuantity)} ${b.unitSymbol}'),
                         trailing: Text(
                           isExpired
-                              ? 'EXPIRED ${formatDate(b.expiryDate)}'
+                              ? l10n.expiredOnDate(formatDate(b.expiryDate))
                               : formatDate(b.expiryDate),
                           style: TextStyle(
                             color: isExpired ? redStrong : redMid,

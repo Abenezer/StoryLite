@@ -770,4 +770,956 @@ class AppLocalizationsAm extends AppLocalizations {
   String patchNumber(int number) {
     return 'ፓች $number';
   }
+
+  @override
+  String get chooseCustomerForCreditSale => 'ለብድር ሽያጭ ደንበኛ ይምረጡ';
+
+  @override
+  String saleCompletedExpiredWarning(String names) {
+    return 'ሽያጭ ተጠናቋል። ማስጠንቀቂያ፦ የ$names ጊዜው ያለፈ ክምችት ተሽጧል';
+  }
+
+  @override
+  String errorDetail(String error) {
+    return 'ስህተት፦ $error';
+  }
+
+  @override
+  String onlyCountInStock(num count, String unit) {
+    return 'በክምችት ውስጥ $count $unit ብቻ ነው';
+  }
+
+  @override
+  String get cart => 'ቅርጥ';
+
+  @override
+  String get cartIsEmpty => 'ቅርጡ ባዶ ነው';
+
+  @override
+  String get tapItemsToAdd => 'ለመጨመር በግራ በኩል ያሉትን ዕቃዎች ይንኩ';
+
+  @override
+  String get remove => 'አስወግድ';
+
+  @override
+  String get showZeroSalesDays => 'ዜሮ ሽያጭ የነበራቸውን ቀናት አሳይ';
+
+  @override
+  String get noSales => 'ምንም ሽያጭ የለም';
+
+  @override
+  String itemsAndRevenue(int count, String revenue) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ዕቃዎች',
+      one: '$count ዕቃ',
+    );
+    return '$_temp0 · $revenue';
+  }
+
+  @override
+  String get invoice => 'ደረሰኝ';
+
+  @override
+  String get invoiceVoided => 'ደረሰኝ — ተሰርዟል';
+
+  @override
+  String storeWithName(String name) {
+    return 'ሱቅ፦ $name';
+  }
+
+  @override
+  String invoiceRefNo(String refNo) {
+    return 'ደረሰኝ #፦ $refNo';
+  }
+
+  @override
+  String dateLabel(String date) {
+    return 'ቀን፦ $date';
+  }
+
+  @override
+  String customerWithName(String name) {
+    return 'ደንበኛ፦ $name';
+  }
+
+  @override
+  String get qty => 'ብዛት';
+
+  @override
+  String get unitPrice => 'የአንዱ ዋጋ';
+
+  @override
+  String get lineTotal => 'የመስመር ድምር';
+
+  @override
+  String totalWithAmount(String amount) {
+    return 'ድምር፦ $amount';
+  }
+
+  @override
+  String voidedOnDate(String date) {
+    return 'በ$date ተሰርዟል';
+  }
+
+  @override
+  String sharePdfFailed(String error) {
+    return 'PDF መጋራት አልተሳካም፦ $error';
+  }
+
+  @override
+  String get getInvoice => 'ደረሰኝ አግኝ';
+
+  @override
+  String saleLineBreakdown(
+    String quantity,
+    String unit,
+    String unitPrice,
+    String subtotal,
+    String cogs,
+  ) {
+    return '$quantity $unit x $unitPrice = $subtotal  |  ዋጋ፦ $cogs';
+  }
+
+  @override
+  String get hideItems => 'ዕቃዎች ደብቅ';
+
+  @override
+  String get showItems => 'ዕቃዎች አሳይ';
+
+  @override
+  String get showOlderDays => 'የቀደሙ ቀናትን አሳይ';
+
+  @override
+  String get customerRequired => 'ደንበኛ (ይፈለጋል)';
+
+  @override
+  String get customerOptional => 'ደንበኛ (አማራጭ)';
+
+  @override
+  String get pickCustomerForCredit => 'ብድሩን ለመመዝገብ ደንበኛ ይምረጡ';
+
+  @override
+  String get creditBalanceNote => 'መጠኑ በዚህ ደንበኛ ሒሳብ ላይ ይጨመራል።';
+
+  @override
+  String get discountAndNotesSoon => 'ቅናሽ እና ማስታወሻዎች በቅርቡ ይመጣሉ።';
+
+  @override
+  String get cash => 'ጥሬ ገንዘብ';
+
+  @override
+  String get credit => 'ብድር';
+
+  @override
+  String stockCountPrice(num count, String unit, String price) {
+    return 'ክምችት፦ $count $unit   $price';
+  }
+
+  @override
+  String stockAndAdded(
+    String count,
+    String unit,
+    String addedQty,
+    String cost,
+  ) {
+    return 'ክምችት፦ $count $unit   ተጨምሯል፦ +$addedQty @ $cost';
+  }
+
+  @override
+  String get tapReceiveToAdd => 'ለመጨመር በዕቃዎቹ ላይ «ተቀበል» ይንኩ';
+
+  @override
+  String get clearExpiry => 'የሚያበቃበትን ቀን አጽዳ';
+
+  @override
+  String get setExpiry => 'የሚያበቃበትን ቀን አዘጋጅ';
+
+  @override
+  String get receivings => 'መቀበያዎች';
+
+  @override
+  String get showZeroReceivingDays => 'ዜሮ መቀበያ የነበራቸውን ቀናት አሳይ';
+
+  @override
+  String get noReceiving => 'ምንም መቀበያ የለም';
+
+  @override
+  String get receivingNotFound => 'መቀበያው አልተገኘም';
+
+  @override
+  String get cost => 'ዋጋ';
+
+  @override
+  String get noStockCountApplied =>
+      'እስካሁን የክምችት ቆጠራ አልተተገበረም — ሁሉንም እንቅስቃሴ ያሳያል';
+
+  @override
+  String sinceLastCount(String date) {
+    return 'ከመጨረሻው ቆጠራ ጀምሮ $date';
+  }
+
+  @override
+  String get countStock => 'ክምችት ቆጥር';
+
+  @override
+  String get to => 'እስከ';
+
+  @override
+  String batchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ባቾች',
+      one: '$count ባች',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get initial => 'የመጀመሪያ';
+
+  @override
+  String get sold => 'የተሸጠ';
+
+  @override
+  String get adjusted => 'የተስተካከለ';
+
+  @override
+  String get sinceLastCountTitle => 'ከመጨረሻው ቆጠራ ጀምሮ';
+
+  @override
+  String get itemNotFound => 'ዕቃው አልተገኘም';
+
+  @override
+  String onHandAcrossBatches(String count, int batchCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      batchCount,
+      locale: localeName,
+      other: '$batchCount ባቾች',
+      one: '$batchCount ባች',
+    );
+    return '$count በእጅ በ$_temp0 ውስጥ';
+  }
+
+  @override
+  String get noOpenBatches => 'ክፍት ባች የለም';
+
+  @override
+  String qtyRemaining(String count) {
+    return '$count ቀርቷል';
+  }
+
+  @override
+  String pricePerUnit(String price) {
+    return '$price / አንድ';
+  }
+
+  @override
+  String receivedOnDate(String date) {
+    return 'የተቀበለው $date';
+  }
+
+  @override
+  String get countShelfDescription =>
+      'በመደርደሪያው ላይ ያለውን በአካል ይቁጠሩ። የስርዓቱ ብዛት ሆን ተብሎ ተደብቋል።';
+
+  @override
+  String countedQuantity(String unit) {
+    return 'የተቆጠረው ብዛት ($unit)';
+  }
+
+  @override
+  String get reviewDifferences => 'ልዩነቶችን ይገምግሙ';
+
+  @override
+  String get countAppliedToStock => 'ቆጠራ በክምችት ላይ ተተግብሯል';
+
+  @override
+  String get countEverythingMatches => 'ሁሉም ተዛምዷል — ቆጠራው ከክምችት ጋር ይስማማል።';
+
+  @override
+  String countDifferencesDescription(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ዕቃዎች ይለያሉ',
+      one: '$count ዕቃ ይለያል',
+    );
+    return '$_temp0 ከክምችት። መተግበር ክምችቱን ከቆጠራዎ ጋር ያስተካክላል።';
+  }
+
+  @override
+  String get closeCount => 'ቆጠራ ዝጋ';
+
+  @override
+  String get applyCount => 'ቆጠራ ተግብር';
+
+  @override
+  String systemQuantity(String count, String unit) {
+    return 'ስርዓት፦ $count $unit';
+  }
+
+  @override
+  String countedQuantityLabel(String count, String unit) {
+    return 'የተቆጠረ፦ $count $unit';
+  }
+
+  @override
+  String get match => 'ተዛምዷል';
+
+  @override
+  String get searchItemsToCount => 'ለመቁጠር ዕቃዎችን ይፈልጉ...';
+
+  @override
+  String onHandWithUnit(String count, String unit) {
+    return 'በእጅ፦ $count $unit';
+  }
+
+  @override
+  String startCounting(int count) {
+    return 'መቁጠር ጀምር ($count)';
+  }
+
+  @override
+  String get description => 'መግለጫ';
+
+  @override
+  String get addNewCategory => 'አዲስ ምድብ ጨምር…';
+
+  @override
+  String get initialStockQuantity => 'የመጀመሪያ ክምችት (ብዛት)';
+
+  @override
+  String get initialStockHint => 'አማራጭ — በዋጋ የክምችት ባች ይከፍታል';
+
+  @override
+  String get mustBeZeroOrMore => 'ዜሮ ወይም ከዚያ በላይ መሆን አለበት';
+
+  @override
+  String get trackExpiryDate => 'የሚያበቃበትን ቀን ይከታተል';
+
+  @override
+  String get trackExpiryDateDesc => 'ይህ ዕቃ ሲቀበሉ የሚያበቃበትን ቀን ይጠይቁ';
+
+  @override
+  String get create => 'ፍጠር';
+
+  @override
+  String get all => 'ሁሉም';
+
+  @override
+  String get active => 'ነቃ';
+
+  @override
+  String get filterItems => 'ዕቃዎችን አጣራ';
+
+  @override
+  String get downloadTemplate => 'አብነት አውርድ';
+
+  @override
+  String get importFromCsv => 'ከCSV አስመጣ';
+
+  @override
+  String get importItems => 'ዕቃዎች አስመጣ';
+
+  @override
+  String importedSummary(int created, int updated) {
+    return 'ተስመጧል፦ $created ተፈጥረዋል፣ $updated ዘምነዋል';
+  }
+
+  @override
+  String get batchBreakdown => 'የባች ዝርዝር';
+
+  @override
+  String get backupDetails => 'የመጠባበቂያ ዝርዝር';
+
+  @override
+  String get cashTransaction => 'የጥሬ ገንዘብ እንቅስቃሴ';
+
+  @override
+  String get blindCount => 'ዕውር ቆጠራ';
+
+  @override
+  String get reviewCount => 'ቆጠራ ገምግም';
+
+  @override
+  String get movementReceiving => 'መቀበያ';
+
+  @override
+  String get movementSale => 'ሽያጭ';
+
+  @override
+  String get movementSaleVoid => 'የሽያጭ መሰረዝ';
+
+  @override
+  String get movementAdjustment => 'ማስተካከያ';
+
+  @override
+  String get negativeStockError => 'ማስተካከያው አሉታዊ ክምችት ያስከትላል';
+
+  @override
+  String get saleAlreadyVoided => 'ሽያጩ አስቀድሞ ተሰርዟል';
+
+  @override
+  String insufficientStock(String name, String have, String need, String unit) {
+    return 'ለ$name በቂ ክምችት የለም፦ $have $unit አለ፣ $need $unit ያስፈልጋል';
+  }
+
+  @override
+  String get csvReadFailed => 'ይህ ፋይል እንደ CSV ማንበብ አልተቻለም';
+
+  @override
+  String get csvEmptyFile => 'ፋይሉ ባዶ ነው';
+
+  @override
+  String get csvHeaderNotRecognized => 'የራስጌ ረድፍ አልታወቀም — አብነቱን ይጠቀሙ';
+
+  @override
+  String get csvNameRequired => 'ስም ያስፈልጋል';
+
+  @override
+  String get csvUnitRequired => 'መለኪያ ያስፈልጋል';
+
+  @override
+  String get csvCostPriceInvalid => 'የመግዣ ዋጋ (ETB) ቁጥር ≥ 0 መሆን አለበት';
+
+  @override
+  String get csvSellingPriceInvalid => 'የመሸጫ ዋጋ (ETB) ቁጥር ≥ 0 መሆን አለበት';
+
+  @override
+  String get csvLowStockInvalid => 'ዝቅተኛ ክምችት ደረጃ ሙሉ ቁጥር መሆን አለበት';
+
+  @override
+  String get csvTrackExpiryInvalid =>
+      'የሚያበቃበት ቀን መከታተል «አዎ» ወይም «አይደለም» መሆን አለበት';
+
+  @override
+  String get csvInitialStockInvalid => 'የመጀመሪያ ክምችት ብዛት ቁጥር ≥ 0 መሆን አለበት';
+
+  @override
+  String get csvAllowOverrideInvalid => 'የዋጋ መሻር ፍቃድ «አዎ» ወይም «አይደለም» መሆን አለበት';
+
+  @override
+  String get vaultNotValidBackup => 'ይህ ፋይል ትክክለኛ የመጠባበቂያ ፋይል አይደለም';
+
+  @override
+  String get vaultNotStoryLite => 'ይህ ፋይል የStoryLite መጠባበቂያ አይደለም';
+
+  @override
+  String get vaultNewerVersion =>
+      'ይህ መጠባበቂያ በአዲስ የStoryLite ስሪት ተፈጥሯል። እባክዎ መተግበሪያውን መጀመሪያ ያዘምኑ።';
+
+  @override
+  String get vaultOlderVersion =>
+      'ይህ መጠባበቂያ በአሮጌ የStoryLite ስሪት ተፈጥሯል እና እዚህ መከፈት አይችልም።';
+
+  @override
+  String get vaultNoteBeforeRestore => 'ራስ-ሰር ቅጽበታዊ ቅጂ — ወደነበረበት ከመመለስ በፊት';
+
+  @override
+  String get vaultNoteBeforeImport => 'ራስ-ሰር ቅጽበታዊ ቅጂ — ከማስመጣት በፊት';
+
+  @override
+  String get vaultNoteBeforeUpdate => 'ራስ-ሰር ቅጽበታዊ ቅጂ — ከማዘመን በፊት';
+
+  @override
+  String get vaultNoteBeforeItemImport => 'ራስ-ሰር ቅጽበታዊ ቅጂ — ዕቃ ከማስመጣት በፊት';
+
+  @override
+  String vaultNoteImportedFrom(String name) {
+    return 'ከ$name ተስመጧል';
+  }
+
+  @override
+  String noItemsMatch(String query) {
+    return 'ምንም ዕቃ ከ«$query» ጋር አይዛመድም';
+  }
+
+  @override
+  String get addItemWithThisName => 'በዚህ ስም አዲስ ዕቃ ይፍጠሩ';
+
+  @override
+  String get addItem => 'ዕቃ ጨምር';
+
+  @override
+  String statusWithLabel(String status) {
+    return 'ሁኔታ፦ $status';
+  }
+
+  @override
+  String get saveImportTemplate => 'የዕቃ ማስመጫ አብነት አስቀምጥ';
+
+  @override
+  String get saveTemplateFailed => 'የአብነት ፋይል ማስቀመጥ አልተሳካም';
+
+  @override
+  String get fileSavingUnavailable => 'እዚህ ፋይል ማስቀመጥ አይገኝም';
+
+  @override
+  String get chooseCsv => 'የዕቃ CSV ይምረጡ';
+
+  @override
+  String get nothingToImport => 'ምንም ማስመጣት የለም';
+
+  @override
+  String get fileCouldNotBeUsed =>
+      'ፋይሉ መጠቀም አልተቻለም። እነዚህን ረድፎች አስተካክለው እንደገና ይሞክሩ፦';
+
+  @override
+  String rowError(int rowNumber, String reason) {
+    return 'ረድፍ $rowNumber፦ $reason';
+  }
+
+  @override
+  String get importFailed => 'ማስመጣት አልተሳካም — ምንም አልተለወጠም።';
+
+  @override
+  String rowsSkipped(int count) {
+    return '$count ረድፎች ተዘለሉ';
+  }
+
+  @override
+  String itemsToImport(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ዕቃዎች',
+      one: '$count ዕቃ',
+    );
+    return '$_temp0 ለማስመጣት';
+  }
+
+  @override
+  String get newItemLabel => 'አዲስ ዕቃ';
+
+  @override
+  String get updateExisting => 'ያለውን ያዘምኑ';
+
+  @override
+  String get importing => 'በማስመጣት ላይ…';
+
+  @override
+  String importCount(int count) {
+    return 'አስመጣ $count';
+  }
+
+  @override
+  String createdCount(int count) {
+    return '$count አዲስ';
+  }
+
+  @override
+  String updatedCount(int count) {
+    return '$count የዘመነ';
+  }
+
+  @override
+  String skippedCount(int count) {
+    return '$count የተዘለለ';
+  }
+
+  @override
+  String get enterValidAmount => 'ትክክለኛ መጠን ያስገቡ';
+
+  @override
+  String get pickCustomerForMovement => 'ለዚህ እንቅስቃሴ ደንበኛ ይምረጡ';
+
+  @override
+  String get movementRecorded => 'እንቅስቃሴ ተመዝግቧል';
+
+  @override
+  String get moneyIn => 'ገንዘብ ገቢ';
+
+  @override
+  String get moneyOut => 'ገንዘብ ወጪ';
+
+  @override
+  String get type => 'ዓይነት';
+
+  @override
+  String get amountEtb => 'መጠን (ETB)';
+
+  @override
+  String get customer => 'ደንበኛ';
+
+  @override
+  String get noteOptional => 'ማስታወሻ (አማራጭ)';
+
+  @override
+  String get recordMoneyIn => 'ገቢ ገንዘብ መዝግብ';
+
+  @override
+  String get recordMoneyOut => 'ወጪ ገንዘብ መዝግብ';
+
+  @override
+  String get sale => 'ሽያጭ';
+
+  @override
+  String get customerPayment => 'የደንበኛ ክፍያ';
+
+  @override
+  String get expense => 'ወጪ';
+
+  @override
+  String get ownerWithdrawal => 'የባለቤት ማውጣት';
+
+  @override
+  String get ownerDeposit => 'የባለቤት ማስገባት';
+
+  @override
+  String get other => 'ሌላ';
+
+  @override
+  String get cashLedgerDescription =>
+      'እያንዳንዱ እንቅስቃሴ የጥሬ ገንዘብ መዝገብ እና የጥሬ ገንዘብ ሚዛን ያዘምናል። የብድር ክፍያዎች እና የእጅ ተመላሾች የደንበኛውን የቀሪ ሒሳብ ያስተካክላሉ።';
+
+  @override
+  String get cashBalance => 'የጥሬ ገንዘብ ሚዛን';
+
+  @override
+  String get noCashMovementsYet => 'እስካሁን ምንም የጥሬ ገንዘብ እንቅስቃሴ የለም';
+
+  @override
+  String get enterValidCountedAmount => 'ትክክለኛ የተቆጠረ መጠን ያስገቡ';
+
+  @override
+  String get countSaved => 'ቆጠራ ተቀምጧል';
+
+  @override
+  String get balanced => 'ተመጣጣኝ';
+
+  @override
+  String surplusAmount(String amount) {
+    return 'ትርፍ $amount';
+  }
+
+  @override
+  String shortAmount(String amount) {
+    return 'ጉድለት $amount';
+  }
+
+  @override
+  String get expectedCash => 'የሚጠበቅ ጥሬ ገንዘብ';
+
+  @override
+  String get fromFirstMovement => 'ከሱቁ የመጀመሪያ እንቅስቃሴ ጀምሮ';
+
+  @override
+  String sinceLastCountDescription(String date) {
+    return 'ከመጨረሻው ቆጠራ ($date) ጀምሮ\nየሚጠበቅ = ገቢ ገንዘብ ሲቀነስ ወጪ ገንዘብ በዚያ ጊዜ ውስጥ።';
+  }
+
+  @override
+  String get cashAvailableEtb => 'ያለ ጥሬ ገንዘብ (ETB)';
+
+  @override
+  String get differenceLabel => 'ልዩነት፦';
+
+  @override
+  String get saveCount => 'ቆጠራ አስቀምጥ';
+
+  @override
+  String get pastCounts => 'ያለፉ ቆጠራዎች';
+
+  @override
+  String get noCountsYet => 'እስካሁን ምንም ቆጠራ የለም';
+
+  @override
+  String expectedCounted(String expected, String counted) {
+    return 'የሚጠበቅ $expected · የተቆጠረ $counted';
+  }
+
+  @override
+  String get cashTransactionNotFound => 'የጥሬ ገንዘብ እንቅስቃሴ አልተገኘም';
+
+  @override
+  String get direction => 'አቅጣጫ';
+
+  @override
+  String get amount => 'መጠን';
+
+  @override
+  String get note => 'ማስታወሻ';
+
+  @override
+  String get recordedBy => 'የመዘገበው';
+
+  @override
+  String get reference => 'ማጣቀሻ';
+
+  @override
+  String get document => 'ሰነድ';
+
+  @override
+  String get noCustomersYet => 'እስካሁን ምንም ደንበኛ የለም';
+
+  @override
+  String owesAmount(String amount) {
+    return 'ያለበት $amount';
+  }
+
+  @override
+  String get noOutstandingBalance => 'ቀሪ ሒሳብ የለም';
+
+  @override
+  String prepaidAmount(String amount) {
+    return 'ቀድሞ የተከፈለ $amount';
+  }
+
+  @override
+  String get creditSale => 'የብድር ሽያጭ';
+
+  @override
+  String get payment => 'ክፍያ';
+
+  @override
+  String get refund => 'ተመላሽ';
+
+  @override
+  String settleBalanceFor(String name) {
+    return 'ሒሳብ አረጋግጥ — $name';
+  }
+
+  @override
+  String settledAmount(String amount) {
+    return 'ተከፍሏል $amount';
+  }
+
+  @override
+  String get customerStatement => 'የደንበኛ መግለጫ';
+
+  @override
+  String generatedOnDate(String date) {
+    return 'የተፈጠረ፦ $date';
+  }
+
+  @override
+  String get date => 'ቀን';
+
+  @override
+  String get entry => 'ግቤት';
+
+  @override
+  String get balance => 'ሒሳብ';
+
+  @override
+  String closingBalance(String amount) {
+    return 'የመዝጊያ ሒሳብ፦ $amount';
+  }
+
+  @override
+  String get settleBalance => 'ሒሳብ አረጋግጥ';
+
+  @override
+  String get sharePdf => 'PDF አጋራ';
+
+  @override
+  String get noCustomerActivity => 'ለዚህ ደንበኛ ምንም እንቅስቃሴ የለም';
+
+  @override
+  String get amountGreaterThanZero => 'ከዜሮ በላይ መጠን ያስገቡ';
+
+  @override
+  String cannotSettleMore(String amount) {
+    return 'ከቀሪ ሒሳብ ($amount) በላይ ማረጋገጥ አይቻልም';
+  }
+
+  @override
+  String outstandingAmount(String amount) {
+    return 'ቀሪ $amount';
+  }
+
+  @override
+  String get confirmPayment => 'ክፍያ ያረጋግጡ';
+
+  @override
+  String userRole(String name, String role) {
+    return '$name ($role)';
+  }
+
+  @override
+  String get bookCashTransaction => 'የጥሬ ገንዘብ እንቅስቃሴ መዝግብ';
+
+  @override
+  String get cashLedger => 'የጥሬ ገንዘብ መዝገብ';
+
+  @override
+  String get reconcileCash => 'ጥሬ ገንዘብ አስተሳስር';
+
+  @override
+  String get customerBalances => 'የደንበኛ ሒሳቦች';
+
+  @override
+  String get dataVault => 'የመረጃ ማከማቻ';
+
+  @override
+  String get expandSidebar => 'የጎን አሞሌ አስፋ';
+
+  @override
+  String get collapseSidebar => 'የጎን አሞሌ አጥብቅ';
+
+  @override
+  String todayCount(int count) {
+    return '$count ዛሬ';
+  }
+
+  @override
+  String expiredOnDate(String date) {
+    return 'ጊዜው ያለፈ $date';
+  }
+
+  @override
+  String dateRange(String start, String end) {
+    return '$start - $end';
+  }
+
+  @override
+  String setupFailedDetail(String error) {
+    return 'ማዋቀር አልተሳካም፦ $error';
+  }
+
+  @override
+  String get snapshotCreated => 'ቅጽበታዊ ቅጂ ተፈጠረ';
+
+  @override
+  String get snapshotCreateFailed => 'ቅጽበታዊ ቅጂ መፍጠር አልተሳካም';
+
+  @override
+  String get createBackup => 'መጠባበቂያ ፍጠር';
+
+  @override
+  String get noteHint => 'ለምሳሌ፦ ከክምችት ቆጠራ በፊት';
+
+  @override
+  String get saveBackup => 'መጠባበቂያ አስቀምጥ';
+
+  @override
+  String get chooseBackupFile => 'የመጠባበቂያ ፋይል ይምረጡ';
+
+  @override
+  String get importingUnavailable => 'እዚህ ማስመጣት አይገኝም';
+
+  @override
+  String importedFile(String name) {
+    return 'ተስመጧል $name';
+  }
+
+  @override
+  String get importBackupFailed => 'ይህን የመጠባበቂያ ፋይል ማስመጣት አልተሳካም';
+
+  @override
+  String get vaultLoadFailed => 'ማከማቻውን መጫን አልተሳካም';
+
+  @override
+  String get retry => 'ደግሞ ሞክር';
+
+  @override
+  String get noSnapshotsYet => 'እስካሁን ምንም ቅጽበታዊ ቅጂ የለም';
+
+  @override
+  String get createFirstBackup => 'የሱቅዎን መረጃ ለመጠበቅ የመጀመሪያ መጠባበቂያዎን ይፍጠሩ።';
+
+  @override
+  String totalVaultSize(String size) {
+    return 'አጠቃላይ የማከማቻ መጠን፦ $size';
+  }
+
+  @override
+  String get importBackup => 'መጠባበቂያ አስመጣ';
+
+  @override
+  String get unknownDate => 'ያልታወቀ ቀን';
+
+  @override
+  String versionPrefix(String version) {
+    return 'v$version';
+  }
+
+  @override
+  String get business => 'ንግድ';
+
+  @override
+  String get created => 'የተፈጠረ';
+
+  @override
+  String get device => 'መሣሪያ';
+
+  @override
+  String get appVersion => 'የመተግበሪያ ስሪት';
+
+  @override
+  String get schema => 'ስኪማ';
+
+  @override
+  String get kind => 'ዓይነት';
+
+  @override
+  String get size => 'መጠን';
+
+  @override
+  String get restore => 'ወደነበረበት መልስ';
+
+  @override
+  String get export => 'ላክ';
+
+  @override
+  String get exportSnapshot => 'ቅጽበታዊ ቅጂ ላክ';
+
+  @override
+  String get exportSnapshotFailed => 'ቅጽበታዊ ቅጂ መላክ አልተሳካም';
+
+  @override
+  String get exportingUnavailable => 'እዚህ መላክ አይገኝም';
+
+  @override
+  String get deleteSnapshotConfirm => 'ይህን ቅጽበታዊ ቅጂ ይሰርዝ?';
+
+  @override
+  String get deleteSnapshotDescription =>
+      'የቅጽበታዊ ቅጂ ፋይሉ ከማከማቻው ይወገዳል። ይህን መቀልበስ አይቻልም።';
+
+  @override
+  String get snapshotDeleted => 'ቅጽበታዊ ቅጂ ተሰርዟል';
+
+  @override
+  String get deleteSnapshotFailed => 'ቅጽበታዊ ቅጂ መሰረዝ አልተሳካም';
+
+  @override
+  String get restoreBackupConfirm => 'ይህን መጠባበቂያ ወደነበረበት ይመልስ?';
+
+  @override
+  String get restoreBackupDescription =>
+      'አሁን ያለው መረጃ ይተካል።\n\nየአሁኑ ሁኔታ የደህንነት ቅጽበታዊ ቅጂ በራስ-ሰር ይፈጠራል።';
+
+  @override
+  String get snapshotRestored => 'ቅጽበታዊ ቅጂ ወደነበረበት ተመልሷል';
+
+  @override
+  String get restoreSnapshotFailed => 'ቅጽበታዊ ቅጂ ወደነበረበት መመለስ አልተሳካም';
+
+  @override
+  String get autoSnapshot => 'ራስ-ሰር ቅጽበታዊ ቅጂ';
+
+  @override
+  String get manualBackup => 'የእጅ መጠባበቂያ';
+
+  @override
+  String get snapshot => 'ቅጽበታዊ ቅጂ';
+
+  @override
+  String bytesLabel(int bytes) {
+    return '$bytes B';
+  }
+
+  @override
+  String kilobytesLabel(String size) {
+    return '$size KB';
+  }
+
+  @override
+  String megabytesLabel(String size) {
+    return '$size MB';
+  }
 }

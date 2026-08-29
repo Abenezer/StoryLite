@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'package:storylite/core/database/database.dart';
+import 'package:storylite/l10n/app_localizations.dart';
 import 'package:storylite/core/services/auth_service.dart';
 import 'package:storylite/core/services/session_provider.dart';
 import 'package:storylite/features/auth/presentation/login_screen.dart';
@@ -54,7 +55,11 @@ void main() {
         Provider<AppDatabase>.value(value: db),
         ChangeNotifierProvider(create: (_) => SessionProvider()),
       ],
-      child: MaterialApp.router(routerConfig: router),
+      child: MaterialApp.router(
+        routerConfig: router,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
     );
   }
 

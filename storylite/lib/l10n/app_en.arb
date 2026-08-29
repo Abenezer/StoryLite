@@ -337,5 +337,593 @@
     "placeholders": {
       "number": {"type": "int"}
     }
+  },
+  "chooseCustomerForCreditSale": "Choose a customer for a credit sale",
+  "saleCompletedExpiredWarning": "Sale completed. Warning: sold expired stock of {names}",
+  "@saleCompletedExpiredWarning": {
+    "placeholders": {
+      "names": {"type": "String"}
+    }
+  },
+  "errorDetail": "Error: {error}",
+  "@errorDetail": {
+    "placeholders": {
+      "error": {"type": "String"}
+    }
+  },
+  "onlyCountInStock": "Only {count} {unit} in stock",
+  "@onlyCountInStock": {
+    "placeholders": {
+      "count": {"type": "num"},
+      "unit": {"type": "String"}
+    }
+  },
+  "cart": "Cart",
+  "cartIsEmpty": "Cart is empty",
+  "tapItemsToAdd": "Tap items on the left to add them",
+  "remove": "Remove",
+  "showZeroSalesDays": "Show zero-sales days",
+  "noSales": "No sales",
+  "itemsAndRevenue": "{count, plural, =1{{count} item} other{{count} items}} · {revenue}",
+  "@itemsAndRevenue": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "revenue": {"type": "String"}
+    }
+  },
+  "invoice": "Invoice",
+  "invoiceVoided": "Invoice — VOIDED",
+  "storeWithName": "Store: {name}",
+  "@storeWithName": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "invoiceRefNo": "Invoice #: {refNo}",
+  "@invoiceRefNo": {
+    "placeholders": {
+      "refNo": {"type": "String"}
+    }
+  },
+  "dateLabel": "Date: {date}",
+  "@dateLabel": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "customerWithName": "Customer: {name}",
+  "@customerWithName": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "qty": "Qty",
+  "unitPrice": "Unit Price",
+  "lineTotal": "Line Total",
+  "totalWithAmount": "Total: {amount}",
+  "@totalWithAmount": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "voidedOnDate": "VOIDED on {date}",
+  "@voidedOnDate": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "sharePdfFailed": "Could not share PDF: {error}",
+  "@sharePdfFailed": {
+    "placeholders": {
+      "error": {"type": "String"}
+    }
+  },
+  "getInvoice": "Get Invoice",
+  "saleLineBreakdown": "{quantity} {unit} x {unitPrice} = {subtotal}  |  Cost: {cogs}",
+  "@saleLineBreakdown": {
+    "placeholders": {
+      "quantity": {"type": "String"},
+      "unit": {"type": "String"},
+      "unitPrice": {"type": "String"},
+      "subtotal": {"type": "String"},
+      "cogs": {"type": "String"}
+    }
+  },
+  "hideItems": "Hide items",
+  "showItems": "Show items",
+  "showOlderDays": "Show older days",
+  "customerRequired": "Customer (required)",
+  "customerOptional": "Customer (optional)",
+  "pickCustomerForCredit": "Pick a customer to record the credit",
+  "creditBalanceNote": "The amount will be added to this customer's balance.",
+  "discountAndNotesSoon": "Discount and notes arrive soon.",
+  "cash": "Cash",
+  "credit": "Credit",
+  "stockCountPrice": "Stock: {count} {unit}   {price}",
+  "@stockCountPrice": {
+    "placeholders": {
+      "count": {"type": "num"},
+      "unit": {"type": "String"},
+      "price": {"type": "String"}
+    }
+  },
+  "stockAndAdded": "Stock: {count} {unit}   Added: +{addedQty} @ {cost}",
+  "@stockAndAdded": {
+    "placeholders": {
+      "count": {"type": "String"},
+      "unit": {"type": "String"},
+      "addedQty": {"type": "String"},
+      "cost": {"type": "String"}
+    }
+  },
+  "tapReceiveToAdd": "Tap Receive on items to add them",
+  "clearExpiry": "Clear expiry",
+  "setExpiry": "Set expiry",
+  "receivings": "Receivings",
+  "showZeroReceivingDays": "Show zero-receiving days",
+  "noReceiving": "No receiving",
+  "receivingNotFound": "Receiving not found",
+  "cost": "Cost",
+  "noStockCountApplied": "No stock count applied yet — showing all movement",
+  "sinceLastCount": "Since last count {date}",
+  "@sinceLastCount": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "countStock": "Count Stock",
+  "to": "to",
+  "batchCount": "{count, plural, =1{{count} batch} other{{count} batches}}",
+  "@batchCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "initial": "Initial",
+  "sold": "Sold",
+  "adjusted": "Adjusted",
+  "sinceLastCountTitle": "Since Last Count",
+  "itemNotFound": "Item not found",
+  "onHandAcrossBatches": "{count} on hand across {batchCount, plural, =1{{batchCount} batch} other{{batchCount} batches}}",
+  "@onHandAcrossBatches": {
+    "placeholders": {
+      "count": {"type": "String"},
+      "batchCount": {"type": "int"}
+    }
+  },
+  "noOpenBatches": "No open batches",
+  "qtyRemaining": "{count} remaining",
+  "@qtyRemaining": {
+    "placeholders": {
+      "count": {"type": "String"}
+    }
+  },
+  "pricePerUnit": "{price} / unit",
+  "@pricePerUnit": {
+    "placeholders": {
+      "price": {"type": "String"}
+    }
+  },
+  "receivedOnDate": "Received {date}",
+  "@receivedOnDate": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "countShelfDescription": "Count what is physically on the shelf. The system quantity is hidden on purpose.",
+  "countedQuantity": "Counted quantity ({unit})",
+  "@countedQuantity": {
+    "placeholders": {
+      "unit": {"type": "String"}
+    }
+  },
+  "reviewDifferences": "Review Differences",
+  "countAppliedToStock": "Count applied to stock",
+  "countEverythingMatches": "Everything matches — the count agrees with stock.",
+  "countDifferencesDescription": "{count, plural, =1{{count} item differs} other{{count} items differ}} from stock. Applying will adjust stock to match your count.",
+  "@countDifferencesDescription": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "closeCount": "Close Count",
+  "applyCount": "Apply Count",
+  "systemQuantity": "System: {count} {unit}",
+  "@systemQuantity": {
+    "placeholders": {
+      "count": {"type": "String"},
+      "unit": {"type": "String"}
+    }
+  },
+  "countedQuantityLabel": "Counted: {count} {unit}",
+  "@countedQuantityLabel": {
+    "placeholders": {
+      "count": {"type": "String"},
+      "unit": {"type": "String"}
+    }
+  },
+  "match": "Match",
+  "searchItemsToCount": "Search items to count...",
+  "onHandWithUnit": "On hand: {count} {unit}",
+  "@onHandWithUnit": {
+    "placeholders": {
+      "count": {"type": "String"},
+      "unit": {"type": "String"}
+    }
+  },
+  "startCounting": "Start Counting ({count})",
+  "@startCounting": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "description": "Description",
+  "addNewCategory": "Add new category…",
+  "initialStockQuantity": "Initial Stock (quantity)",
+  "initialStockHint": "Optional — opens a stock batch at cost",
+  "mustBeZeroOrMore": "Must be zero or more",
+  "trackExpiryDate": "Track Expiry Date",
+  "trackExpiryDateDesc": "Ask for an expiry date when this item is received",
+  "create": "Create",
+  "all": "All",
+  "active": "Active",
+  "filterItems": "Filter items",
+  "downloadTemplate": "Download template",
+  "importFromCsv": "Import from CSV",
+  "importItems": "Import Items",
+  "importedSummary": "Imported: {created} created, {updated} updated",
+  "@importedSummary": {
+    "placeholders": {
+      "created": {"type": "int"},
+      "updated": {"type": "int"}
+    }
+  },
+  "batchBreakdown": "Batch Breakdown",
+  "backupDetails": "Backup Details",
+  "cashTransaction": "Cash Transaction",
+  "blindCount": "Blind Count",
+  "reviewCount": "Review Count",
+  "movementReceiving": "Receiving",
+  "movementSale": "Sale",
+  "movementSaleVoid": "Sale void",
+  "movementAdjustment": "Adjustment",
+  "negativeStockError": "Adjustment would result in negative stock",
+  "saleAlreadyVoided": "Sale is already voided",
+  "insufficientStock": "Insufficient stock for {name}: have {have} {unit}, need {need} {unit}",
+  "@insufficientStock": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "have": {"type": "String"},
+      "need": {"type": "String"},
+      "unit": {"type": "String"}
+    }
+  },
+  "csvReadFailed": "Could not read this file as CSV",
+  "csvEmptyFile": "The file is empty",
+  "csvHeaderNotRecognized": "Header row not recognized — use the template",
+  "csvNameRequired": "Name is required",
+  "csvUnitRequired": "Unit is required",
+  "csvCostPriceInvalid": "Cost Price (ETB) must be a number ≥ 0",
+  "csvSellingPriceInvalid": "Selling Price (ETB) must be a number ≥ 0",
+  "csvLowStockInvalid": "Low Stock Threshold must be a whole number",
+  "csvTrackExpiryInvalid": "Track Expiry must be \"yes\" or \"no\"",
+  "csvInitialStockInvalid": "Initial Stock Quantity must be a number ≥ 0",
+  "csvAllowOverrideInvalid": "Allow Price Override must be \"yes\" or \"no\"",
+  "vaultNotValidBackup": "This file is not a valid backup file",
+  "vaultNotStoryLite": "This file is not a StoryLite backup",
+  "vaultNewerVersion": "This backup was created by a newer version of StoryLite. Please update the application first.",
+  "vaultOlderVersion": "This backup was created by an older version of StoryLite and cannot be opened here.",
+  "vaultNoteBeforeRestore": "Auto Snapshot — Before Restore",
+  "vaultNoteBeforeImport": "Auto Snapshot — Before Import",
+  "vaultNoteBeforeUpdate": "Auto Snapshot — Before Update",
+  "vaultNoteBeforeItemImport": "Auto Snapshot — Before Item Import",
+  "vaultNoteImportedFrom": "Imported from {name}",
+  "@vaultNoteImportedFrom": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "noItemsMatch": "No items match \"{query}\"",
+  "@noItemsMatch": {
+    "placeholders": {
+      "query": {"type": "String"}
+    }
+  },
+  "addItemWithThisName": "Add a new item with this name",
+  "addItem": "Add item",
+  "statusWithLabel": "Status: {status}",
+  "@statusWithLabel": {
+    "placeholders": {
+      "status": {"type": "String"}
+    }
+  },
+  "saveImportTemplate": "Save item import template",
+  "saveTemplateFailed": "Could not save the template file",
+  "fileSavingUnavailable": "File saving is not available here",
+  "chooseCsv": "Choose items CSV",
+  "nothingToImport": "Nothing to import",
+  "fileCouldNotBeUsed": "The file could not be used. Fix these rows and try again:",
+  "rowError": "Row {rowNumber}: {reason}",
+  "@rowError": {
+    "placeholders": {
+      "rowNumber": {"type": "int"},
+      "reason": {"type": "String"}
+    }
+  },
+  "importFailed": "Import failed — nothing was changed.",
+  "rowsSkipped": "{count} rows skipped",
+  "@rowsSkipped": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "itemsToImport": "{count, plural, =1{{count} item} other{{count} items}} to import",
+  "@itemsToImport": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "newItemLabel": "new item",
+  "updateExisting": "update existing",
+  "importing": "Importing…",
+  "importCount": "Import {count}",
+  "@importCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "createdCount": "{count} new",
+  "@createdCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "updatedCount": "{count} update",
+  "@updatedCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "skippedCount": "{count} skipped",
+  "@skippedCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "enterValidAmount": "Enter a valid amount",
+  "pickCustomerForMovement": "Pick a customer for this movement",
+  "movementRecorded": "Movement recorded",
+  "moneyIn": "Money In",
+  "moneyOut": "Money Out",
+  "type": "Type",
+  "amountEtb": "Amount (ETB)",
+  "customer": "Customer",
+  "noteOptional": "Note (optional)",
+  "recordMoneyIn": "Record Money In",
+  "recordMoneyOut": "Record Money Out",
+  "sale": "Sale",
+  "customerPayment": "Customer payment",
+  "expense": "Expense",
+  "ownerWithdrawal": "Owner withdrawal",
+  "ownerDeposit": "Owner deposit",
+  "other": "Other",
+  "cashLedgerDescription": "Every movement updates the cash ledger and the cash balance. Credit payments and manual refunds also adjust the customer's outstanding balance.",
+  "cashBalance": "Cash balance",
+  "noCashMovementsYet": "No cash movements yet",
+  "enterValidCountedAmount": "Enter a valid counted amount",
+  "countSaved": "Count saved",
+  "balanced": "Balanced",
+  "surplusAmount": "Surplus {amount}",
+  "@surplusAmount": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "shortAmount": "Short {amount}",
+  "@shortAmount": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "expectedCash": "Expected cash",
+  "fromFirstMovement": "From the store's first movement",
+  "sinceLastCountDescription": "Since the last count ({date})\nExpected = money in minus money out in that window.",
+  "@sinceLastCountDescription": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "cashAvailableEtb": "Cash Available (ETB)",
+  "differenceLabel": "Difference:",
+  "saveCount": "Save Count",
+  "pastCounts": "Past counts",
+  "noCountsYet": "No counts yet",
+  "expectedCounted": "Expected {expected} · Counted {counted}",
+  "@expectedCounted": {
+    "placeholders": {
+      "expected": {"type": "String"},
+      "counted": {"type": "String"}
+    }
+  },
+  "cashTransactionNotFound": "Cash transaction not found",
+  "direction": "Direction",
+  "amount": "Amount",
+  "note": "Note",
+  "recordedBy": "Recorded by",
+  "reference": "Reference",
+  "document": "Document",
+  "noCustomersYet": "No customers yet",
+  "owesAmount": "Owes {amount}",
+  "@owesAmount": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "noOutstandingBalance": "No outstanding balance",
+  "prepaidAmount": "Prepaid {amount}",
+  "@prepaidAmount": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "creditSale": "Credit sale",
+  "payment": "Payment",
+  "refund": "Refund",
+  "settleBalanceFor": "Settle balance — {name}",
+  "@settleBalanceFor": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "settledAmount": "Settled {amount}",
+  "@settledAmount": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "customerStatement": "Customer Statement",
+  "generatedOnDate": "Generated: {date}",
+  "@generatedOnDate": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "date": "Date",
+  "entry": "Entry",
+  "balance": "Balance",
+  "closingBalance": "Closing balance: {amount}",
+  "@closingBalance": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "settleBalance": "Settle balance",
+  "sharePdf": "Share PDF",
+  "noCustomerActivity": "No activity for this customer",
+  "amountGreaterThanZero": "Enter an amount greater than zero",
+  "cannotSettleMore": "Cannot settle more than the outstanding balance ({amount})",
+  "@cannotSettleMore": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "outstandingAmount": "Outstanding {amount}",
+  "@outstandingAmount": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "confirmPayment": "Confirm Payment",
+  "userRole": "{name} ({role})",
+  "@userRole": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "role": {"type": "String"}
+    }
+  },
+  "bookCashTransaction": "Book Cash Transaction",
+  "cashLedger": "Cash Ledger",
+  "reconcileCash": "Reconcile Cash",
+  "customerBalances": "Customer Balances",
+  "dataVault": "Data Vault",
+  "expandSidebar": "Expand sidebar",
+  "collapseSidebar": "Collapse sidebar",
+  "todayCount": "{count} today",
+  "@todayCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "expiredOnDate": "EXPIRED {date}",
+  "@expiredOnDate": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "dateRange": "{start} - {end}",
+  "@dateRange": {
+    "placeholders": {
+      "start": {"type": "String"},
+      "end": {"type": "String"}
+    }
+  },
+  "setupFailedDetail": "Setup failed: {error}",
+  "@setupFailedDetail": {
+    "placeholders": {
+      "error": {"type": "String"}
+    }
+  },
+  "snapshotCreated": "Snapshot created",
+  "snapshotCreateFailed": "Could not create the snapshot",
+  "createBackup": "Create Backup",
+  "noteHint": "e.g. Before Stock Count",
+  "saveBackup": "Save Backup",
+  "chooseBackupFile": "Choose a backup file",
+  "importingUnavailable": "Importing is not available here",
+  "importedFile": "Imported {name}",
+  "@importedFile": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "importBackupFailed": "Could not import this backup file",
+  "vaultLoadFailed": "Could not load the vault",
+  "retry": "Retry",
+  "noSnapshotsYet": "No snapshots yet",
+  "createFirstBackup": "Create your first backup to protect your store data.",
+  "totalVaultSize": "Total vault size: {size}",
+  "@totalVaultSize": {
+    "placeholders": {
+      "size": {"type": "String"}
+    }
+  },
+  "importBackup": "Import Backup",
+  "unknownDate": "Unknown date",
+  "versionPrefix": "v{version}",
+  "@versionPrefix": {
+    "placeholders": {
+      "version": {"type": "String"}
+    }
+  },
+  "business": "Business",
+  "created": "Created",
+  "device": "Device",
+  "appVersion": "App Version",
+  "schema": "Schema",
+  "kind": "Kind",
+  "size": "Size",
+  "restore": "Restore",
+  "export": "Export",
+  "exportSnapshot": "Export snapshot",
+  "exportSnapshotFailed": "Could not export the snapshot",
+  "exportingUnavailable": "Exporting is not available here",
+  "deleteSnapshotConfirm": "Delete this snapshot?",
+  "deleteSnapshotDescription": "The snapshot file will be removed from the vault. This cannot be undone.",
+  "snapshotDeleted": "Snapshot deleted",
+  "deleteSnapshotFailed": "Could not delete the snapshot",
+  "restoreBackupConfirm": "Restore this backup?",
+  "restoreBackupDescription": "Current data will be replaced.\n\nA safety snapshot of the current state will be created automatically.",
+  "snapshotRestored": "Snapshot restored",
+  "restoreSnapshotFailed": "Could not restore this snapshot",
+  "autoSnapshot": "Auto Snapshot",
+  "manualBackup": "Manual Backup",
+  "snapshot": "Snapshot",
+  "bytesLabel": "{bytes} B",
+  "@bytesLabel": {
+    "placeholders": {
+      "bytes": {"type": "int"}
+    }
+  },
+  "kilobytesLabel": "{size} KB",
+  "@kilobytesLabel": {
+    "placeholders": {
+      "size": {"type": "String"}
+    }
+  },
+  "megabytesLabel": "{size} MB",
+  "@megabytesLabel": {
+    "placeholders": {
+      "size": {"type": "String"}
+    }
   }
 }

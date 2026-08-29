@@ -9,6 +9,7 @@ import 'package:storylite/core/database/database.dart';
 import 'package:storylite/core/services/session_provider.dart';
 import 'package:storylite/core/services/stock_batch_service.dart';
 import 'package:storylite/core/utils/money.dart';
+import 'package:storylite/l10n/app_localizations.dart';
 import 'package:storylite/features/sales/presentation/create_sale.dart';
 
 import 'test_helpers.dart';
@@ -41,7 +42,11 @@ void main() {
         Provider<AppDatabase>.value(value: db),
         ChangeNotifierProvider(create: (_) => SessionProvider()),
       ],
-      child: MaterialApp.router(routerConfig: router),
+      child: MaterialApp.router(
+        routerConfig: router,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
     );
   }
 

@@ -70,8 +70,11 @@ class _ReceivingDetailScreenState extends State<ReceivingDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     if (_loading) return const Center(child: CircularProgressIndicator());
-    if (_receiving == null) return const Center(child: Text('Receiving not found'));
+    if (_receiving == null) {
+      return Center(child: Text(l10n.receivingNotFound));
+    }
 
     final receiving = _receiving!;
     final date = receiving.receivingDate ?? receiving.createdAt;
@@ -138,10 +141,10 @@ class _ReceivingDetailScreenState extends State<ReceivingDetailScreen> {
               Row(
                 children: [
                   if (quantityTotal.isNotEmpty) ...[
-                    _buildMetricChip(context, 'Items', quantityTotal, Colors.blue, isDark),
+                    _buildMetricChip(context, l10n.items, quantityTotal, Colors.blue, isDark),
                     const SizedBox(width: 12),
                   ],
-                  _buildMetricChip(context, 'Cost', formatEtb(totalCost), Colors.teal, isDark),
+                  _buildMetricChip(context, l10n.cost, formatEtb(totalCost), Colors.teal, isDark),
                 ],
               ),
               if (receiving.notes != null && receiving.notes!.trim().isNotEmpty) ...[
@@ -170,7 +173,7 @@ class _ReceivingDetailScreenState extends State<ReceivingDetailScreen> {
                 trailing: expiry == null
                     ? null
                     : Text(
-                        'Exp: ${formatDate(expiry)}',
+                        l10n.expPrefix(formatDate(expiry)),
                         style: TextStyle(
                           fontSize: 12,
                           color: expiry.isBefore(DateTime.now())

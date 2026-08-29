@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import 'package:storylite/l10n/app_localizations.dart';
+import 'package:storylite/core/utils/ui_error.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/cash_service.dart';
 import '../../../core/services/counterparty_service.dart';
@@ -72,16 +74,18 @@ class _BookCashTransactionScreenState extends State<BookCashTransactionScreen> {
   Future<void> _submit() async {
     final amount = double.tryParse(_amountController.text.trim());
     if (amount == null || amount <= 0) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Enter a valid amount')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).enterValidAmount)),
+      );
       return;
     }
 
     final customerName = _customerController.text.trim();
     if (_needsCustomer && customerName.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pick a customer for this movement')),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).pickCustomerForMovement),
+        ),
       );
       return;
     }
@@ -114,14 +118,18 @@ class _BookCashTransactionScreenState extends State<BookCashTransactionScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Movement recorded')));
+        ).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).movementRecorded)),
+        );
         context.pop();
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Error: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(localizedErrorMessage(AppLocalizations.of(context), e)),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
@@ -131,22 +139,23 @@ class _BookCashTransactionScreenState extends State<BookCashTransactionScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final isIn = _direction == 'in';
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         SegmentedButton<String>(
-          segments: const [
+          segments: [
             ButtonSegment(
               value: 'in',
-              label: Text('Money In'),
-              icon: Icon(Icons.south_west),
+              label: Text(l10n.moneyIn),
+              icon: const Icon(Icons.south_west),
             ),
             ButtonSegment(
               value: 'out',
-              label: Text('Money Out'),
-              icon: Icon(Icons.north_east),
+              label: Text(l10n.moneyOut),
+              icon: const Icon(Icons.north_east),
             ),
           ],
           selected: {_direction},
@@ -156,13 +165,13 @@ class _BookCashTransactionScreenState extends State<BookCashTransactionScreen> {
         const SizedBox(height: 20),
         DropdownButtonFormField<String>(
           initialValue: _type,
-          decoration: const InputDecoration(
-            labelText: 'Type',
-            prefixIcon: Icon(Icons.category_outlined),
+          decoration: InputDecoration(
+            labelText: l10n.type,
+            prefixIcon: const Icon(Icons.category_outlined),
           ),
           items: [
             for (final type in _types)
-              DropdownMenuItem(value: type, child: Text(cashTypeLabels[type]!)),
+              DropdownMenuItem(value: type, child: Text(cashTypeLabel(l10n, type))),
           ],
           onChanged: (value) {
             if (value != null) setState(() => _type = value);
@@ -172,16 +181,16 @@ class _BookCashTransactionScreenState extends State<BookCashTransactionScreen> {
         TextFormField(
           controller: _amountController,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(
-            labelText: 'Amount (ETB)',
-            prefixIcon: Icon(Icons.attach_money),
+          decoration: InputDecoration(
+            labelText: l10n.amountEtb,
+            prefixIcon: const Icon(Icons.attach_money),
           ),
         ),
         if (_needsCustomer) ...[
           const SizedBox(height: 16),
           CounterpartyField(
             controller: _customerController,
-            labelText: 'Customer',
+            labelText: l10n.customer,
             prefixIcon: Icons.person_outline,
             loadSuggestions: _searchCustomers,
           ),
@@ -189,9 +198,9 @@ class _BookCashTransactionScreenState extends State<BookCashTransactionScreen> {
         const SizedBox(height: 16),
         TextFormField(
           controller: _noteController,
-          decoration: const InputDecoration(
-            labelText: 'Note (optional)',
-            prefixIcon: Icon(Icons.notes),
+          decoration: InputDecoration(
+            labelText: l10n.noteOptional,
+            prefixIcon: const Icon(Icons.notes),
           ),
           maxLines: 2,
         ),
@@ -205,13 +214,11 @@ class _BookCashTransactionScreenState extends State<BookCashTransactionScreen> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : Icon(cashDirectionIcon(isIn: isIn)),
-          label: Text(isIn ? 'Record Money In' : 'Record Money Out'),
+          label: Text(isIn ? l10n.recordMoneyIn : l10n.recordMoneyOut),
         ),
         const SizedBox(height: 16),
         Text(
-          'Every movement updates the cash ledger and the cash balance. '
-          'Credit payments and manual refunds also adjust the customer\'s '
-          'outstanding balance.',
+          l10n.cashLedgerDescription,
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),

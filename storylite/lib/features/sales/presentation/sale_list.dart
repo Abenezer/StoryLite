@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import 'package:storylite/l10n/app_localizations.dart';
 import '../../../app/route_observer.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/outbox_service.dart';
@@ -124,6 +125,7 @@ class _SaleListScreenState extends State<SaleListScreen> with RouteAware {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final Widget content;
     if (_loading) {
       content = const Center(child: CircularProgressIndicator());
@@ -133,16 +135,16 @@ class _SaleListScreenState extends State<SaleListScreen> with RouteAware {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
             child: SegmentedButton<_SaleView>(
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: _SaleView.items,
                   icon: Icon(Icons.shopping_basket_outlined),
-                  label: Text('Items'),
+                  label: Text(l10n.items),
                 ),
                 ButtonSegment(
                   value: _SaleView.sales,
                   icon: Icon(Icons.receipt_long),
-                  label: Text('Sales'),
+                  label: Text(l10n.sales),
                 ),
               ],
               selected: {_view},
@@ -160,7 +162,7 @@ class _SaleListScreenState extends State<SaleListScreen> with RouteAware {
                     _showZeroSalesDays ? Icons.visibility : Icons.visibility_off,
                     size: 18,
                   ),
-                  label: const Text('Show zero-sales days'),
+                  label: Text(l10n.showZeroSalesDays),
                   selected: _showZeroSalesDays,
                   onSelected: (v) => setState(() => _showZeroSalesDays = v),
                   visualDensity: VisualDensity.compact,
@@ -185,7 +187,7 @@ class _SaleListScreenState extends State<SaleListScreen> with RouteAware {
             heroTag: 'new-sale-fab',
             onPressed: () => context.push('/sales/new'),
             icon: const Icon(Icons.add),
-            label: const Text('New Sale'),
+            label: Text(l10n.newSale),
           ),
         ),
       ],
@@ -213,6 +215,7 @@ class _SaleListScreenState extends State<SaleListScreen> with RouteAware {
   }
 
   Widget _buildItemsDay(BuildContext context, DateTime day) {
+    final l10n = AppLocalizations.of(context);
     final key = _dayKey(day);
     final rows = _dailyTotals[key] ?? const <DayItemRow>[];
     final revenue = rows.fold<int>(0, (sum, r) => sum + r.revenue);
@@ -221,14 +224,13 @@ class _SaleListScreenState extends State<SaleListScreen> with RouteAware {
       expanded: expanded,
       onToggle: () => _toggleDay(key),
       title: formatDayHeader(context, day),
-      summary:
-          '${rows.length} item${rows.length == 1 ? '' : 's'}  ·  ${formatEtb(revenue)}',
+      summary: l10n.itemsAndRevenue(rows.length, formatEtb(revenue)),
       children: rows.isEmpty
           ? [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 child: Text(
-                  'No sales',
+                  l10n.noSales,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -273,6 +275,7 @@ class _SaleListScreenState extends State<SaleListScreen> with RouteAware {
   }
 
   Widget _buildSalesDay(BuildContext context, DateTime day) {
+    final l10n = AppLocalizations.of(context);
     final key = _dayKey(day);
     final daySales = _sales
         .where((s) => _dayKey(s.createdAt) == key)
@@ -284,14 +287,13 @@ class _SaleListScreenState extends State<SaleListScreen> with RouteAware {
       expanded: expanded,
       onToggle: () => _toggleDay(key),
       title: formatDayHeader(context, day),
-      summary:
-          '${daySales.length} sale${daySales.length == 1 ? '' : 's'}  ·  ${formatEtb(total)}',
+      summary: '${l10n.saleCount(daySales.length)} · ${formatEtb(total)}',
       children: daySales.isEmpty
           ? [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 child: Text(
-                  'No sales',
+                  l10n.noSales,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -303,6 +305,7 @@ class _SaleListScreenState extends State<SaleListScreen> with RouteAware {
   }
 
   Widget _buildSaleRow(BuildContext context, SaleData sale) {
+    final l10n = AppLocalizations.of(context);
     final isVoided = sale.saleStatus == 'voided';
     final time = formatTime(sale.createdAt);
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -340,7 +343,7 @@ class _SaleListScreenState extends State<SaleListScreen> with RouteAware {
               if (isVoided) ...[
                 const SizedBox(width: 8),
                 Chip(
-                  label: const Text('Voided', style: TextStyle(fontSize: 10)),
+                  label: Text(l10n.voided, style: const TextStyle(fontSize: 10)),
                   backgroundColor: isDark ? Colors.red.shade200 : Colors.red.shade50,
                   labelStyle: TextStyle(
                     color: isDark ? Colors.red.shade900 : null,
@@ -354,7 +357,7 @@ class _SaleListScreenState extends State<SaleListScreen> with RouteAware {
           ),
           subtitle: Text(time),
           trailing: IconButton(
-            tooltip: expanded ? 'Hide items' : 'Show items',
+            tooltip: expanded ? l10n.hideItems : l10n.showItems,
             icon: Icon(expanded ? Icons.expand_less : Icons.expand_more),
             onPressed: () {
               if (expanded) {
@@ -388,6 +391,7 @@ class _SaleListScreenState extends State<SaleListScreen> with RouteAware {
   }
 
   Widget _buildShowOlder(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final (start, _) = _windowRange();
     final hasOlder = _sales.any((s) => s.createdAt.isBefore(start));
     if (!hasOlder) return const SizedBox.shrink();
@@ -397,7 +401,7 @@ class _SaleListScreenState extends State<SaleListScreen> with RouteAware {
         child: TextButton.icon(
           onPressed: _showOlderDays,
           icon: const Icon(Icons.expand_more),
-          label: const Text('Show older days'),
+          label: Text(l10n.showOlderDays),
         ),
       ),
     );

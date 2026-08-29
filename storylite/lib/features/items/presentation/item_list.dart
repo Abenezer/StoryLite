@@ -4,15 +4,25 @@ import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
+import '../../../l10n/app_localizations.dart';
 import '../application/item_service.dart';
 
-/// Canonical All / Active / Inactive status filter keys and their labels,
-/// shared by the AppBar title dropdown and the list's status summary.
-const itemStatusLabels = <String, String>{
-  'all': 'All',
-  'active': 'Active',
-  'inactive': 'Inactive',
-};
+/// Canonical All / Active / Inactive status filter keys and their localized
+/// labels, shared by the AppBar title dropdown and the list's status summary.
+const itemStatusFilterKeys = <String>['all', 'active', 'inactive'];
+
+String itemStatusLabel(AppLocalizations l10n, String status) {
+  switch (status) {
+    case 'all':
+      return l10n.all;
+    case 'active':
+      return l10n.active;
+    case 'inactive':
+      return l10n.inactive;
+    default:
+      return l10n.active;
+  }
+}
 
 class ItemListScreen extends StatefulWidget {
   /// Shared All / Active / Inactive filter, driven by the AppBar title menu.
@@ -115,14 +125,16 @@ class _ItemListScreenState extends State<ItemListScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            searching ? 'No items match "${_search.trim()}"' : 'No items yet',
+            searching
+                ? AppLocalizations.of(context).noItemsMatch(_search.trim())
+                : AppLocalizations.of(context).noItemsYet,
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
           Text(
             searching
-                ? 'Add a new item with this name'
-                : 'Items will appear after receiving',
+                ? AppLocalizations.of(context).addItemWithThisName
+                : AppLocalizations.of(context).itemsAfterReceiving,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -132,7 +144,7 @@ class _ItemListScreenState extends State<ItemListScreen> {
             FilledButton.icon(
               onPressed: _addSearchedItem,
               icon: const Icon(Icons.add),
-              label: const Text('Add item'),
+              label: Text(AppLocalizations.of(context).addItem),
             ),
           ],
         ],
@@ -142,13 +154,14 @@ class _ItemListScreenState extends State<ItemListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.all(16),
           child: TextField(
             decoration: InputDecoration(
-              hintText: 'Search items...',
+              hintText: l10n.searchItems,
               prefixIcon: const Icon(Icons.search),
               suffixIcon: _search.isNotEmpty
                   ? IconButton(
@@ -175,7 +188,8 @@ class _ItemListScreenState extends State<ItemListScreen> {
           child: Align(
             alignment: Alignment.centerLeft,
             child: Text(
-              'Status: ${itemStatusLabels[widget.statusFilter?.value] ?? 'Active'}',
+              l10n.statusWithLabel(itemStatusLabel(
+                  l10n, widget.statusFilter?.value ?? 'active')),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -326,10 +340,12 @@ class _ItemListScreenState extends State<ItemListScreen> {
               if (soonestExpiry != null)
                 Text(
                   isExpired
-                      ? 'Expired'
+                      ? AppLocalizations.of(context).expiredItem
                       : isExpiringSoon
-                          ? 'Expires ${formatDate(soonestExpiry)}'
-                          : 'Exp: ${formatDate(soonestExpiry)}',
+                          ? AppLocalizations.of(context)
+                              .expiresDate(formatDate(soonestExpiry))
+                          : AppLocalizations.of(context)
+                              .expPrefix(formatDate(soonestExpiry)),
                   style: TextStyle(
                     fontSize: 11,
                     color: isExpired
@@ -357,14 +373,14 @@ class _ItemListScreenState extends State<ItemListScreen> {
                 children: [
                   if (isZeroPrice && !isInactive)
                     _buildCardChip(
-                      'No price',
+                      AppLocalizations.of(context).noPrice,
                       Theme.of(context).brightness == Brightness.dark
                           ? Colors.red.shade900
                           : Colors.red.shade50,
                     ),
                   if (isInactive)
                     _buildCardChip(
-                      'Inactive',
+                      AppLocalizations.of(context).inactive,
                       Theme.of(context).brightness == Brightness.dark
                           ? Colors.grey.shade800
                           : Colors.grey.shade100,

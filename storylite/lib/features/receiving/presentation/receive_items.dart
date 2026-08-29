@@ -6,9 +6,13 @@ import '../../../core/database/database.dart';
 import '../../../core/services/counterparty_service.dart';
 import '../../../core/services/outbox_service.dart';
 import '../../../core/services/session_provider.dart';
+import '../../../core/utils/breakpoints.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../core/utils/money.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../core/utils/ui_error.dart';
 import '../../../core/widgets/counterparty_field.dart';
+import '../../../core/widgets/side_panel.dart';
 import '../../items/application/item_service.dart';
 import '../application/receiving_service.dart';
 
@@ -106,17 +110,32 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
         .join(' · ');
   }
 
-  void _openQuantityEntry(ItemWithStock item) {
-    final already = _receiving.quantityOf(item.item.id);
-    final sessionCost = _receiving.costPriceOf(item.item.id);
-    showModalBottomSheet<void>(
+  /// Focused numeric entry: bottom sheet on narrow screens, centered dialog
+  /// on desktop where sheets feel out of place.
+  Future<T?> _showFocusedEntry<T>({required WidgetBuilder builder}) {
+    final wide = MediaQuery.sizeOf(context).width >= kDesktopBreakpoint;
+    if (wide) {
+      return showDialog<T>(
+        context: context,
+        builder: (dialogContext) => Dialog(child: builder(dialogContext)),
+      );
+    }
+    return showModalBottomSheet<T>(
       context: context,
       isScrollControlled: true,
       enableDrag: true,
       useSafeArea: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       showDragHandle: true,
-      builder: (sheetContext) {
+      builder: builder,
+    );
+  }
+
+  void _openQuantityEntry(ItemWithStock item) {
+    final already = _receiving.quantityOf(item.item.id);
+    final sessionCost = _receiving.costPriceOf(item.item.id);
+    _showFocusedEntry(
+      builder: (entryContext) {
         return _QuantitySheet(
           item: item,
           initialQuantity: already,
@@ -130,14 +149,14 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
               costPrice,
               expiryDate: expiryDate,
             );
-            Navigator.of(sheetContext).pop();
+            Navigator.of(entryContext).pop();
           },
         );
       },
     );
   }
 
-  Future<void> _postReceiving() async {
+  Future<void> _postReceiving({required bool stayOnScreen}) async {
     final items = <ReceivingInput>[];
     for (final id in _receiving.itemIds) {
       final item = _itemById(id);
@@ -169,27 +188,118 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
         receivingDate: _receivingDate,
       );
 
-      // Deliberately no `_receiving.clear()` here: the screen is popped right
-      // below, so the receiving session (a ChangeNotifier the review sheet's
-      // AnimatedBuilder listens to) dies with this State. Clearing it before
-      // the pops would notify during teardown and race the route disposal.
       if (!mounted) return;
-      Navigator.of(context).pop(); // close review sheet
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Items received successfully')),
-      );
-      context.pop();
-    } catch (e) {
-      if (mounted) {
+
+      if (stayOnScreen) {
+        // Desktop panel flow: reset the session for the next receiving and
+        // reload stock so on-hand figures stay accurate.
         _submitting.value = false;
+        _receiving.clear();
+        _supplierController.clear();
+        setState(() => _receivingDate = DateTime.now());
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).itemsReceivedSuccessfully)),
+        );
+        _load();
+      } else {
+        // Deliberately no `_receiving.clear()` here: the screen is popped right
+        // below, so the receiving session (a ChangeNotifier the review sheet's
+        // AnimatedBuilder listens to) dies with this State. Clearing it before
+        // the pops would notify during teardown and race the route disposal.
+        if (!mounted) return;
         Navigator.of(context).pop(); // close review sheet
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
+          SnackBar(content: Text(AppLocalizations.of(context).itemsReceivedSuccessfully)),
+        );
+        context.pop();
+      }
+    } catch (e) {
+      if (mounted) {
+        _submitting.value = false;
+        if (!stayOnScreen) Navigator.of(context).pop(); // close review sheet
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(localizedErrorMessage(AppLocalizations.of(context), e))),
         );
       }
     }
+  }
+
+  void _panelIncrement(ItemWithStock item) {
+    _receiving.setQuantity(item.item.id, _receiving.quantityOf(item.item.id) + 1);
+  }
+
+  void _panelDecrement(ItemWithStock item) {
+    final qty = _receiving.quantityOf(item.item.id);
+    if (qty <= 1) {
+      _receiving.remove(item.item.id);
+    } else {
+      _receiving.setQuantity(item.item.id, qty - 1);
+    }
+  }
+
+  /// Inline qty commit from the desktop receiving panel. Returns the canonical
+  /// field text; invalid input reverts, zero or less removes the line.
+  String _panelQuantityCommit(ItemWithStock item, String raw) {
+    final parsed = double.tryParse(raw.trim());
+    if (parsed == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).enterValidQuantity)),
+      );
+      return _formatQty(_receiving.quantityOf(item.item.id));
+    }
+    if (parsed <= 0) {
+      _receiving.remove(item.item.id);
+      return '0';
+    }
+    _receiving.setQuantity(item.item.id, parsed);
+    return _formatQty(parsed);
+  }
+
+  /// Inline unit-cost commit from the desktop receiving panel. Clearing the
+  /// field resets the cost to 0; invalid input reverts.
+  String _panelCostCommit(ItemWithStock item, String raw) {
+    final text = raw.trim();
+    if (text.isEmpty) {
+      _receiving.setCostPrice(item.item.id, 0);
+      return '0';
+    }
+    final parsed = double.tryParse(text);
+    if (parsed == null || parsed < 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).enterValidCostPrice)),
+      );
+      return _priceDisplay(_receiving.costPriceOf(item.item.id));
+    }
+    final minor = toMinorUnits(parsed);
+    _receiving.setCostPrice(item.item.id, minor);
+    return _priceDisplay(minor);
+  }
+
+  Future<void> _panelPickExpiry(ItemWithStock item) async {
+    final current = _receiving.expiryDateOf(item.item.id);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: current ?? DateTime.now().add(const Duration(days: 30)),
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
+    );
+    if (picked == null) return;
+    _receiving.setEntry(
+      item.item.id,
+      _receiving.quantityOf(item.item.id),
+      _receiving.costPriceOf(item.item.id),
+      expiryDate: picked,
+    );
+  }
+
+  void _panelClearExpiry(ItemWithStock item) {
+    _receiving.setEntry(
+      item.item.id,
+      _receiving.quantityOf(item.item.id),
+      _receiving.costPriceOf(item.item.id),
+    );
   }
 
   void _openReview() {
@@ -209,7 +319,7 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
           onRemove: (item) async {
             _receiving.remove(item.item.id);
           },
-          onPost: _postReceiving,
+          onPost: () => _postReceiving(stayOnScreen: false),
           supplierController: _supplierController,
           searchSuppliers: _searchSuppliers,
           receivingDate: _receivingDate,
@@ -223,9 +333,45 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= kDesktopBreakpoint;
     return ListenableBuilder(
       listenable: _receiving,
       builder: (context, _) {
+        if (wide) {
+          return Row(
+            children: [
+              Expanded(
+                child: Column(
+                  children: [
+                    _buildSearchBar(),
+                    Expanded(child: _buildBody()),
+                  ],
+                ),
+              ),
+              SidePanel(
+                child: _ReceivingPanel(
+                  receiving: _receiving,
+                  itemById: _itemById,
+                  submitting: _submitting,
+                  supplierController: _supplierController,
+                  searchSuppliers: _searchSuppliers,
+                  receivingDate: _receivingDate,
+                  onReceivingDateChanged: (date) =>
+                      setState(() => _receivingDate = date),
+                  onIncrement: _panelIncrement,
+                  onDecrement: _panelDecrement,
+                  onQuantityCommit: _panelQuantityCommit,
+                  onCostCommit: _panelCostCommit,
+                  onPickExpiry: _panelPickExpiry,
+                  onClearExpiry: _panelClearExpiry,
+                  onRemove: (item) => _receiving.remove(item.item.id),
+                  onPost: () => _postReceiving(stayOnScreen: true),
+                ),
+              ),
+            ],
+          );
+        }
+
         final hasItems = _receiving.isNotEmpty;
         return Column(
           children: [
@@ -250,7 +396,7 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
       child: TextField(
         onChanged: (v) => setState(() => _search = v),
         decoration: InputDecoration(
-          hintText: 'Search item name or code (SKU)',
+          hintText: AppLocalizations.of(context).searchItemHint,
           prefixIcon: const Icon(Icons.search),
           suffixIcon: _search.isNotEmpty
               ? IconButton(
@@ -277,7 +423,9 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
             child: Text(
-              searching ? 'Search results (${visible.length})' : 'All Items',
+              searching
+                  ? AppLocalizations.of(context).searchResults(visible.length)
+                  : AppLocalizations.of(context).allItems,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -285,10 +433,12 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
           ),
         ),
         if (visible.isEmpty)
-          const SliverToBoxAdapter(
+          SliverToBoxAdapter(
             child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Center(child: Text('No items found')),
+              padding: const EdgeInsets.all(24),
+              child: Center(
+                child: Text(AppLocalizations.of(context).noItemsFound),
+              ),
             ),
           )
         else
@@ -312,7 +462,7 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: Text(
-            'Frequently Received',
+            AppLocalizations.of(context).frequentlyReceived,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
             ),
@@ -371,8 +521,12 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
                 const SizedBox(height: 2),
                 if (addedQty > 0)
                   Text(
-                    'Stock: ${_formatQty(item.quantityOnHand)} ${item.unitSymbol}   '
-                    'Added: +${_formatQty(addedQty)} @ ${formatEtb(addedCost)}',
+                    AppLocalizations.of(context).stockAndAdded(
+                      _formatQty(item.quantityOnHand),
+                      item.unitSymbol,
+                      _formatQty(addedQty),
+                      formatEtb(addedCost),
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -382,7 +536,10 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
                   )
                 else
                   Text(
-                    'Stock: ${_formatQty(item.quantityOnHand)} ${item.unitSymbol}',
+                    AppLocalizations.of(context).stockCount(
+                      item.quantityOnHand,
+                      item.unitSymbol,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -401,7 +558,7 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
                     minimumSize: const Size(0, 40),
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                   ),
-                  child: const Text('Edit'),
+                  child: Text(AppLocalizations.of(context).edit),
                 )
               : FilledButton.tonalIcon(
                   onPressed: () => _openQuantityEntry(item),
@@ -410,7 +567,7 @@ class _ReceiveItemsScreenState extends State<ReceiveItemsScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                   ),
                   icon: const Icon(Icons.download, size: 20),
-                  label: const Text('Receive'),
+                  label: Text(AppLocalizations.of(context).receive),
                 ),
         ],
       ),
@@ -543,14 +700,20 @@ class _ReceiveCard extends StatelessWidget {
             style: theme.textTheme.titleSmall,
           ),
           Text(
-            'Stock: ${_formatQty(item.quantityOnHand)} ${item.unitSymbol}',
+            AppLocalizations.of(context).stockCount(
+              item.quantityOnHand,
+              item.unitSymbol,
+            ),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
           if (addedQty > 0)
             Text(
-              'Added: +${_formatQty(addedQty)} @ ${formatEtb(addedCost)}',
+              AppLocalizations.of(context).addedStock(
+                _formatQty(addedQty),
+                formatEtb(addedCost),
+              ),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.primary,
                 fontWeight: FontWeight.w600,
@@ -561,7 +724,11 @@ class _ReceiveCard extends StatelessWidget {
             child: FilledButton.tonalIcon(
               onPressed: onReceive,
               icon: addedQty > 0 ? const Icon(Icons.edit) : const Icon(Icons.download),
-              label: Text(addedQty > 0 ? 'Edit' : 'Receive'),
+              label: Text(
+                addedQty > 0
+                    ? AppLocalizations.of(context).edit
+                    : AppLocalizations.of(context).receive,
+              ),
               style: FilledButton.styleFrom(
                 minimumSize: const Size(0, 36),
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -638,14 +805,14 @@ class _QuantitySheetState extends State<_QuantitySheet> {
     final qty = double.tryParse(_qtyController.text.trim());
     if (qty == null || qty <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a valid quantity')),
+        SnackBar(content: Text(AppLocalizations.of(context).enterValidQuantity)),
       );
       return;
     }
     final cost = double.tryParse(_costController.text.trim());
     if (cost == null || cost < 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a valid cost price')),
+        SnackBar(content: Text(AppLocalizations.of(context).enterValidCostPrice)),
       );
       return;
     }
@@ -655,6 +822,7 @@ class _QuantitySheetState extends State<_QuantitySheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: EdgeInsets.only(
         left: 20,
@@ -677,7 +845,10 @@ class _QuantitySheetState extends State<_QuantitySheet> {
           const SizedBox(height: 4),
           Center(
             child: Text(
-              'Current Stock: ${_formatQty(widget.item.quantityOnHand)} ${widget.item.unitSymbol}',
+              l10n.currentStock(
+                _formatQty(widget.item.quantityOnHand),
+                widget.item.unitSymbol,
+              ),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -694,7 +865,7 @@ class _QuantitySheetState extends State<_QuantitySheet> {
               fontWeight: FontWeight.bold,
             ),
             decoration: InputDecoration(
-              labelText: 'Received Quantity (${widget.item.unitSymbol})',
+              labelText: l10n.receivedQuantity(widget.item.unitSymbol),
             ),
             onSubmitted: (_) => _submit(),
           ),
@@ -707,9 +878,9 @@ class _QuantitySheetState extends State<_QuantitySheet> {
             style: theme.textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.w600,
             ),
-            decoration: const InputDecoration(
-              labelText: 'Unit Cost (ETB)',
-              prefixIcon: Icon(Icons.attach_money),
+            decoration: InputDecoration(
+              labelText: l10n.unitCostEtb,
+              prefixIcon: const Icon(Icons.attach_money),
             ),
             onSubmitted: (_) => _submit(),
           ),
@@ -717,10 +888,10 @@ class _QuantitySheetState extends State<_QuantitySheet> {
             const SizedBox(height: 16),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Expiry Date'),
+              title: Text(l10n.expiryDate),
               subtitle: Text(
                 _expiryDate == null
-                    ? 'Not set'
+                    ? l10n.notSet
                     : '${_expiryDate!.day}/${_expiryDate!.month}/${_expiryDate!.year}',
               ),
               trailing: Row(
@@ -743,7 +914,7 @@ class _QuantitySheetState extends State<_QuantitySheet> {
           ElevatedButton.icon(
             onPressed: _submit,
             icon: const Icon(Icons.add),
-            label: const Text('Add'),
+            label: Text(l10n.add),
           ),
         ],
       ),
@@ -768,6 +939,7 @@ class _StickyReceivingBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return SafeArea(
       top: false,
       child: Material(
@@ -784,7 +956,7 @@ class _StickyReceivingBar extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '$cartItemCount Item${cartItemCount == 1 ? '' : 's'} · '
+                        '${l10n.itemCount(cartItemCount)} · '
                         '$unitBreakdown',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onPrimary.withValues(alpha: 0.9),
@@ -813,7 +985,7 @@ class _StickyReceivingBar extends StatelessWidget {
                       Icon(Icons.download_done, size: 18, color: theme.colorScheme.primary),
                       const SizedBox(width: 6),
                       Text(
-                        'Post Receiving',
+                        l10n.postReceiving,
                         style: theme.textTheme.titleSmall?.copyWith(
                           color: theme.colorScheme.primary,
                           fontWeight: FontWeight.w700,
@@ -865,6 +1037,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return FractionallySizedBox(
       heightFactor: 0.9,
       child: ListenableBuilder(
@@ -878,7 +1051,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
                 child: Text(
-                  'Receiving Summary',
+                  l10n.receivingSummary,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
@@ -889,9 +1062,9 @@ class _ReviewSheetState extends State<_ReviewSheet> {
                 child: ListView(
                   children: [
                     if (ids.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Center(child: Text('No items received yet')),
+                      Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Center(child: Text(l10n.noItemsReceived)),
                       )
                     else
                       for (final id in ids) _buildItemLine(id),
@@ -920,8 +1093,8 @@ class _ReviewSheetState extends State<_ReviewSheet> {
                           : const Icon(Icons.download_done),
                       label: Text(
                         isSubmitting
-                            ? 'Posting...'
-                            : 'Post Receiving'
+                            ? l10n.posting
+                            : '${l10n.postReceiving}'
                                 ' (${formatEtb(widget.receiving.totalAmount)})',
                       ),
                     ),
@@ -947,7 +1120,10 @@ class _ReviewSheetState extends State<_ReviewSheet> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
       title: Text(item.item.name),
       subtitle: Text(
-        '${formatEtb(unitCost)} / ${item.unitSymbol}  •  Line ${formatEtb(lineCost)}',
+        '${formatEtb(unitCost)}\u00A0/\u00A0${item.unitSymbol}'
+        '  •  Line ${formatEtb(lineCost)}',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: theme.textTheme.bodySmall?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,
         ),
@@ -987,13 +1163,13 @@ class _ReviewSheetState extends State<_ReviewSheet> {
         shape: const Border(),
         collapsedShape: const Border(),
         title: Text(
-          'Additional Details',
+          AppLocalizations.of(context).additionalDetails,
           style: theme.textTheme.titleSmall,
         ),
         children: [
           CounterpartyField(
             controller: widget.supplierController,
-            labelText: 'Supplier (optional)',
+            labelText: AppLocalizations.of(context).supplierOptional,
             prefixIcon: Icons.local_shipping_outlined,
             loadSuggestions: widget.searchSuppliers,
           ),
@@ -1001,10 +1177,10 @@ class _ReviewSheetState extends State<_ReviewSheet> {
           InkWell(
             onTap: _pickReceivingDate,
             child: InputDecorator(
-              decoration: const InputDecoration(
-                labelText: 'Receiving Date',
-                prefixIcon: Icon(Icons.event),
-                suffixIcon: Icon(Icons.edit_calendar_outlined),
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).receivingDate,
+                prefixIcon: const Icon(Icons.event),
+                suffixIcon: const Icon(Icons.edit_calendar_outlined),
               ),
               child: Text(
                 formatDate(widget.receivingDate),
@@ -1014,7 +1190,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Reference number and other receiving fields are not required in this version.',
+            AppLocalizations.of(context).referenceFieldNote,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -1036,15 +1212,16 @@ class _ReceivingSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 20),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            _SummaryRow(label: 'Items', value: '$cartItemCount'),
+            _SummaryRow(label: l10n.items, value: '$cartItemCount'),
             const SizedBox(height: 8),
-            _SummaryRow(label: 'Units', value: _formatQty(totalUnits)),
+            _SummaryRow(label: l10n.unitsLabel, value: _formatQty(totalUnits)),
           ],
         ),
       ),
@@ -1066,6 +1243,350 @@ class _SummaryRow extends StatelessWidget {
         Text(label),
         Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
       ],
+    );
+  }
+}
+
+/// Bare Birr figure for an inline cost field (no currency prefix).
+String _priceDisplay(int minor) =>
+    fromMinorUnits(minor).toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
+
+/// Desktop right-panel receiving: session lines with inline quantity, cost,
+/// and expiry editing, the supplier/date details, and the Post Receiving
+/// action — the whole flow in one place, no review sheet.
+class _ReceivingPanel extends StatelessWidget {
+  final _ReceivingController receiving;
+  final ItemWithStock? Function(String) itemById;
+  final ValueListenable<bool> submitting;
+  final TextEditingController supplierController;
+  final Future<List<String>> Function(String query) searchSuppliers;
+  final DateTime receivingDate;
+  final ValueChanged<DateTime> onReceivingDateChanged;
+  final ValueChanged<ItemWithStock> onIncrement;
+  final ValueChanged<ItemWithStock> onDecrement;
+  final String Function(ItemWithStock, String) onQuantityCommit;
+  final String Function(ItemWithStock, String) onCostCommit;
+  final Future<void> Function(ItemWithStock) onPickExpiry;
+  final ValueChanged<ItemWithStock> onClearExpiry;
+  final ValueChanged<ItemWithStock> onRemove;
+  final VoidCallback onPost;
+
+  const _ReceivingPanel({
+    required this.receiving,
+    required this.itemById,
+    required this.submitting,
+    required this.supplierController,
+    required this.searchSuppliers,
+    required this.receivingDate,
+    required this.onReceivingDateChanged,
+    required this.onIncrement,
+    required this.onDecrement,
+    required this.onQuantityCommit,
+    required this.onCostCommit,
+    required this.onPickExpiry,
+    required this.onClearExpiry,
+    required this.onRemove,
+    required this.onPost,
+  });
+
+  Future<void> _pickDate(BuildContext context) async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: receivingDate,
+      firstDate: DateTime(now.year - 3),
+      lastDate: DateTime(now.year + 1, 12, 31),
+    );
+    if (picked != null) onReceivingDateChanged(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    return ListenableBuilder(
+      listenable: receiving,
+      builder: (context, _) {
+        final ids = receiving.itemIds;
+        final total = receiving.totalAmount;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: Row(
+                children: [
+                  Text(
+                    l10n.receiving,
+                    style: theme.textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  const Spacer(),
+                  Text(
+                    l10n.itemCount(ids.length),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            Expanded(
+              child: ids.isEmpty
+                  ? const _EmptyReceivingPanel()
+                  : ListView(
+                      children: [
+                        for (final id in ids)
+                          if (itemById(id) case final item?)
+                            _PanelReceivingLine(
+                              key: ValueKey(id),
+                              item: item,
+                              quantity: receiving.quantityOf(id),
+                              unitCost: receiving.costPriceOf(id),
+                              expiryDate: receiving.expiryDateOf(id),
+                              onIncrement: () => onIncrement(item),
+                              onDecrement: () => onDecrement(item),
+                              onQuantityCommit: (raw) =>
+                                  onQuantityCommit(item, raw),
+                              onCostCommit: (raw) => onCostCommit(item, raw),
+                              onPickExpiry: () => onPickExpiry(item),
+                              onClearExpiry: () => onClearExpiry(item),
+                              onRemove: () => onRemove(item),
+                            ),
+                        const SizedBox(height: 8),
+                        _ReceivingSummary(
+                          cartItemCount: ids.length,
+                          totalUnits: receiving.totalUnits,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.additionalDetails,
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              CounterpartyField(
+                                controller: supplierController,
+                                labelText: l10n.supplierOptional,
+                                prefixIcon: Icons.local_shipping_outlined,
+                                loadSuggestions: searchSuppliers,
+                              ),
+                              const SizedBox(height: 12),
+                              InkWell(
+                                onTap: () => _pickDate(context),
+                                child: InputDecorator(
+                                  decoration: InputDecoration(
+                                    labelText: l10n.receivingDate,
+                                    prefixIcon: const Icon(Icons.event),
+                                    suffixIcon:
+                                        const Icon(Icons.edit_calendar_outlined),
+                                  ),
+                                  child: Text(formatDate(receivingDate)),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
+            ValueListenableBuilder<bool>(
+              valueListenable: submitting,
+              builder: (context, isSubmitting, _) {
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                  child: ElevatedButton.icon(
+                    onPressed: isSubmitting || ids.isEmpty ? null : onPost,
+                    icon: isSubmitting
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.download_done),
+                    label: Text(
+                      isSubmitting
+                          ? l10n.posting
+                          : '${l10n.postReceiving} (${formatEtb(total)})',
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Empty state of the desktop receiving panel.
+class _EmptyReceivingPanel extends StatelessWidget {
+  const _EmptyReceivingPanel();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.move_to_inbox_outlined,
+              size: 48, color: theme.colorScheme.outline),
+          const SizedBox(height: 12),
+          Text(l10n.noItemsReceived, style: theme.textTheme.titleMedium),
+          const SizedBox(height: 4),
+          Text(
+            l10n.tapReceiveToAdd,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One receiving line in the desktop panel: name, inline qty stepper + field,
+/// inline unit-cost field, expiry chip (when the item tracks expiry), and the
+/// line total.
+class _PanelReceivingLine extends StatelessWidget {
+  final ItemWithStock item;
+  final double quantity;
+  final int unitCost;
+  final DateTime? expiryDate;
+  final VoidCallback onIncrement;
+  final VoidCallback onDecrement;
+  final String Function(String raw) onQuantityCommit;
+  final String Function(String raw) onCostCommit;
+  final VoidCallback onPickExpiry;
+  final VoidCallback onClearExpiry;
+  final VoidCallback onRemove;
+
+  const _PanelReceivingLine({
+    super.key,
+    required this.item,
+    required this.quantity,
+    required this.unitCost,
+    required this.expiryDate,
+    required this.onIncrement,
+    required this.onDecrement,
+    required this.onQuantityCommit,
+    required this.onCostCommit,
+    required this.onPickExpiry,
+    required this.onClearExpiry,
+    required this.onRemove,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final lineCost = (unitCost * quantity).round();
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  item.item.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.delete_outline, size: 20),
+                color: theme.brightness == Brightness.dark
+                    ? Colors.red.shade300
+                    : Colors.red.shade400,
+                tooltip: l10n.remove,
+                onPressed: onRemove,
+              ),
+            ],
+          ),
+          Row(
+            children: [
+              PanelIconButton(icon: Icons.remove, onPressed: onDecrement),
+              const SizedBox(width: 4),
+              PanelNumberField(
+                fieldKey: Key('panel-qty-${item.item.id}'),
+                value: _formatQty(quantity),
+                onCommit: onQuantityCommit,
+                width: 64,
+                decimal: true,
+              ),
+              const SizedBox(width: 4),
+              PanelIconButton(icon: Icons.add, onPressed: onIncrement),
+              const SizedBox(width: 6),
+              Text(
+                item.unitSymbol,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                formatEtb(lineCost),
+                style: theme.textTheme.titleSmall
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              PanelNumberField(
+                fieldKey: Key('panel-cost-${item.item.id}'),
+                value: _priceDisplay(unitCost),
+                onCommit: onCostCommit,
+                width: 100,
+                decimal: true,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                '/ ${item.unitSymbol}',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              if (item.item.hasExpiryDate) ...[
+                const Spacer(),
+                if (expiryDate != null)
+                  IconButton(
+                    icon: const Icon(Icons.clear, size: 18),
+                    tooltip: l10n.clearExpiry,
+                    visualDensity: VisualDensity.compact,
+                    onPressed: onClearExpiry,
+                  ),
+                ActionChip(
+                  avatar: const Icon(Icons.calendar_today, size: 16),
+                  label: Text(
+                    expiryDate == null
+                        ? l10n.setExpiry
+                        : '${expiryDate!.day}/${expiryDate!.month}/${expiryDate!.year}',
+                  ),
+                  onPressed: onPickExpiry,
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

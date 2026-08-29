@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/services/session_provider.dart';
+import '../../../l10n/app_localizations.dart';
 
 class UserManagementScreen extends StatefulWidget {
   const UserManagementScreen({super.key});
@@ -35,6 +36,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
   }
 
   Future<void> _addOperator() async {
+    final l10n = AppLocalizations.of(context);
     final nameController = TextEditingController();
     final pinController = TextEditingController();
     final pinConfirmController = TextEditingController();
@@ -42,35 +44,35 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Add Operator'),
+        title: Text(l10n.addOperator),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: nameController,
-              decoration: const InputDecoration(hintText: 'Name'),
+              decoration: InputDecoration(hintText: l10n.name),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: pinController,
-              decoration: const InputDecoration(hintText: 'PIN (4+ digits)'),
+              decoration: InputDecoration(hintText: l10n.pinWithDigits),
               obscureText: true,
               keyboardType: TextInputType.number,
             ),
             const SizedBox(height: 12),
             TextField(
               controller: pinConfirmController,
-              decoration: const InputDecoration(hintText: 'Confirm PIN'),
+              decoration: InputDecoration(hintText: l10n.confirmPin),
               obscureText: true,
               keyboardType: TextInputType.number,
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Add'),
+            child: Text(l10n.add),
           ),
         ],
       ),
@@ -80,7 +82,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
       if (pinController.text.trim() != pinConfirmController.text.trim()) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('PINs do not match')),
+            SnackBar(content: Text(l10n.pinsDoNotMatch)),
           );
         }
         return;
@@ -99,16 +101,17 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
   }
 
   Future<void> _deleteOperator(String id) async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Operator'),
-        content: const Text('Are you sure?'),
+        title: Text(l10n.deleteOperator),
+        content: Text(l10n.areYouSure),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -127,17 +130,19 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
 
+    final l10n = AppLocalizations.of(context);
+
     return Column(
       children: [
         if (_owner != null) ...[
           Padding(
             padding: const EdgeInsets.all(16),
-            child: Text('Owner', style: Theme.of(context).textTheme.titleSmall),
+            child: Text(l10n.owner, style: Theme.of(context).textTheme.titleSmall),
           ),
           ListTile(
             leading: const CircleAvatar(child: Icon(Icons.admin_panel_settings)),
             title: Text(_owner!.name),
-            subtitle: const Text('Owner'),
+            subtitle: Text(l10n.owner),
           ),
           const Divider(),
         ],
@@ -146,25 +151,25 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Operators', style: Theme.of(context).textTheme.titleSmall),
+              Text(l10n.operators, style: Theme.of(context).textTheme.titleSmall),
               TextButton.icon(
                 onPressed: _addOperator,
                 icon: const Icon(Icons.add, size: 18),
-                label: const Text('Add'),
+                label: Text(l10n.add),
               ),
             ],
           ),
         ),
         if (_operators.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Text('No operators yet'),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(l10n.noOperatorsYet),
           )
         else
           ..._operators.map((op) => ListTile(
                 leading: const CircleAvatar(child: Icon(Icons.person)),
                 title: Text(op.name),
-                subtitle: const Text('Operator'),
+                subtitle: Text(l10n.operator),
                 trailing: IconButton(
                   icon: const Icon(Icons.delete_outline, color: Colors.red),
                   onPressed: () => _deleteOperator(op.id),

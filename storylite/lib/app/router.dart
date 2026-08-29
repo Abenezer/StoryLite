@@ -90,15 +90,15 @@ GoRouter createRouter() {
               actions: [
                 IconButton(
                   icon: const Icon(Icons.file_download),
-                  tooltip: 'Download template',
+                  tooltip: l10n.downloadTemplate,
                   onPressed: () => downloadItemTemplate(context),
                 ),
                 Builder(
                   builder: (context) => IconButton(
                     icon: const Icon(Icons.upload_file),
-                    tooltip: 'Import from CSV',
+                    tooltip: l10n.importFromCsv,
                     onPressed: () async {
-                      final result = await pickAndParseItemCsv();
+                      final result = await pickAndParseItemCsv(context);
                       if (result == null) return;
                       if (!context.mounted) return;
                       if (!result.hasItems) {
@@ -113,8 +113,8 @@ GoRouter createRouter() {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              'Imported: ${summary.created} created, '
-                              '${summary.updated} updated',
+                              l10n.importedSummary(summary.created,
+                                  summary.updated),
                             ),
                           ),
                         );
@@ -162,9 +162,10 @@ GoRouter createRouter() {
         path: '/items/import',
         pageBuilder: (context, state) {
           final parseResult = state.extra as CsvParseResult;
+          final l10n = AppLocalizations.of(context);
           return MaterialPage(
             child: ScaffoldWithSidebar(
-              title: 'Import Items',
+              title: l10n.importItems,
               body: CsvImportPreviewScreen(parseResult: parseResult),
             ),
           );
@@ -310,9 +311,10 @@ GoRouter createRouter() {
         path: '/stock/batches/:itemId',
         pageBuilder: (context, state) {
           final itemId = state.pathParameters['itemId']!;
+          final l10n = AppLocalizations.of(context);
           return MaterialPage(
             child: ScaffoldWithSidebar(
-              title: 'Batch Breakdown',
+              title: l10n.batchBreakdown,
               body: StockBatchesScreen(itemId: itemId),
             ),
           );
@@ -325,9 +327,10 @@ GoRouter createRouter() {
           if (session.userRole != 'owner') {
             return MaterialPage(child: Scaffold(body: const Dashboard()));
           }
+          final l10n = AppLocalizations.of(context);
           return MaterialPage(
             child: ScaffoldWithSidebar(
-              title: 'Data Vault',
+              title: l10n.dataVault,
               body: const VaultScreen(),
             ),
           );
@@ -341,9 +344,10 @@ GoRouter createRouter() {
             return MaterialPage(child: Scaffold(body: const Dashboard()));
           }
           final snapshot = state.extra as VaultSnapshot;
+          final l10n = AppLocalizations.of(context);
           return MaterialPage(
             child: ScaffoldWithSidebar(
-              title: 'Backup Details',
+              title: l10n.backupDetails,
               body: BackupDetailsScreen(snapshot: snapshot),
             ),
           );
@@ -400,9 +404,10 @@ GoRouter createRouter() {
       GoRoute(
         path: '/cash/book',
         pageBuilder: (context, state) {
+          final l10n = AppLocalizations.of(context);
           return MaterialPage(
             child: ScaffoldWithSidebar(
-              title: 'Book Cash Transaction',
+              title: l10n.bookCashTransaction,
               body: const BookCashTransactionScreen(),
             ),
           );
@@ -415,9 +420,10 @@ GoRouter createRouter() {
           if (session.userRole != 'owner') {
             return MaterialPage(child: Scaffold(body: const Dashboard()));
           }
+          final l10n = AppLocalizations.of(context);
           return MaterialPage(
             child: ScaffoldWithSidebar(
-              title: 'Cash Ledger',
+              title: l10n.cashLedger,
               body: const CashLedgerScreen(),
             ),
           );
@@ -431,9 +437,10 @@ GoRouter createRouter() {
           if (session.userRole != 'owner') {
             return MaterialPage(child: Scaffold(body: const Dashboard()));
           }
+          final l10n = AppLocalizations.of(context);
           return MaterialPage(
             child: ScaffoldWithSidebar(
-              title: 'Cash Transaction',
+              title: l10n.cashTransaction,
               body: CashTransactionDetailScreen(cashTransactionId: id),
             ),
           );
@@ -446,9 +453,10 @@ GoRouter createRouter() {
           if (session.userRole != 'owner') {
             return MaterialPage(child: Scaffold(body: const Dashboard()));
           }
+          final l10n = AppLocalizations.of(context);
           return MaterialPage(
             child: ScaffoldWithSidebar(
-              title: 'Reconcile Cash',
+              title: l10n.reconcileCash,
               body: const CashReconcileScreen(),
             ),
           );
@@ -461,9 +469,10 @@ GoRouter createRouter() {
           if (session.userRole != 'owner') {
             return MaterialPage(child: Scaffold(body: const Dashboard()));
           }
+          final l10n = AppLocalizations.of(context);
           return MaterialPage(
             child: ScaffoldWithSidebar(
-              title: 'Customer Balances',
+              title: l10n.customerBalances,
               body: const CustomerBalancesScreen(),
             ),
           );
@@ -477,9 +486,10 @@ GoRouter createRouter() {
           if (session.userRole != 'owner') {
             return MaterialPage(child: Scaffold(body: const Dashboard()));
           }
+          final l10n = AppLocalizations.of(context);
           return MaterialPage(
             child: ScaffoldWithSidebar(
-              title: 'Customer Statement',
+              title: l10n.customerStatement,
               body: CustomerStatementScreen(customerId: id),
             ),
           );
@@ -488,9 +498,10 @@ GoRouter createRouter() {
       GoRoute(
         path: '/stock/count',
         pageBuilder: (context, state) {
+          final l10n = AppLocalizations.of(context);
           return MaterialPage(
             child: ScaffoldWithSidebar(
-              title: 'Count Stock',
+              title: l10n.countStock,
               body: const StockCountPickScreen(),
             ),
           );
@@ -500,9 +511,10 @@ GoRouter createRouter() {
         path: '/stock/count/enter/:id',
         pageBuilder: (context, state) {
           final id = state.pathParameters['id']!;
+          final l10n = AppLocalizations.of(context);
           return MaterialPage(
             child: ScaffoldWithSidebar(
-              title: 'Blind Count',
+              title: l10n.blindCount,
               body: StockCountEnterScreen(stockCountId: id),
             ),
           );
@@ -512,9 +524,10 @@ GoRouter createRouter() {
         path: '/stock/count/review/:id',
         pageBuilder: (context, state) {
           final id = state.pathParameters['id']!;
+          final l10n = AppLocalizations.of(context);
           return MaterialPage(
             child: ScaffoldWithSidebar(
-              title: 'Review Count',
+              title: l10n.reviewCount,
               body: StockCountReviewScreen(stockCountId: id),
             ),
           );
@@ -533,25 +546,26 @@ class _ItemsTitleFilter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return ValueListenableBuilder<String>(
       valueListenable: filter,
       builder: (context, value, _) {
         return PopupMenuButton<String>(
           initialValue: value,
           onSelected: (v) => filter.value = v,
-          tooltip: 'Filter items',
+          tooltip: l10n.filterItems,
           itemBuilder: (context) => [
-            for (final entry in itemStatusLabels.entries)
+            for (final key in itemStatusFilterKeys)
               PopupMenuItem(
-                value: entry.key,
-                child: Text(entry.value),
+                value: key,
+                child: Text(itemStatusLabel(l10n, key)),
               ),
           ],
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                itemStatusLabels[value] ?? 'All',
+                itemStatusLabel(l10n, value),
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: Theme.of(context).colorScheme.onSurface,
                     ),

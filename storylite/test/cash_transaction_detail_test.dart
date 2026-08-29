@@ -50,6 +50,11 @@ void main() {
       ],
       child: MaterialApp(
         home: Scaffold(body: CashTransactionDetailScreen(cashTransactionId: id)),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
       ),
     );
   }

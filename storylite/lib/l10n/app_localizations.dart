@@ -1443,6 +1443,1572 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Patch {number}'**
   String patchNumber(int number);
+
+  /// No description provided for @chooseCustomerForCreditSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a customer for a credit sale'**
+  String get chooseCustomerForCreditSale;
+
+  /// No description provided for @saleCompletedExpiredWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale completed. Warning: sold expired stock of {names}'**
+  String saleCompletedExpiredWarning(String names);
+
+  /// No description provided for @errorDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Error: {error}'**
+  String errorDetail(String error);
+
+  /// No description provided for @onlyCountInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {count} {unit} in stock'**
+  String onlyCountInStock(num count, String unit);
+
+  /// No description provided for @cart.
+  ///
+  /// In en, this message translates to:
+  /// **'Cart'**
+  String get cart;
+
+  /// No description provided for @cartIsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Cart is empty'**
+  String get cartIsEmpty;
+
+  /// No description provided for @tapItemsToAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap items on the left to add them'**
+  String get tapItemsToAdd;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @showZeroSalesDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Show zero-sales days'**
+  String get showZeroSalesDays;
+
+  /// No description provided for @noSales.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales'**
+  String get noSales;
+
+  /// No description provided for @itemsAndRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} item} other{{count} items}} · {revenue}'**
+  String itemsAndRevenue(int count, String revenue);
+
+  /// No description provided for @invoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice'**
+  String get invoice;
+
+  /// No description provided for @invoiceVoided.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice — VOIDED'**
+  String get invoiceVoided;
+
+  /// No description provided for @storeWithName.
+  ///
+  /// In en, this message translates to:
+  /// **'Store: {name}'**
+  String storeWithName(String name);
+
+  /// No description provided for @invoiceRefNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice #: {refNo}'**
+  String invoiceRefNo(String refNo);
+
+  /// No description provided for @dateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date: {date}'**
+  String dateLabel(String date);
+
+  /// No description provided for @customerWithName.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer: {name}'**
+  String customerWithName(String name);
+
+  /// No description provided for @qty.
+  ///
+  /// In en, this message translates to:
+  /// **'Qty'**
+  String get qty;
+
+  /// No description provided for @unitPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit Price'**
+  String get unitPrice;
+
+  /// No description provided for @lineTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Line Total'**
+  String get lineTotal;
+
+  /// No description provided for @totalWithAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {amount}'**
+  String totalWithAmount(String amount);
+
+  /// No description provided for @voidedOnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'VOIDED on {date}'**
+  String voidedOnDate(String date);
+
+  /// No description provided for @sharePdfFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share PDF: {error}'**
+  String sharePdfFailed(String error);
+
+  /// No description provided for @getInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Invoice'**
+  String get getInvoice;
+
+  /// No description provided for @saleLineBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} {unit} x {unitPrice} = {subtotal}  |  Cost: {cogs}'**
+  String saleLineBreakdown(
+    String quantity,
+    String unit,
+    String unitPrice,
+    String subtotal,
+    String cogs,
+  );
+
+  /// No description provided for @hideItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide items'**
+  String get hideItems;
+
+  /// No description provided for @showItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Show items'**
+  String get showItems;
+
+  /// No description provided for @showOlderDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Show older days'**
+  String get showOlderDays;
+
+  /// No description provided for @customerRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer (required)'**
+  String get customerRequired;
+
+  /// No description provided for @customerOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer (optional)'**
+  String get customerOptional;
+
+  /// No description provided for @pickCustomerForCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a customer to record the credit'**
+  String get pickCustomerForCredit;
+
+  /// No description provided for @creditBalanceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount will be added to this customer\'s balance.'**
+  String get creditBalanceNote;
+
+  /// No description provided for @discountAndNotesSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount and notes arrive soon.'**
+  String get discountAndNotesSoon;
+
+  /// No description provided for @cash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get cash;
+
+  /// No description provided for @credit.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit'**
+  String get credit;
+
+  /// No description provided for @stockCountPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock: {count} {unit}   {price}'**
+  String stockCountPrice(num count, String unit, String price);
+
+  /// No description provided for @stockAndAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock: {count} {unit}   Added: +{addedQty} @ {cost}'**
+  String stockAndAdded(String count, String unit, String addedQty, String cost);
+
+  /// No description provided for @tapReceiveToAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Receive on items to add them'**
+  String get tapReceiveToAdd;
+
+  /// No description provided for @clearExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear expiry'**
+  String get clearExpiry;
+
+  /// No description provided for @setExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Set expiry'**
+  String get setExpiry;
+
+  /// No description provided for @receivings.
+  ///
+  /// In en, this message translates to:
+  /// **'Receivings'**
+  String get receivings;
+
+  /// No description provided for @showZeroReceivingDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Show zero-receiving days'**
+  String get showZeroReceivingDays;
+
+  /// No description provided for @noReceiving.
+  ///
+  /// In en, this message translates to:
+  /// **'No receiving'**
+  String get noReceiving;
+
+  /// No description provided for @receivingNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiving not found'**
+  String get receivingNotFound;
+
+  /// No description provided for @cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get cost;
+
+  /// No description provided for @noStockCountApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'No stock count applied yet — showing all movement'**
+  String get noStockCountApplied;
+
+  /// No description provided for @sinceLastCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Since last count {date}'**
+  String sinceLastCount(String date);
+
+  /// No description provided for @countStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Count Stock'**
+  String get countStock;
+
+  /// No description provided for @to.
+  ///
+  /// In en, this message translates to:
+  /// **'to'**
+  String get to;
+
+  /// No description provided for @batchCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} batch} other{{count} batches}}'**
+  String batchCount(int count);
+
+  /// No description provided for @initial.
+  ///
+  /// In en, this message translates to:
+  /// **'Initial'**
+  String get initial;
+
+  /// No description provided for @sold.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold'**
+  String get sold;
+
+  /// No description provided for @adjusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjusted'**
+  String get adjusted;
+
+  /// No description provided for @sinceLastCountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Since Last Count'**
+  String get sinceLastCountTitle;
+
+  /// No description provided for @itemNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Item not found'**
+  String get itemNotFound;
+
+  /// No description provided for @onHandAcrossBatches.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} on hand across {batchCount, plural, =1{{batchCount} batch} other{{batchCount} batches}}'**
+  String onHandAcrossBatches(String count, int batchCount);
+
+  /// No description provided for @noOpenBatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No open batches'**
+  String get noOpenBatches;
+
+  /// No description provided for @qtyRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} remaining'**
+  String qtyRemaining(String count);
+
+  /// No description provided for @pricePerUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} / unit'**
+  String pricePerUnit(String price);
+
+  /// No description provided for @receivedOnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Received {date}'**
+  String receivedOnDate(String date);
+
+  /// No description provided for @countShelfDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Count what is physically on the shelf. The system quantity is hidden on purpose.'**
+  String get countShelfDescription;
+
+  /// No description provided for @countedQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted quantity ({unit})'**
+  String countedQuantity(String unit);
+
+  /// No description provided for @reviewDifferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Review Differences'**
+  String get reviewDifferences;
+
+  /// No description provided for @countAppliedToStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Count applied to stock'**
+  String get countAppliedToStock;
+
+  /// No description provided for @countEverythingMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything matches — the count agrees with stock.'**
+  String get countEverythingMatches;
+
+  /// No description provided for @countDifferencesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} item differs} other{{count} items differ}} from stock. Applying will adjust stock to match your count.'**
+  String countDifferencesDescription(int count);
+
+  /// No description provided for @closeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Close Count'**
+  String get closeCount;
+
+  /// No description provided for @applyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Count'**
+  String get applyCount;
+
+  /// No description provided for @systemQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'System: {count} {unit}'**
+  String systemQuantity(String count, String unit);
+
+  /// No description provided for @countedQuantityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted: {count} {unit}'**
+  String countedQuantityLabel(String count, String unit);
+
+  /// No description provided for @match.
+  ///
+  /// In en, this message translates to:
+  /// **'Match'**
+  String get match;
+
+  /// No description provided for @searchItemsToCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Search items to count...'**
+  String get searchItemsToCount;
+
+  /// No description provided for @onHandWithUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'On hand: {count} {unit}'**
+  String onHandWithUnit(String count, String unit);
+
+  /// No description provided for @startCounting.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Counting ({count})'**
+  String startCounting(int count);
+
+  /// No description provided for @description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get description;
+
+  /// No description provided for @addNewCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Add new category…'**
+  String get addNewCategory;
+
+  /// No description provided for @initialStockQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Initial Stock (quantity)'**
+  String get initialStockQuantity;
+
+  /// No description provided for @initialStockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional — opens a stock batch at cost'**
+  String get initialStockHint;
+
+  /// No description provided for @mustBeZeroOrMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Must be zero or more'**
+  String get mustBeZeroOrMore;
+
+  /// No description provided for @trackExpiryDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Expiry Date'**
+  String get trackExpiryDate;
+
+  /// No description provided for @trackExpiryDateDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for an expiry date when this item is received'**
+  String get trackExpiryDateDesc;
+
+  /// No description provided for @create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get create;
+
+  /// No description provided for @all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get all;
+
+  /// No description provided for @active.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get active;
+
+  /// No description provided for @filterItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter items'**
+  String get filterItems;
+
+  /// No description provided for @downloadTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Download template'**
+  String get downloadTemplate;
+
+  /// No description provided for @importFromCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from CSV'**
+  String get importFromCsv;
+
+  /// No description provided for @importItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Items'**
+  String get importItems;
+
+  /// No description provided for @importedSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported: {created} created, {updated} updated'**
+  String importedSummary(int created, int updated);
+
+  /// No description provided for @batchBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch Breakdown'**
+  String get batchBreakdown;
+
+  /// No description provided for @backupDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup Details'**
+  String get backupDetails;
+
+  /// No description provided for @cashTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash Transaction'**
+  String get cashTransaction;
+
+  /// No description provided for @blindCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Blind Count'**
+  String get blindCount;
+
+  /// No description provided for @reviewCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Review Count'**
+  String get reviewCount;
+
+  /// No description provided for @movementReceiving.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiving'**
+  String get movementReceiving;
+
+  /// No description provided for @movementSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale'**
+  String get movementSale;
+
+  /// No description provided for @movementSaleVoid.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale void'**
+  String get movementSaleVoid;
+
+  /// No description provided for @movementAdjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjustment'**
+  String get movementAdjustment;
+
+  /// No description provided for @negativeStockError.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjustment would result in negative stock'**
+  String get negativeStockError;
+
+  /// No description provided for @saleAlreadyVoided.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale is already voided'**
+  String get saleAlreadyVoided;
+
+  /// No description provided for @insufficientStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient stock for {name}: have {have} {unit}, need {need} {unit}'**
+  String insufficientStock(String name, String have, String need, String unit);
+
+  /// No description provided for @csvReadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read this file as CSV'**
+  String get csvReadFailed;
+
+  /// No description provided for @csvEmptyFile.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is empty'**
+  String get csvEmptyFile;
+
+  /// No description provided for @csvHeaderNotRecognized.
+  ///
+  /// In en, this message translates to:
+  /// **'Header row not recognized — use the template'**
+  String get csvHeaderNotRecognized;
+
+  /// No description provided for @csvNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Name is required'**
+  String get csvNameRequired;
+
+  /// No description provided for @csvUnitRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit is required'**
+  String get csvUnitRequired;
+
+  /// No description provided for @csvCostPriceInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost Price (ETB) must be a number ≥ 0'**
+  String get csvCostPriceInvalid;
+
+  /// No description provided for @csvSellingPriceInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling Price (ETB) must be a number ≥ 0'**
+  String get csvSellingPriceInvalid;
+
+  /// No description provided for @csvLowStockInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Low Stock Threshold must be a whole number'**
+  String get csvLowStockInvalid;
+
+  /// No description provided for @csvTrackExpiryInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Expiry must be \"yes\" or \"no\"'**
+  String get csvTrackExpiryInvalid;
+
+  /// No description provided for @csvInitialStockInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Initial Stock Quantity must be a number ≥ 0'**
+  String get csvInitialStockInvalid;
+
+  /// No description provided for @csvAllowOverrideInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Price Override must be \"yes\" or \"no\"'**
+  String get csvAllowOverrideInvalid;
+
+  /// No description provided for @vaultNotValidBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a valid backup file'**
+  String get vaultNotValidBackup;
+
+  /// No description provided for @vaultNotStoryLite.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a StoryLite backup'**
+  String get vaultNotStoryLite;
+
+  /// No description provided for @vaultNewerVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup was created by a newer version of StoryLite. Please update the application first.'**
+  String get vaultNewerVersion;
+
+  /// No description provided for @vaultOlderVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup was created by an older version of StoryLite and cannot be opened here.'**
+  String get vaultOlderVersion;
+
+  /// No description provided for @vaultNoteBeforeRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto Snapshot — Before Restore'**
+  String get vaultNoteBeforeRestore;
+
+  /// No description provided for @vaultNoteBeforeImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto Snapshot — Before Import'**
+  String get vaultNoteBeforeImport;
+
+  /// No description provided for @vaultNoteBeforeUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto Snapshot — Before Update'**
+  String get vaultNoteBeforeUpdate;
+
+  /// No description provided for @vaultNoteBeforeItemImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto Snapshot — Before Item Import'**
+  String get vaultNoteBeforeItemImport;
+
+  /// No description provided for @vaultNoteImportedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported from {name}'**
+  String vaultNoteImportedFrom(String name);
+
+  /// No description provided for @noItemsMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No items match \"{query}\"'**
+  String noItemsMatch(String query);
+
+  /// No description provided for @addItemWithThisName.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a new item with this name'**
+  String get addItemWithThisName;
+
+  /// No description provided for @addItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get addItem;
+
+  /// No description provided for @statusWithLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status: {status}'**
+  String statusWithLabel(String status);
+
+  /// No description provided for @saveImportTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Save item import template'**
+  String get saveImportTemplate;
+
+  /// No description provided for @saveTemplateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the template file'**
+  String get saveTemplateFailed;
+
+  /// No description provided for @fileSavingUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'File saving is not available here'**
+  String get fileSavingUnavailable;
+
+  /// No description provided for @chooseCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose items CSV'**
+  String get chooseCsv;
+
+  /// No description provided for @nothingToImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to import'**
+  String get nothingToImport;
+
+  /// No description provided for @fileCouldNotBeUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be used. Fix these rows and try again:'**
+  String get fileCouldNotBeUsed;
+
+  /// No description provided for @rowError.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {rowNumber}: {reason}'**
+  String rowError(int rowNumber, String reason);
+
+  /// No description provided for @importFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Import failed — nothing was changed.'**
+  String get importFailed;
+
+  /// No description provided for @rowsSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} rows skipped'**
+  String rowsSkipped(int count);
+
+  /// No description provided for @itemsToImport.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} item} other{{count} items}} to import'**
+  String itemsToImport(int count);
+
+  /// No description provided for @newItemLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'new item'**
+  String get newItemLabel;
+
+  /// No description provided for @updateExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'update existing'**
+  String get updateExisting;
+
+  /// No description provided for @importing.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing…'**
+  String get importing;
+
+  /// No description provided for @importCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Import {count}'**
+  String importCount(int count);
+
+  /// No description provided for @createdCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} new'**
+  String createdCount(int count);
+
+  /// No description provided for @updatedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} update'**
+  String updatedCount(int count);
+
+  /// No description provided for @skippedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} skipped'**
+  String skippedCount(int count);
+
+  /// No description provided for @enterValidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid amount'**
+  String get enterValidAmount;
+
+  /// No description provided for @pickCustomerForMovement.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a customer for this movement'**
+  String get pickCustomerForMovement;
+
+  /// No description provided for @movementRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Movement recorded'**
+  String get movementRecorded;
+
+  /// No description provided for @moneyIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Money In'**
+  String get moneyIn;
+
+  /// No description provided for @moneyOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Money Out'**
+  String get moneyOut;
+
+  /// No description provided for @type.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get type;
+
+  /// No description provided for @amountEtb.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (ETB)'**
+  String get amountEtb;
+
+  /// No description provided for @customer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get customer;
+
+  /// No description provided for @noteOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get noteOptional;
+
+  /// No description provided for @recordMoneyIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Money In'**
+  String get recordMoneyIn;
+
+  /// No description provided for @recordMoneyOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Money Out'**
+  String get recordMoneyOut;
+
+  /// No description provided for @sale.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale'**
+  String get sale;
+
+  /// No description provided for @customerPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer payment'**
+  String get customerPayment;
+
+  /// No description provided for @expense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get expense;
+
+  /// No description provided for @ownerWithdrawal.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner withdrawal'**
+  String get ownerWithdrawal;
+
+  /// No description provided for @ownerDeposit.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner deposit'**
+  String get ownerDeposit;
+
+  /// No description provided for @other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get other;
+
+  /// No description provided for @cashLedgerDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Every movement updates the cash ledger and the cash balance. Credit payments and manual refunds also adjust the customer\'s outstanding balance.'**
+  String get cashLedgerDescription;
+
+  /// No description provided for @cashBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash balance'**
+  String get cashBalance;
+
+  /// No description provided for @noCashMovementsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No cash movements yet'**
+  String get noCashMovementsYet;
+
+  /// No description provided for @enterValidCountedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid counted amount'**
+  String get enterValidCountedAmount;
+
+  /// No description provided for @countSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Count saved'**
+  String get countSaved;
+
+  /// No description provided for @balanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get balanced;
+
+  /// No description provided for @surplusAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Surplus {amount}'**
+  String surplusAmount(String amount);
+
+  /// No description provided for @shortAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Short {amount}'**
+  String shortAmount(String amount);
+
+  /// No description provided for @expectedCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected cash'**
+  String get expectedCash;
+
+  /// No description provided for @fromFirstMovement.
+  ///
+  /// In en, this message translates to:
+  /// **'From the store\'s first movement'**
+  String get fromFirstMovement;
+
+  /// No description provided for @sinceLastCountDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Since the last count ({date})\nExpected = money in minus money out in that window.'**
+  String sinceLastCountDescription(String date);
+
+  /// No description provided for @cashAvailableEtb.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash Available (ETB)'**
+  String get cashAvailableEtb;
+
+  /// No description provided for @differenceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Difference:'**
+  String get differenceLabel;
+
+  /// No description provided for @saveCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Count'**
+  String get saveCount;
+
+  /// No description provided for @pastCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Past counts'**
+  String get pastCounts;
+
+  /// No description provided for @noCountsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No counts yet'**
+  String get noCountsYet;
+
+  /// No description provided for @expectedCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected {expected} · Counted {counted}'**
+  String expectedCounted(String expected, String counted);
+
+  /// No description provided for @cashTransactionNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash transaction not found'**
+  String get cashTransactionNotFound;
+
+  /// No description provided for @direction.
+  ///
+  /// In en, this message translates to:
+  /// **'Direction'**
+  String get direction;
+
+  /// No description provided for @amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get amount;
+
+  /// No description provided for @note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get note;
+
+  /// No description provided for @recordedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded by'**
+  String get recordedBy;
+
+  /// No description provided for @reference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get reference;
+
+  /// No description provided for @document.
+  ///
+  /// In en, this message translates to:
+  /// **'Document'**
+  String get document;
+
+  /// No description provided for @noCustomersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers yet'**
+  String get noCustomersYet;
+
+  /// No description provided for @owesAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Owes {amount}'**
+  String owesAmount(String amount);
+
+  /// No description provided for @noOutstandingBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'No outstanding balance'**
+  String get noOutstandingBalance;
+
+  /// No description provided for @prepaidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepaid {amount}'**
+  String prepaidAmount(String amount);
+
+  /// No description provided for @creditSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit sale'**
+  String get creditSale;
+
+  /// No description provided for @payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get payment;
+
+  /// No description provided for @refund.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund'**
+  String get refund;
+
+  /// No description provided for @settleBalanceFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Settle balance — {name}'**
+  String settleBalanceFor(String name);
+
+  /// No description provided for @settledAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled {amount}'**
+  String settledAmount(String amount);
+
+  /// No description provided for @customerStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Statement'**
+  String get customerStatement;
+
+  /// No description provided for @generatedOnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated: {date}'**
+  String generatedOnDate(String date);
+
+  /// No description provided for @date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get date;
+
+  /// No description provided for @entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry'**
+  String get entry;
+
+  /// No description provided for @balance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get balance;
+
+  /// No description provided for @closingBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing balance: {amount}'**
+  String closingBalance(String amount);
+
+  /// No description provided for @settleBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Settle balance'**
+  String get settleBalance;
+
+  /// No description provided for @sharePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Share PDF'**
+  String get sharePdf;
+
+  /// No description provided for @noCustomerActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'No activity for this customer'**
+  String get noCustomerActivity;
+
+  /// No description provided for @amountGreaterThanZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount greater than zero'**
+  String get amountGreaterThanZero;
+
+  /// No description provided for @cannotSettleMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot settle more than the outstanding balance ({amount})'**
+  String cannotSettleMore(String amount);
+
+  /// No description provided for @outstandingAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding {amount}'**
+  String outstandingAmount(String amount);
+
+  /// No description provided for @confirmPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Payment'**
+  String get confirmPayment;
+
+  /// No description provided for @userRole.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ({role})'**
+  String userRole(String name, String role);
+
+  /// No description provided for @bookCashTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Book Cash Transaction'**
+  String get bookCashTransaction;
+
+  /// No description provided for @cashLedger.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash Ledger'**
+  String get cashLedger;
+
+  /// No description provided for @reconcileCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconcile Cash'**
+  String get reconcileCash;
+
+  /// No description provided for @customerBalances.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Balances'**
+  String get customerBalances;
+
+  /// No description provided for @dataVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Data Vault'**
+  String get dataVault;
+
+  /// No description provided for @expandSidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand sidebar'**
+  String get expandSidebar;
+
+  /// No description provided for @collapseSidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse sidebar'**
+  String get collapseSidebar;
+
+  /// No description provided for @todayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} today'**
+  String todayCount(int count);
+
+  /// No description provided for @expiredOnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'EXPIRED {date}'**
+  String expiredOnDate(String date);
+
+  /// No description provided for @dateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} - {end}'**
+  String dateRange(String start, String end);
+
+  /// No description provided for @setupFailedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup failed: {error}'**
+  String setupFailedDetail(String error);
+
+  /// No description provided for @snapshotCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Snapshot created'**
+  String get snapshotCreated;
+
+  /// No description provided for @snapshotCreateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the snapshot'**
+  String get snapshotCreateFailed;
+
+  /// No description provided for @createBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Backup'**
+  String get createBackup;
+
+  /// No description provided for @noteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Before Stock Count'**
+  String get noteHint;
+
+  /// No description provided for @saveBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Backup'**
+  String get saveBackup;
+
+  /// No description provided for @chooseBackupFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a backup file'**
+  String get chooseBackupFile;
+
+  /// No description provided for @importingUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing is not available here'**
+  String get importingUnavailable;
+
+  /// No description provided for @importedFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {name}'**
+  String importedFile(String name);
+
+  /// No description provided for @importBackupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not import this backup file'**
+  String get importBackupFailed;
+
+  /// No description provided for @vaultLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the vault'**
+  String get vaultLoadFailed;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @noSnapshotsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No snapshots yet'**
+  String get noSnapshotsYet;
+
+  /// No description provided for @createFirstBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your first backup to protect your store data.'**
+  String get createFirstBackup;
+
+  /// No description provided for @totalVaultSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Total vault size: {size}'**
+  String totalVaultSize(String size);
+
+  /// No description provided for @importBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Backup'**
+  String get importBackup;
+
+  /// No description provided for @unknownDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown date'**
+  String get unknownDate;
+
+  /// No description provided for @versionPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'v{version}'**
+  String versionPrefix(String version);
+
+  /// No description provided for @business.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get business;
+
+  /// No description provided for @created.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get created;
+
+  /// No description provided for @device.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get device;
+
+  /// No description provided for @appVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'App Version'**
+  String get appVersion;
+
+  /// No description provided for @schema.
+  ///
+  /// In en, this message translates to:
+  /// **'Schema'**
+  String get schema;
+
+  /// No description provided for @kind.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind'**
+  String get kind;
+
+  /// No description provided for @size.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get size;
+
+  /// No description provided for @restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restore;
+
+  /// No description provided for @export.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get export;
+
+  /// No description provided for @exportSnapshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Export snapshot'**
+  String get exportSnapshot;
+
+  /// No description provided for @exportSnapshotFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not export the snapshot'**
+  String get exportSnapshotFailed;
+
+  /// No description provided for @exportingUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Exporting is not available here'**
+  String get exportingUnavailable;
+
+  /// No description provided for @deleteSnapshotConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this snapshot?'**
+  String get deleteSnapshotConfirm;
+
+  /// No description provided for @deleteSnapshotDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The snapshot file will be removed from the vault. This cannot be undone.'**
+  String get deleteSnapshotDescription;
+
+  /// No description provided for @snapshotDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Snapshot deleted'**
+  String get snapshotDeleted;
+
+  /// No description provided for @deleteSnapshotFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete the snapshot'**
+  String get deleteSnapshotFailed;
+
+  /// No description provided for @restoreBackupConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore this backup?'**
+  String get restoreBackupConfirm;
+
+  /// No description provided for @restoreBackupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Current data will be replaced.\n\nA safety snapshot of the current state will be created automatically.'**
+  String get restoreBackupDescription;
+
+  /// No description provided for @snapshotRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Snapshot restored'**
+  String get snapshotRestored;
+
+  /// No description provided for @restoreSnapshotFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not restore this snapshot'**
+  String get restoreSnapshotFailed;
+
+  /// No description provided for @autoSnapshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto Snapshot'**
+  String get autoSnapshot;
+
+  /// No description provided for @manualBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual Backup'**
+  String get manualBackup;
+
+  /// No description provided for @snapshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Snapshot'**
+  String get snapshot;
+
+  /// No description provided for @bytesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{bytes} B'**
+  String bytesLabel(int bytes);
+
+  /// No description provided for @kilobytesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} KB'**
+  String kilobytesLabel(String size);
+
+  /// No description provided for @megabytesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB'**
+  String megabytesLabel(String size);
 }
 
 class _AppLocalizationsDelegate

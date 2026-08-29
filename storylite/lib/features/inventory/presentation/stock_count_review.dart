@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/session_provider.dart';
 import '../../../core/utils/qty_format.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../core/utils/ui_error.dart';
 import '../application/stock_count_service.dart';
 
 /// Step 3 of the stock count: review the counted quantities against the hidden
@@ -55,17 +57,21 @@ class _StockCountReviewScreenState extends State<StockCountReviewScreen> {
       );
 
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Count applied to stock')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).countAppliedToStock),
+          ),
+        );
         context.go('/stock');
       }
     } catch (e) {
       if (mounted) {
         setState(() => _applying = false);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Error: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(localizedErrorMessage(AppLocalizations.of(context), e)),
+          ),
+        );
       }
     }
   }
@@ -75,6 +81,7 @@ class _StockCountReviewScreenState extends State<StockCountReviewScreen> {
     if (_loading) return const Center(child: CircularProgressIndicator());
 
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final differences = _items.where((i) => i.item.difference != 0).length;
 
     return Column(
@@ -83,10 +90,8 @@ class _StockCountReviewScreenState extends State<StockCountReviewScreen> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: Text(
             differences == 0
-                ? 'Everything matches — the count agrees with stock.'
-                : '$differences item${differences == 1 ? '' : 's'} '
-                      'differ${differences == 1 ? 's' : ''} from stock. '
-                      'Applying will adjust stock to match your count.',
+                ? l10n.countEverythingMatches
+                : l10n.countDifferencesDescription(differences),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -111,7 +116,7 @@ class _StockCountReviewScreenState extends State<StockCountReviewScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.check_circle_outline),
-              label: Text(differences == 0 ? 'Close Count' : 'Apply Count'),
+              label: Text(differences == 0 ? l10n.closeCount : l10n.applyCount),
             ),
           ),
         ),
@@ -147,13 +152,19 @@ class _StockCountReviewScreenState extends State<StockCountReviewScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    'System: ${formatQty(item.item.systemQtySnapshot)} ${item.unitSymbol}',
+                    AppLocalizations.of(context).systemQuantity(
+                      formatQty(item.item.systemQtySnapshot),
+                      item.unitSymbol,
+                    ),
                     style: theme.textTheme.bodySmall,
                   ),
                 ),
                 Expanded(
                   child: Text(
-                    'Counted: ${formatQty(item.item.countedQty)} ${item.unitSymbol}',
+                    AppLocalizations.of(context).countedQuantityLabel(
+                      formatQty(item.item.countedQty),
+                      item.unitSymbol,
+                    ),
                     style: theme.textTheme.bodySmall,
                   ),
                 ),
@@ -168,7 +179,7 @@ class _StockCountReviewScreenState extends State<StockCountReviewScreen> {
                   ),
                   child: Text(
                     diff == 0
-                        ? 'Match'
+                        ? AppLocalizations.of(context).match
                         : '${diff > 0 ? '+' : ''}${formatQty(diff)}',
                     style: theme.textTheme.labelMedium?.copyWith(
                       fontWeight: FontWeight.bold,

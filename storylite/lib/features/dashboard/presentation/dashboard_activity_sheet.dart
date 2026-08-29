@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/date_format.dart';
+import '../../../l10n/app_localizations.dart';
 import '../application/activity_summary_service.dart';
 import '../application/dashboard_period.dart';
 
@@ -29,7 +30,8 @@ class DashboardActivitySheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = _isOwner ? 'Overview' : "Today's activity";
+    final l10n = AppLocalizations.of(context);
+    final title = _isOwner ? l10n.overview : l10n.todaysActivity;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -41,11 +43,12 @@ class DashboardActivitySheet extends StatelessWidget {
               initialValue: period,
               onSelected: (p) => _handlePeriod(context, p),
               itemBuilder: (context) => DashboardPeriod.values
-                  .map((p) => PopupMenuItem(value: p, child: Text(p.label)))
+                  .map((p) => PopupMenuItem(
+                      value: p, child: Text(dashboardPeriodLabel(l10n, p))))
                   .toList(),
               child: Chip(
                 avatar: const Icon(Icons.calendar_today, size: 18),
-                label: Text(_periodLabel()),
+                label: Text(_periodLabel(l10n)),
               ),
             ),
           ],
@@ -57,7 +60,7 @@ class DashboardActivitySheet extends StatelessWidget {
           ..._operatorOverview(context),
         if (summary.recentActivity.isNotEmpty) ...[
           const SizedBox(height: 24),
-          Text('Recent activity', style: Theme.of(context).textTheme.titleMedium),
+          Text(l10n.recentActivity, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           Card(
             child: Padding(
@@ -95,16 +98,20 @@ class DashboardActivitySheet extends StatelessWidget {
         DateRange(startDate: picked.start, endDate: picked.end));
   }
 
-  String _periodLabel() {
+  String _periodLabel(AppLocalizations l10n) {
     if (period == DashboardPeriod.custom) {
       return customRange == null
-          ? 'Custom'
-          : '${formatDate(customRange!.startDate)} - ${formatDate(customRange!.endDate)}';
+          ? l10n.custom
+          : l10n.dateRange(
+              formatDate(customRange!.startDate),
+              formatDate(customRange!.endDate),
+            );
     }
-    return period.label;
+    return dashboardPeriodLabel(l10n, period);
   }
 
   List<Widget> _ownerOverview(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return [
       _OwnerSalesCard(
         saleCount: summary.saleCount,
@@ -118,24 +125,24 @@ class DashboardActivitySheet extends StatelessWidget {
       Row(
         children: [
           _OwnerSubCard(
-            title: 'Received',
+            title: l10n.received,
             icon: Icons.download_done,
             iconColor: Colors.blue,
-            primary: '${summary.receivingCount} receivings',
+            primary: l10n.receivingsCount(summary.receivingCount),
             secondary: formatEtb(summary.receivedValue),
             tertiary: summary.quantityReceived.isEmpty ? null : summary.quantityReceived.compact,
-            actionLabel: 'Receive Items',
+            actionLabel: l10n.receiveItems,
             onTap: () => GoRouter.of(context).push('/receiving/new'),
           ),
           const SizedBox(width: 12),
           _OwnerSubCard(
-            title: 'Adjustments',
+            title: l10n.adjustments,
             icon: Icons.tune,
             iconColor: Colors.orange,
             primary: '${summary.adjustmentCount}',
             secondary: null,
             tertiary: null,
-            actionLabel: 'Adjust Stock',
+            actionLabel: l10n.adjustStock,
             onTap: () => GoRouter.of(context).push('/stock'),
           ),
         ],
@@ -144,6 +151,7 @@ class DashboardActivitySheet extends StatelessWidget {
   }
 
   List<Widget> _operatorOverview(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return [
       _SalesHeroCard(
         saleCount: summary.saleCount,
@@ -157,18 +165,18 @@ class DashboardActivitySheet extends StatelessWidget {
           _OperatorStatCard(
             icon: Icons.download_done,
             iconColor: Colors.blue,
-            label: 'Received',
+            label: l10n.received,
             value: '${summary.receivingCount}',
-            actionLabel: 'Receive Items',
+            actionLabel: l10n.receiveItems,
             onTap: () => GoRouter.of(context).push('/receiving/new'),
           ),
           const SizedBox(width: 12),
           _OperatorStatCard(
             icon: Icons.inventory_2,
             iconColor: Colors.orange,
-            label: 'Adjustments',
+            label: l10n.adjustments,
             value: '${summary.adjustmentCount}',
-            actionLabel: 'View Stock',
+            actionLabel: l10n.viewStock,
             onTap: () => GoRouter.of(context).push('/stock'),
           ),
         ],
@@ -192,6 +200,7 @@ class _SalesHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -212,7 +221,7 @@ class _SalesHeroCard extends StatelessWidget {
                         children: [
                           Icon(Icons.point_of_sale, size: 18, color: Colors.green.shade700),
                           const SizedBox(width: 6),
-                          Text('Sales',
+                          Text(l10n.sales,
                               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                                   )),
@@ -252,7 +261,7 @@ class _SalesHeroCard extends StatelessWidget {
                     children: [
                       Icon(Icons.point_of_sale, size: 28, color: Colors.green.shade700),
                       const SizedBox(height: 4),
-                      Text('New Sale',
+                      Text(l10n.newSale,
                           style: Theme.of(context).textTheme.labelSmall?.copyWith(
                                 color: Colors.green.shade700,
                                 fontWeight: FontWeight.w700,
@@ -288,6 +297,7 @@ class _OwnerSalesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -301,23 +311,23 @@ class _OwnerSalesCard extends StatelessWidget {
                   children: [
                     Icon(Icons.point_of_sale, size: 20, color: Colors.green.shade700),
                     const SizedBox(width: 6),
-                    Text('Sales',
+                    Text(l10n.sales,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: Theme.of(context).colorScheme.onSurfaceVariant,
                             )),
                   ],
                 ),
                 const SizedBox(height: 8),
-                Text('$saleCount transactions',
+                Text(l10n.transactions(saleCount),
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    _AmountBadge(label: 'Revenue', value: revenue, color: Colors.green),
+                    _AmountBadge(label: l10n.revenue, value: revenue, color: Colors.green),
                     const SizedBox(width: 16),
-                    _AmountBadge(label: 'COGS', value: cogs, color: Colors.red),
+                    _AmountBadge(label: l10n.cogs, value: cogs, color: Colors.red),
                     const SizedBox(width: 16),
-                    _AmountBadge(label: 'Profit', value: profit, color: Colors.blue),
+                    _AmountBadge(label: l10n.profit, value: profit, color: Colors.blue),
                   ],
                 ),
                 if (!quantitySold.isEmpty) ...[
@@ -341,7 +351,7 @@ class _OwnerSalesCard extends StatelessWidget {
                 children: [
                   Icon(Icons.point_of_sale, size: 18, color: Colors.green.shade700),
                   const SizedBox(width: 6),
-                  Text('New Sale',
+                  Text(l10n.newSale,
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
                             color: Colors.green.shade700,
                             fontWeight: FontWeight.w700,

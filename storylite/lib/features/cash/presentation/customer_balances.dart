@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import 'package:storylite/l10n/app_localizations.dart';
 import '../../../core/database/database.dart';
 import '../../../core/utils/money.dart';
 import '../../sales/application/customer_balance_service.dart';
@@ -38,10 +39,11 @@ class _CustomerBalancesScreenState extends State<CustomerBalancesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     if (_loading) return const Center(child: CircularProgressIndicator());
 
     return _balances.isEmpty
-        ? const Center(child: Text('No customers yet'))
+        ? Center(child: Text(l10n.noCustomersYet))
         : ListView.builder(
             itemCount: _balances.length,
             itemBuilder: (context, index) {
@@ -54,10 +56,10 @@ class _CustomerBalancesScreenState extends State<CustomerBalancesScreen> {
                 title: Text(item.customerName),
                 subtitle: Text(
                   item.balance > 0
-                      ? 'Owes ${formatEtb(item.balance)}'
+                      ? l10n.owesAmount(formatEtb(item.balance))
                       : item.balance == 0
-                      ? 'No outstanding balance'
-                      : 'Prepaid ${formatEtb(-item.balance)}',
+                      ? l10n.noOutstandingBalance
+                      : l10n.prepaidAmount(formatEtb(-item.balance)),
                 ),
                 trailing: Text(
                   formatEtb(item.balance),

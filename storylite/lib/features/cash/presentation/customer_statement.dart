@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:storylite/l10n/app_localizations.dart';
+import 'package:storylite/core/utils/ui_error.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/cash_service.dart';
 import '../../../core/services/outbox_service.dart';
@@ -33,12 +35,20 @@ class _CustomerStatementScreenState extends State<CustomerStatementScreen> {
   bool _loading = true;
   bool _sharingPdf = false;
 
-  static const _kindLabels = <String, String>{
-    'credit_sale': 'Credit sale',
-    'credit_sale_void': 'Voided',
-    'payment': 'Payment',
-    'refund': 'Refund',
-  };
+  String _kindLabel(AppLocalizations l10n, String kind) {
+    switch (kind) {
+      case 'credit_sale':
+        return l10n.creditSale;
+      case 'credit_sale_void':
+        return l10n.voided;
+      case 'payment':
+        return l10n.payment;
+      case 'refund':
+        return l10n.refund;
+      default:
+        return kind;
+    }
+  }
 
   @override
   void initState() {
@@ -131,49 +141,57 @@ class _CustomerStatementScreenState extends State<CustomerStatementScreen> {
         type: 'customer_payment',
         amount: paid,
         customerId: widget.customerId,
-        note: 'Settle balance — $_customerName',
+        note: AppLocalizations.of(context).settleBalanceFor(_customerName),
         createdBy: session.userId ?? '',
       );
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Settled ${formatEtb(paid)}')),
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context).settledAmount(formatEtb(paid)),
+            ),
+          ),
         );
         _load();
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
+          SnackBar(
+            content: Text(localizedErrorMessage(AppLocalizations.of(context), e)),
+          ),
         );
       }
     }
   }
 
   PdfDocument _buildPdfDocument() {
+    final l10n = AppLocalizations.of(context);
     return PdfDocument(
-      title: 'Customer Statement',
+      title: l10n.customerStatement,
       headerLines: [
-        'Customer: $_customerName',
-        'Generated: ${formatDateTime(DateTime.now())}',
+        l10n.customerWithName(_customerName),
+        l10n.generatedOnDate(formatDateTime(DateTime.now())),
       ],
-      columns: const [
-        PdfColumn(header: 'Date', flex: 2.2),
-        PdfColumn(header: 'Entry', flex: 1.6),
-        PdfColumn(header: 'Reference', flex: 2.2),
-        PdfColumn(header: 'Amount', flex: 1.3, align: pdfAlignRight),
-        PdfColumn(header: 'Balance', flex: 1.3, align: pdfAlignRight),
-      ],      rows: [
+      columns: [
+        PdfColumn(header: l10n.date, flex: 2.2),
+        PdfColumn(header: l10n.entry, flex: 1.6),
+        PdfColumn(header: l10n.reference, flex: 2.2),
+        PdfColumn(header: l10n.amount, flex: 1.3, align: pdfAlignRight),
+        PdfColumn(header: l10n.balance, flex: 1.3, align: pdfAlignRight),
+      ],
+      rows: [
         for (final e in _entries)
           [
             formatDateTime(e.date),
-            _kindLabels[e.kind] ?? e.kind,
+            _kindLabel(l10n, e.kind),
             e.refNo,
             '${e.signedAmount > 0 ? '+' : ''}${formatEtb(e.signedAmount)}',
             formatEtb(e.runningBalance),
           ],
       ],
-      footerLines: ['Closing balance: ${formatEtb(_balance)}'],
+      footerLines: [l10n.closingBalance(formatEtb(_balance))],
     );
   }
 
@@ -188,7 +206,9 @@ class _CustomerStatementScreenState extends State<CustomerStatementScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not share PDF: $e')),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).sharePdfFailed('$e')),
+          ),
         );
       }
     } finally {
@@ -198,6 +218,7 @@ class _CustomerStatementScreenState extends State<CustomerStatementScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     if (_loading) return const Center(child: CircularProgressIndicator());
 
     final theme = Theme.of(context);
@@ -223,7 +244,7 @@ class _CustomerStatementScreenState extends State<CustomerStatementScreen> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      const Text('Balance', style: TextStyle(fontSize: 12)),
+                      Text(l10n.balance, style: const TextStyle(fontSize: 12)),
                       Text(
                         formatEtb(_balance),
                         style: theme.textTheme.titleMedium?.copyWith(
@@ -236,7 +257,7 @@ class _CustomerStatementScreenState extends State<CustomerStatementScreen> {
                         TextButton.icon(
                           onPressed: _settleBalance,
                           icon: const Icon(Icons.check_circle_outline, size: 16),
-                          label: const Text('Settle balance'),
+                          label: Text(l10n.settleBalance),
                           style: TextButton.styleFrom(
                             visualDensity: VisualDensity.compact,
                             padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -263,13 +284,13 @@ class _CustomerStatementScreenState extends State<CustomerStatementScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.picture_as_pdf_outlined),
-              label: const Text('Share PDF'),
+              label: Text(l10n.sharePdf),
             ),
           ),
         ),
         Expanded(
           child: _entries.isEmpty
-              ? const Center(child: Text('No activity for this customer'))
+              ? Center(child: Text(l10n.noCustomerActivity))
               : ListView.builder(
                   itemCount: _entries.length,
                   itemBuilder: (context, index) {
@@ -301,7 +322,7 @@ class _CustomerStatementScreenState extends State<CustomerStatementScreen> {
                             children: [
                               Flexible(
                                 child: Text(
-                                  _kindLabels[e.kind] ?? e.kind,
+                                  _kindLabel(l10n, e.kind),
                                   style: const TextStyle(fontSize: 14),
                                 ),
                               ),
@@ -447,14 +468,18 @@ class _SettleBalanceSheetState extends State<_SettleBalanceSheet> {
   void _submit() {
     final amount = double.tryParse(_controller.text.trim());
     if (amount == null || amount <= 0) {
-      setState(() => _error = 'Enter an amount greater than zero');
+      setState(
+        () => _error = AppLocalizations.of(context).amountGreaterThanZero,
+      );
       return;
     }
     final minor = toMinorUnits(amount);
     if (minor > widget.outstanding) {
-      setState(() => _error =
-          'Cannot settle more than the outstanding balance '
-          '(${formatEtb(widget.outstanding)})');
+      setState(
+        () => _error = AppLocalizations.of(
+          context,
+        ).cannotSettleMore(formatEtb(widget.outstanding)),
+      );
       return;
     }
     Navigator.of(context).pop(minor);
@@ -463,6 +488,7 @@ class _SettleBalanceSheetState extends State<_SettleBalanceSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: EdgeInsets.only(
         left: 20,
@@ -475,7 +501,7 @@ class _SettleBalanceSheetState extends State<_SettleBalanceSheet> {
         children: [
           Center(
             child: Text(
-              'Settle balance',
+              l10n.settleBalance,
               textAlign: TextAlign.center,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
@@ -485,7 +511,7 @@ class _SettleBalanceSheetState extends State<_SettleBalanceSheet> {
           const SizedBox(height: 4),
           Center(
             child: Text(
-              '${widget.customerName} · Outstanding ${formatEtb(widget.outstanding)}',
+              '${widget.customerName} · ${l10n.outstandingAmount(formatEtb(widget.outstanding))}',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -501,7 +527,7 @@ class _SettleBalanceSheetState extends State<_SettleBalanceSheet> {
               fontWeight: FontWeight.bold,
             ),
             decoration: InputDecoration(
-              labelText: 'Amount (ETB)',
+              labelText: l10n.amountEtb,
               prefixIcon: const Icon(Icons.attach_money),
               errorText: _error,
             ),
@@ -511,7 +537,7 @@ class _SettleBalanceSheetState extends State<_SettleBalanceSheet> {
           ElevatedButton.icon(
             onPressed: _submit,
             icon: const Icon(Icons.check),
-            label: const Text('Confirm Payment'),
+            label: Text(l10n.confirmPayment),
           ),
         ],
       ),

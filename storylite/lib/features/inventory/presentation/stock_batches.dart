@@ -50,13 +50,14 @@ class _StockBatchesScreenState extends State<StockBatchesScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
 
     if (_item == null) {
-      return const Center(child: Text('Item not found'));
+      return Center(child: Text(l10n.itemNotFound));
     }
 
     final totalOnHand = _batches.fold<double>(
@@ -85,14 +86,13 @@ class _StockBatchesScreenState extends State<StockBatchesScreen> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
-            '${formatQty(totalOnHand)} on hand across ${_batches.length} '
-            '${_batches.length == 1 ? 'batch' : 'batches'}',
+            l10n.onHandAcrossBatches(formatQty(totalOnHand), _batches.length),
             style: theme.textTheme.bodyMedium,
           ),
         ),
         Expanded(
           child: _batches.isEmpty
-              ? const Center(child: Text('No open batches'))
+              ? Center(child: Text(l10n.noOpenBatches))
               : ListView.builder(
                   itemCount: _batches.length,
                   itemBuilder: (context, index) {
@@ -102,14 +102,18 @@ class _StockBatchesScreenState extends State<StockBatchesScreen> {
                         !batch.expiryDate!.isAfter(DateTime.now());
                     return ListTile(
                       title: Text(
-                        '${formatQty(batch.remainingQuantity)} remaining',
+                        l10n.qtyRemaining(formatQty(batch.remainingQuantity)),
                       ),
                       subtitle: Text(
                         [
-                          '${formatEtb(batch.unitCost)} / unit',
-                          'Received ${formatDate(batch.receivedAt)}',
+                          l10n.pricePerUnit(formatEtb(batch.unitCost)),
+                          l10n.receivedOnDate(formatDate(batch.receivedAt)),
                           if (batch.expiryDate != null)
-                            '${isExpired ? 'Expired' : 'Expires'} ${formatDate(batch.expiryDate!)}',
+                            isExpired
+                                ? l10n.expiredItem
+                                : l10n.expiresDate(
+                                    formatDate(batch.expiryDate!),
+                                  ),
                         ].join(' · '),
                       ),
                       trailing: batch.expiryDate != null

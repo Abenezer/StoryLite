@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../../../core/services/active_database.dart';
 import '../../../core/services/session_provider.dart';
 import '../../../core/services/vault_service.dart';
+import '../../../l10n/app_localizations.dart';
 import 'vault_format.dart';
 
 /// Version History: every snapshot in the vault, newest first, with the total
@@ -40,7 +41,25 @@ class _VaultScreenState extends State<VaultScreen> {
     _snapshots = context.read<VaultService>().listSnapshots();
   }
 
+  String _vaultMessage(AppLocalizations l10n, String message) {
+    switch (message) {
+      case 'This file is not a valid backup file':
+        return l10n.vaultNotValidBackup;
+      case 'This file is not a StoryLite backup':
+        return l10n.vaultNotStoryLite;
+      case String m
+          when m.startsWith('This backup was created by a newer version'):
+        return l10n.vaultNewerVersion;
+      case String m
+          when m.startsWith('This backup was created by an older version'):
+        return l10n.vaultOlderVersion;
+      default:
+        return message;
+    }
+  }
+
   Future<void> _createBackup() async {
+    final l10n = AppLocalizations.of(context);
     final vault = context.read<VaultService>();
     final messenger = ScaffoldMessenger.of(context);
     final note = await _promptForNote();
@@ -53,11 +72,11 @@ class _VaultScreenState extends State<VaultScreen> {
         kind: vaultManualKind,
       );
       messenger.showSnackBar(
-        const SnackBar(content: Text('Snapshot created')),
+        SnackBar(content: Text(l10n.snapshotCreated)),
       );
     } catch (_) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Could not create the snapshot')),
+        SnackBar(content: Text(l10n.snapshotCreateFailed)),
       );
     }
     if (mounted) setState(_reload);
@@ -66,27 +85,28 @@ class _VaultScreenState extends State<VaultScreen> {
   Future<String?> _promptForNote() {
     _noteController?.dispose();
     _noteController = TextEditingController();
+    final l10n = AppLocalizations.of(context);
     return showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Create Backup'),
+        title: Text(l10n.createBackup),
         content: TextField(
           controller: _noteController,
-          decoration: const InputDecoration(
-            labelText: 'Note (optional)',
-            hintText: 'e.g. Before Stock Count',
+          decoration: InputDecoration(
+            labelText: l10n.noteOptional,
+            hintText: l10n.noteHint,
           ),
           onSubmitted: (value) => Navigator.of(dialogContext).pop(value),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () =>
                 Navigator.of(dialogContext).pop(_noteController?.text ?? ''),
-            child: const Text('Save Backup'),
+            child: Text(l10n.saveBackup),
           ),
         ],
       ),
@@ -97,6 +117,7 @@ class _VaultScreenState extends State<VaultScreen> {
   /// changes on failure), capture it into the vault as a manual snapshot,
   /// then restore from it and force a fresh login.
   Future<void> _importBackup() async {
+    final l10n = AppLocalizations.of(context);
     final vault = context.read<VaultService>();
     final active = context.read<ActiveDatabase>();
     final session = context.read<SessionProvider>();
@@ -108,16 +129,16 @@ class _VaultScreenState extends State<VaultScreen> {
       picked = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['storylite'],
-        dialogTitle: 'Choose a backup file',
+        dialogTitle: l10n.chooseBackupFile,
       );
     } on MissingPluginException {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Importing is not available here')),
+        SnackBar(content: Text(l10n.importingUnavailable)),
       );
       return;
     } on UnimplementedError {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Importing is not available here')),
+        SnackBar(content: Text(l10n.importingUnavailable)),
       );
       return;
     }
@@ -133,13 +154,13 @@ class _VaultScreenState extends State<VaultScreen> {
       session.logout();
       router.go('/login');
       messenger.showSnackBar(
-        SnackBar(content: Text('Imported ${file.name}')),
+        SnackBar(content: Text(l10n.importedFile(file.name))),
       );
     } on VaultException catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+      messenger.showSnackBar(SnackBar(content: Text(_vaultMessage(l10n, e.message))));
     } catch (_) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Could not import this backup file')),
+        SnackBar(content: Text(l10n.importBackupFailed)),
       );
     }
   }
@@ -149,6 +170,7 @@ class _VaultScreenState extends State<VaultScreen> {
     return FutureBuilder<List<VaultSnapshot>>(
       future: _snapshots,
       builder: (context, snapshot) {
+        final l10n = AppLocalizations.of(context);
         if (snapshot.connectionState != ConnectionState.done) {
           return const Center(child: CircularProgressIndicator());
         }
@@ -157,12 +179,12 @@ class _VaultScreenState extends State<VaultScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('Could not load the vault'),
+                Text(l10n.vaultLoadFailed),
                 const SizedBox(height: 8),
                 TextButton.icon(
                   onPressed: () => setState(_reload),
                   icon: const Icon(Icons.refresh),
-                  label: const Text('Retry'),
+                  label: Text(l10n.retry),
                 ),
               ],
             ),
@@ -181,17 +203,17 @@ class _VaultScreenState extends State<VaultScreen> {
                   color: Theme.of(context).colorScheme.outline,
                 ),
                 const SizedBox(height: 12),
-                const Text('No snapshots yet'),
+                Text(l10n.noSnapshotsYet),
                 const SizedBox(height: 4),
                 Text(
-                  'Create your first backup to protect your store data.',
+                  l10n.createFirstBackup,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 16),
                 FilledButton.icon(
                   onPressed: _createBackup,
                   icon: const Icon(Icons.backup_outlined),
-                  label: const Text('Create Backup'),
+                  label: Text(l10n.createBackup),
                 ),
               ],
             ),
@@ -208,20 +230,20 @@ class _VaultScreenState extends State<VaultScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    'Total vault size: ${formatVaultBytes(totalBytes)}',
+                    l10n.totalVaultSize(formatVaultBytes(l10n, totalBytes)),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
                 OutlinedButton.icon(
                   onPressed: _importBackup,
                   icon: const Icon(Icons.file_upload),
-                  label: const Text('Import Backup'),
+                  label: Text(l10n.importBackup),
                 ),
                 const SizedBox(width: 8),
                 FilledButton.icon(
                   onPressed: _createBackup,
                   icon: const Icon(Icons.backup_outlined),
-                  label: const Text('Create Backup'),
+                  label: Text(l10n.createBackup),
                 ),
               ],
             ),
@@ -232,10 +254,14 @@ class _VaultScreenState extends State<VaultScreen> {
                   leading: Icon(
                     s.isAuto ? Icons.history : Icons.backup_outlined,
                   ),
-                  title: Text(s.note ?? _defaultTitle(s)),
+                  title: Text(
+                    s.note == null
+                        ? _defaultTitle(s)
+                        : localizeVaultNote(l10n, s.note!),
+                  ),
                   subtitle: Text(_subtitle(s)),
                   trailing: Text(
-                    formatVaultBytes(s.sizeBytes),
+                    formatVaultBytes(l10n, s.sizeBytes),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   // Await the push and reload on return (repo convention):
@@ -253,14 +279,19 @@ class _VaultScreenState extends State<VaultScreen> {
     );
   }
 
-  String _defaultTitle(VaultSnapshot s) => vaultKindTitle(s);
+  String _defaultTitle(VaultSnapshot s) =>
+      vaultKindTitle(AppLocalizations.of(context), s);
 
   String _subtitle(VaultSnapshot s) {
+    final l10n = AppLocalizations.of(context);
     final at = s.capturedAt;
     final date =
-        at == null ? 'Unknown date' : DateFormat('MMM d, HH:mm').format(at);
-    final device = s.deviceId == null ? null : 'Device ${s.deviceId}';
-    final version = s.appVersion == null ? null : 'v${s.appVersion}';
+        at == null ? l10n.unknownDate : DateFormat('MMM d, HH:mm').format(at);
+    final device = s.deviceId == null
+        ? null
+        : l10n.deviceLabel(int.tryParse(s.deviceId!) ?? 0);
+    final version =
+        s.appVersion == null ? null : l10n.versionPrefix(s.appVersion!);
     return [
       date,
       ?device,

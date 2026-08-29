@@ -6,11 +6,11 @@ import 'route_observer.dart';
 import '../core/database/database.dart';
 import '../core/services/session_provider.dart';
 import '../core/services/window_title.dart';
+import '../core/utils/breakpoints.dart';
 import '../features/dashboard/application/activity_summary_service.dart';
 import '../features/dashboard/application/dashboard_period.dart';
 import '../l10n/app_localizations.dart';
 
-const _railBreakpointWidth = 1024.0;
 const _sidebarCollapsedKey = 'sidebar_collapsed';
 const _expandedRailWidth = 224.0;
 
@@ -84,10 +84,11 @@ class _ScaffoldWithSidebarState extends State<ScaffoldWithSidebar>
       });
     }
     final storeName = store?.name;
+    final l10n = AppLocalizations.of(context);
     await setWindowTitle(
       storeName == null || storeName.isEmpty
-          ? 'StoryLite'
-          : '$storeName StoryLite',
+          ? l10n.appName
+          : '$storeName ${l10n.appName}',
     );
     _loadCounts();
   }
@@ -124,25 +125,22 @@ class _ScaffoldWithSidebarState extends State<ScaffoldWithSidebar>
 
   @override
   Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width >= _railBreakpointWidth;
+    final wide = MediaQuery.sizeOf(context).width >= kDesktopBreakpoint;
 
-    if (wide) {
-      return Scaffold(
-        appBar: _buildAppBar(context),
-        body: Row(
-          children: [
-            _buildRail(context),
-            Expanded(child: widget.body),
-          ],
-        ),
-        floatingActionButton: widget.floatingActionButton,
-      );
-    }
-
+    // One Scaffold with a type-stable body: the body is always a Row whose
+    // rail child comes and goes. Resizing across the breakpoint must not
+    // change the widget type above `widget.body`, or the body's element —
+    // and with it every screen's State (open carts, drafts, scroll) — would
+    // be torn down and rebuilt from scratch.
     return Scaffold(
       appBar: _buildAppBar(context),
-      drawer: _buildDrawer(context),
-      body: widget.body,
+      body: Row(
+        children: [
+          if (wide) _buildRail(context),
+          Expanded(child: widget.body),
+        ],
+      ),
+      drawer: wide ? null : _buildDrawer(context),
       floatingActionButton: widget.floatingActionButton,
     );
   }
@@ -152,7 +150,7 @@ class _ScaffoldWithSidebarState extends State<ScaffoldWithSidebar>
       return AppBar(actions: widget.actions);
     }
 
-    final wide = MediaQuery.sizeOf(context).width >= _railBreakpointWidth;
+    final wide = MediaQuery.sizeOf(context).width >= kDesktopBreakpoint;
     final currentRoute = GoRouterState.of(context).uri.toString();
     final canPop = Navigator.of(context).canPop();
 
@@ -338,8 +336,8 @@ class _ScaffoldWithSidebarState extends State<ScaffoldWithSidebar>
                 Expanded(
                   child: Text(
                     session.userRole == 'owner'
-                        ? '${session.userName ?? ''} (Owner)'
-                        : '${session.userName ?? ''} (Operator)',
+                        ? l10n.userRole(session.userName ?? '', l10n.owner)
+                        : l10n.userRole(session.userName ?? '', l10n.operator),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Theme.of(context)
                               .colorScheme
@@ -525,17 +523,17 @@ class _NavItem {
       case 'items':
         return l10n.items;
       case 'countStock':
-        return 'Count Stock';
+        return l10n.countStock;
       case 'bookCash':
-        return 'Book Cash Transaction';
+        return l10n.bookCashTransaction;
       case 'cashLedger':
-        return 'Cash Ledger';
+        return l10n.cashLedger;
       case 'reconcileCash':
-        return 'Reconcile Cash';
+        return l10n.reconcileCash;
       case 'customerBalances':
-        return 'Customer Balances';
+        return l10n.customerBalances;
       case 'dataVault':
-        return 'Data Vault';
+        return l10n.dataVault;
       case 'settings':
         return l10n.settings;
     }
@@ -622,7 +620,7 @@ class _RailHeader extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.only(top: 8, bottom: 4),
         child: Tooltip(
-          message: 'Expand sidebar',
+          message: l10n.expandSidebar,
           child: InkWell(
             onTap: onToggle,
             borderRadius: BorderRadius.circular(8),
@@ -640,7 +638,7 @@ class _RailHeader extends StatelessWidget {
       child: SizedBox(
         width: _railContentWidth,
         child: Tooltip(
-          message: 'Collapse sidebar',
+          message: l10n.collapseSidebar,
           child: InkWell(
             onTap: onToggle,
             borderRadius: BorderRadius.circular(8),
@@ -665,8 +663,8 @@ class _RailHeader extends StatelessWidget {
                         if (role != null)
                           Text(
                             role == 'owner'
-                                ? '${userName ?? ''} (Owner)'
-                                : '${userName ?? ''} (Operator)',
+                                ? l10n.userRole(userName ?? '', l10n.owner)
+                                : l10n.userRole(userName ?? '', l10n.operator),
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                   color: scheme.onSurfaceVariant,
                                 ),
@@ -700,18 +698,19 @@ class _ShortcutsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     if (collapsed) {
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
             icon: const Icon(Icons.add_shopping_cart),
-            tooltip: 'New Sale',
+            tooltip: l10n.newSale,
             onPressed: () => context.push('/sales/new'),
           ),
           IconButton(
             icon: const Icon(Icons.add_box),
-            tooltip: 'New Receiving',
+            tooltip: l10n.newReceiving,
             onPressed: () => context.push('/receiving/new'),
           ),
         ],
@@ -727,8 +726,8 @@ class _ShortcutsSection extends StatelessWidget {
             width: _railContentWidth,
             child: _ShortcutCard(
               icon: Icons.add_shopping_cart,
-              title: 'New Sale',
-              countLabel: '$todaySales today',
+              title: l10n.newSale,
+              countLabel: l10n.todayCount(todaySales),
               onTap: () => context.push('/sales/new'),
             ),
           ),
@@ -737,8 +736,8 @@ class _ShortcutsSection extends StatelessWidget {
             width: _railContentWidth,
             child: _ShortcutCard(
               icon: Icons.add_box,
-              title: 'New Receiving',
-              countLabel: '$todayReceivings today',
+              title: l10n.newReceiving,
+              countLabel: l10n.todayCount(todayReceivings),
               onTap: () => context.push('/receiving/new'),
             ),
           ),

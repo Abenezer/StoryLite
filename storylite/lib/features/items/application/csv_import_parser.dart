@@ -1,6 +1,7 @@
 import 'package:csv/csv.dart';
 
 import '../../../core/utils/money.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// Normalizes a free-text name for equality matching: lowercase, all
 /// whitespace stripped. "Coca Cola" and "CocaCola" are the same item.
@@ -60,6 +61,38 @@ class CsvImportError {
   final String reason;
 
   const CsvImportError(this.rowNumber, this.reason);
+}
+
+/// Maps a parser-produced English reason to its localized display text. The
+/// parser stays pure (English) so its logic stays testable; only the UI maps
+/// the reasons to the user's language.
+String csvImportReasonLabel(AppLocalizations l10n, String reason) {
+  switch (reason) {
+    case 'Could not read this file as CSV':
+      return l10n.csvReadFailed;
+    case 'The file is empty':
+      return l10n.csvEmptyFile;
+    case 'Header row not recognized — use the template':
+      return l10n.csvHeaderNotRecognized;
+    case 'Name is required':
+      return l10n.csvNameRequired;
+    case 'Unit is required':
+      return l10n.csvUnitRequired;
+    case 'Cost Price (ETB) must be a number ≥ 0':
+      return l10n.csvCostPriceInvalid;
+    case 'Selling Price (ETB) must be a number ≥ 0':
+      return l10n.csvSellingPriceInvalid;
+    case 'Low Stock Threshold must be a whole number':
+      return l10n.csvLowStockInvalid;
+    case 'Track Expiry must be "yes" or "no"':
+      return l10n.csvTrackExpiryInvalid;
+    case 'Initial Stock Quantity must be a number ≥ 0':
+      return l10n.csvInitialStockInvalid;
+    case 'Allow Price Override must be "yes" or "no"':
+      return l10n.csvAllowOverrideInvalid;
+    default:
+      return reason;
+  }
 }
 
 class CsvParseResult {

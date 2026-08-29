@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'package:storylite/core/database/database.dart';
+import 'package:storylite/l10n/app_localizations.dart';
 import 'package:storylite/core/services/active_database.dart';
 import 'package:storylite/core/services/session_provider.dart';
 import 'package:storylite/core/services/vault_service.dart';
@@ -54,7 +55,11 @@ void main() {
         Provider<AppDatabase>.value(value: db),
         Provider<VaultService>.value(value: vault),
       ],
-      child: MaterialApp.router(routerConfig: router),
+      child: MaterialApp.router(
+          routerConfig: router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
     );
   }
 
@@ -171,7 +176,11 @@ void main() {
             ChangeNotifierProvider<SessionProvider>.value(
                 value: SessionProvider()..login('u1', 'owner', 'Dama')),
           ],
-          child: MaterialApp.router(routerConfig: router),
+          child: MaterialApp.router(
+            routerConfig: router,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
         ),
       );
       await tester.pumpAndSettle();

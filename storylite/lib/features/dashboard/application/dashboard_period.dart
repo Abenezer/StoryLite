@@ -1,3 +1,5 @@
+import '../../../../l10n/app_localizations.dart';
+
 /// Selectable reporting period for the dashboard.
 ///
 /// Strictly resolves into an inclusive [startDate]/[endDate] range. The
@@ -8,20 +10,21 @@ enum DashboardPeriod {
   thisWeek,
   thisMonth,
   custom;
+}
 
-  String get label {
-    switch (this) {
-      case DashboardPeriod.today:
-        return 'Today';
-      case DashboardPeriod.yesterday:
-        return 'Yesterday';
-      case DashboardPeriod.thisWeek:
-        return 'This week';
-      case DashboardPeriod.thisMonth:
-        return 'This month';
-      case DashboardPeriod.custom:
-        return 'Custom';
-    }
+/// Localized label for a dashboard period selector.
+String dashboardPeriodLabel(AppLocalizations l10n, DashboardPeriod period) {
+  switch (period) {
+    case DashboardPeriod.today:
+      return l10n.today;
+    case DashboardPeriod.yesterday:
+      return l10n.yesterday;
+    case DashboardPeriod.thisWeek:
+      return l10n.thisWeek;
+    case DashboardPeriod.thisMonth:
+      return l10n.thisMonth;
+    case DashboardPeriod.custom:
+      return l10n.custom;
   }
 }
 

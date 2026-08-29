@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../../../core/services/active_database.dart';
 import '../../../core/services/session_provider.dart';
 import '../../../core/services/vault_service.dart';
+import '../../../l10n/app_localizations.dart';
 import 'vault_format.dart';
 
 /// Backup Details: one snapshot's stamp plus its actions. Restore replaces
@@ -22,6 +23,7 @@ class BackupDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final label = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
@@ -41,20 +43,33 @@ class BackupDetailsScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(snapshot.note ?? vaultKindTitle(snapshot),
+                Text(snapshot.note == null
+                    ? vaultKindTitle(l10n, snapshot)
+                    : localizeVaultNote(l10n, snapshot.note!),
                     style: theme.textTheme.titleMedium),
                 const SizedBox(height: 12),
-                _row(context, 'Business', snapshot.storeName, label),
-                _row(context, 'Created', created, label),
-                _row(context, 'Device',
-                    snapshot.deviceId == null ? null : 'Device ${snapshot.deviceId}', label),
-                _row(context, 'App Version',
-                    snapshot.appVersion == null ? null : 'v${snapshot.appVersion}', label),
-                _row(context, 'Schema',
+                _row(context, l10n.business, snapshot.storeName, label),
+                _row(context, l10n.created, created, label),
+                _row(context, l10n.device,
+                    snapshot.deviceId == null
+                        ? null
+                        : l10n.deviceLabel(int.tryParse(snapshot.deviceId!) ?? 0),
+                    label),
+                _row(context, l10n.appVersion,
+                    snapshot.appVersion == null
+                        ? null
+                        : l10n.versionPrefix(snapshot.appVersion!),
+                    label),
+                _row(context, l10n.schema,
                     snapshot.schemaVersion?.toString(), label),
-                _row(context, 'Kind', vaultKindTitle(snapshot), label),
-                _row(context, 'Note', snapshot.note, label),
-                _row(context, 'Size', formatVaultBytes(snapshot.sizeBytes), label),
+                _row(context, l10n.kind, vaultKindTitle(l10n, snapshot), label),
+                _row(context, l10n.note,
+                    snapshot.note == null
+                        ? null
+                        : localizeVaultNote(l10n, snapshot.note!),
+                    label),
+                _row(context, l10n.size,
+                    formatVaultBytes(l10n, snapshot.sizeBytes), label),
               ],
             ),
           ),
@@ -67,12 +82,12 @@ class BackupDetailsScreen extends StatelessWidget {
             FilledButton.icon(
               onPressed: () => _restore(context),
               icon: const Icon(Icons.restore),
-              label: const Text('Restore'),
+              label: Text(l10n.restore),
             ),
             OutlinedButton.icon(
               onPressed: () => _export(context),
               icon: const Icon(Icons.ios_share),
-              label: const Text('Export'),
+              label: Text(l10n.export),
             ),
             OutlinedButton.icon(
               onPressed: () => _delete(context),
@@ -80,7 +95,7 @@ class BackupDetailsScreen extends StatelessWidget {
                 foregroundColor: Theme.of(context).colorScheme.error,
               ),
               icon: const Icon(Icons.delete_outline),
-              label: const Text('Delete'),
+              label: Text(l10n.delete),
             ),
           ],
         ),
@@ -114,6 +129,7 @@ class BackupDetailsScreen extends StatelessWidget {
   /// Shares the snapshot's file out of the vault as a backup file — the
   /// out-half of device transfer.
   Future<void> _export(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
     final vault = context.read<VaultService>();
     final messenger = ScaffoldMessenger.of(context);
     try {
@@ -121,23 +137,23 @@ class BackupDetailsScreen extends StatelessWidget {
       await FilePicker.saveFile(
         fileName: snapshot.fileName,
         bytes: bytes,
-        dialogTitle: 'Export snapshot',
+        dialogTitle: l10n.exportSnapshot,
       );
     } on PlatformException {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Could not export the snapshot')),
+        SnackBar(content: Text(l10n.exportSnapshotFailed)),
       );
     } on MissingPluginException {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Exporting is not available here')),
+        SnackBar(content: Text(l10n.exportingUnavailable)),
       );
     } on UnimplementedError {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Exporting is not available here')),
+        SnackBar(content: Text(l10n.exportingUnavailable)),
       );
     } on VaultException {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Could not export the snapshot')),
+        SnackBar(content: Text(l10n.exportSnapshotFailed)),
       );
     }
   }
@@ -146,22 +162,20 @@ class BackupDetailsScreen extends StatelessWidget {
   /// screen, and nothing deletes manual snapshots automatically — this is the
   /// deliberate prune.
   Future<void> _delete(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete this snapshot?'),
-        content: const Text(
-          'The snapshot file will be removed from the vault. '
-          'This cannot be undone.',
-        ),
+        title: Text(l10n.deleteSnapshotConfirm),
+        content: Text(l10n.deleteSnapshotDescription),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Delete'),
+            child: Text(l10n.delete),
           ),
         ],
       ),
@@ -175,33 +189,30 @@ class BackupDetailsScreen extends StatelessWidget {
       await vault.delete(snapshot.fileName);
       router.pop();
       messenger.showSnackBar(
-        const SnackBar(content: Text('Snapshot deleted')),
+        SnackBar(content: Text(l10n.snapshotDeleted)),
       );
     } catch (_) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Could not delete the snapshot')),
+        SnackBar(content: Text(l10n.deleteSnapshotFailed)),
       );
     }
   }
 
   Future<void> _restore(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Restore this backup?'),
-        content: const Text(
-          'Current data will be replaced.\n\n'
-          'A safety snapshot of the current state will be created '
-          'automatically.',
-        ),
+        title: Text(l10n.restoreBackupConfirm),
+        content: Text(l10n.restoreBackupDescription),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Restore'),
+            child: Text(l10n.restore),
           ),
         ],
       ),
@@ -222,12 +233,12 @@ class BackupDetailsScreen extends StatelessWidget {
       session.logout();
       router.go('/login');
       messenger.showSnackBar(
-        const SnackBar(content: Text('Snapshot restored')),
+        SnackBar(content: Text(l10n.snapshotRestored)),
       );
     } catch (_) {
       messenger.showSnackBar(
-        const SnackBar(
-            content: Text('Could not restore this snapshot')),
+        SnackBar(
+            content: Text(l10n.restoreSnapshotFailed)),
       );
     }
   }
