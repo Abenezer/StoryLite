@@ -20,6 +20,18 @@
             "flutterMode": "release"
         },
         {
+            "name": "storylite (Chrome)",
+            "cwd": "storylite",
+            "request": "launch",
+            "type": "dart",
+            "deviceId": "chrome",
+            "args": [
+                "--web-port=8080",
+                "--web-header=Cross-Origin-Opener-Policy=same-origin",
+                "--web-header=Cross-Origin-Embedder-Policy=require-corp"
+            ]
+        },
+        {
             "name": "storylite (Android emulator)",
             "cwd": "storylite",
             "request": "launch",
