@@ -5,23 +5,40 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "storylite",
-            "cwd": "storylite",
-            "request": "launch",
-            "type": "dart"
-        },
-        {
-            "name": "storylite (profile mode)",
+            "name": "storylite (Linux desktop)",
             "cwd": "storylite",
             "request": "launch",
             "type": "dart",
-            "flutterMode": "profile"
+            "deviceId": "linux"
         },
         {
-            "name": "storylite (release mode)",
+            "name": "storylite (Linux desktop · release)",
             "cwd": "storylite",
             "request": "launch",
             "type": "dart",
+            "deviceId": "linux",
+            "flutterMode": "release"
+        },
+        {
+            "name": "storylite (Android emulator)",
+            "cwd": "storylite",
+            "request": "launch",
+            "type": "dart",
+            "deviceId": "Pixel_3a_API_33_x86_64"
+        },
+        {
+            "name": "storylite (Android · connected device)",
+            "cwd": "storylite",
+            "request": "launch",
+            "type": "dart",
+            "deviceId": "android"
+        },
+        {
+            "name": "storylite (Android · release)",
+            "cwd": "storylite",
+            "request": "launch",
+            "type": "dart",
+            "deviceId": "android",
             "flutterMode": "release"
         }
     ]

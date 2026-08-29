@@ -1,0 +1,35 @@
+# Netlify build config for the StoryLite web app.
+#
+# The web target builds as Wasm (`flutter build web --release --wasm`) and runs
+# a drift SQLite via WebAssembly, so the deployed site must be cross-origin
+# isolated — the COOP/COEP headers below mirror what tool/serve_web.py adds
+# locally. See AGENTS.md for the exact build command.
+#
+# Deploys automatically on push to the default branch; use the Netlify UI or
+# `netlify deploy` for preview branches.
+
+[build]
+  command = "flutter build web --release --wasm"
+  publish = "build/web"
+  base = "storylite"
+
+[build.environment]
+  # Netlify's build image pins Flutter via this env var. Match the local SDK
+  # version from AGENTS.md (Flutter 3.47.1, Dart 3.13.1).
+  FLUTTER_VERSION = "3.47.1"
+
+# Cross-origin isolation: required for the Wasm target and for sqlite3.wasm
+# (drift's wasm driver) to be treated as immutable.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cross-Origin-Opener-Policy = "same-origin"
+    Cross-Origin-Embedder-Policy = "require-corp"
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+
+# Flutter wasm output and asset hashes are content-addressed → immutable cache.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

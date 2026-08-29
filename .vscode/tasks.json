@@ -1,0 +1,43 @@
+{
+    // Build tasks — use the Build button (Ctrl+Shift+B) or Run → Run Build Task.
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "flutter: analyze",
+            "type": "shell",
+            "command": "flutter analyze",
+            "options": {
+                "cwd": "storylite"
+            },
+            "group": "build",
+            "problemMatcher": "$dart-analyze"
+        },
+        {
+            "label": "flutter: build apk (release)",
+            "type": "shell",
+            "command": "flutter build apk --release",
+            "options": {
+                "cwd": "storylite"
+            },
+            "group": "build"
+        },
+        {
+            "label": "flutter: build linux (release)",
+            "type": "shell",
+            "command": "flutter build linux --release",
+            "options": {
+                "cwd": "storylite"
+            },
+            "group": "build"
+        },
+        {
+            "label": "drift: regenerate code",
+            "type": "shell",
+            "command": "dart run build_runner build",
+            "options": {
+                "cwd": "storylite"
+            },
+            "group": "build"
+        }
+    ]
+}
