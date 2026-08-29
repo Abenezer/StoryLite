@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -9,6 +8,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 import '../database/database.dart';
 import '../utils/app_info.dart';
+import '../utils/pin_hash.dart';
 import 'vault_service.dart';
 
 /// Native implementation of [VaultService] — real snapshot files on a real
@@ -371,14 +371,12 @@ class VaultServiceIo implements VaultService {
           .map((r) => r['device_id'] as int)
           .toSet();
       if (currentId != null) ids.add(currentId);
-      final maxId = ids.isEmpty ? 0 : ids.reduce((a, b) => a > b ? a : b);
 
       return VaultImportInspection(
         check: check,
         storeName: store.isEmpty ? null : store.first['name'] as String,
         userCount: userCount,
         deviceId: currentId?.toString(),
-        suggestedDeviceId: maxId + 1,
         takenDeviceIds: ids.toList()..sort(),
       );
     } finally {
@@ -400,8 +398,7 @@ class VaultServiceIo implements VaultService {
           "SELECT pin_hash, salt FROM user WHERE role = 'owner' LIMIT 1");
       if (rows.isEmpty) return false;
       final row = rows.first;
-      final hash = sha256.convert(utf8.encode('$pin${row['salt']}')).toString();
-      return hash == row['pin_hash'];
+      return hashPin(pin, row['salt'] as String) == row['pin_hash'];
     } finally {
       raw.dispose();
     }

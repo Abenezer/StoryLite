@@ -320,7 +320,6 @@ void main() {
       expect(inspection.check.problem, VaultImportProblem.notSqlite);
       expect(inspection.storeName, isNull);
       expect(inspection.userCount, isNull);
-      expect(inspection.suggestedDeviceId, isNull);
       expect(inspection.takenDeviceIds, isEmpty);
     });
   });

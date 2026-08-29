@@ -2854,6 +2854,12 @@ abstract class AppLocalizations {
   /// **'Device identity'**
   String get deviceIdentity;
 
+  /// No description provided for @deviceIdentityStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Store: {store} · {count} users'**
+  String deviceIdentityStore(String store, String count);
+
   /// No description provided for @deviceIdentityDescription.
   ///
   /// In en, this message translates to:

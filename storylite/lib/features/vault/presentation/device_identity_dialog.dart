@@ -9,14 +9,14 @@ class DeviceIdentityResult {
   final int? newDeviceId;
 
   const DeviceIdentityResult({this.newDeviceId});
-
-  bool get keepIdentity => newDeviceId == null;
 }
 
 /// Confirm-or-renumber the incoming device identity (ADR-0016), shared by both
-/// Import doors. Returns null when cancelled, a keep result when the incoming
-/// id is accepted, or a renumbered id. A renumber must be unused in the
-/// incoming data; the dialog suggests `max + 1`.
+/// Import doors. Also carries the import confirmation the spec requires —
+/// store name and user count — so a renumber can never hide what is being
+/// adopted. Returns null when cancelled, a keep result when the incoming id is
+/// accepted, or a renumbered id. A renumber must be unused in the incoming
+/// data; the dialog suggests `max + 1`.
 Future<DeviceIdentityResult?> showDeviceIdentityDialog(
   BuildContext context,
   VaultImportInspection inspection,
@@ -47,6 +47,14 @@ Future<DeviceIdentityResult?> showDeviceIdentityDialog(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
+                  l10n.deviceIdentityStore(
+                    inspection.storeName ?? '',
+                    '${inspection.userCount ?? 0}',
+                  ),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                Text(
                   inspection.deviceId == null
                       ? l10n.deviceIdentityUnnumbered
                       : l10n.deviceIdentityDescription(inspection.deviceId!),
@@ -57,8 +65,8 @@ Future<DeviceIdentityResult?> showDeviceIdentityDialog(
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
                     labelText: l10n.deviceId,
-                    hintText: l10n.deviceIdentitySuggestion(
-                        '${inspection.suggestedDeviceId ?? 1}'),
+                    hintText:
+                        l10n.deviceIdentitySuggestion('${inspection.suggestedDeviceId}'),
                     errorText: error,
                   ),
                   onChanged: (_) => setState(() {}),

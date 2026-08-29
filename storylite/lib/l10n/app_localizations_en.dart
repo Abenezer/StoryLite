@@ -1646,6 +1646,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deviceIdentity => 'Device identity';
 
   @override
+  String deviceIdentityStore(String store, String count) {
+    return 'Store: $store · $count users';
+  }
+
+  @override
   String deviceIdentityDescription(String id) {
     return 'This store\'s documents are numbered with device $id. Adopt it, or renumber this device.';
   }

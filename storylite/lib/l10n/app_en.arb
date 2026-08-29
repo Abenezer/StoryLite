@@ -880,6 +880,13 @@
   "importBackup": "Import Backup",
   "openBackupFile": "Open backup file",
   "deviceIdentity": "Device identity",
+  "deviceIdentityStore": "Store: {store} · {count} users",
+  "@deviceIdentityStore": {
+    "placeholders": {
+      "store": {"type": "String"},
+      "count": {"type": "String"}
+    }
+  },
   "deviceIdentityDescription": "This store's documents are numbered with device {id}. Adopt it, or renumber this device.",
   "@deviceIdentityDescription": {
     "placeholders": {

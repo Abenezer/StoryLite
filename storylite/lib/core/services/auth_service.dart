@@ -1,7 +1,6 @@
-import 'dart:convert';
-import 'package:crypto/crypto.dart';
 import 'package:uuid/uuid.dart';
 import '../database/database.dart';
+import '../utils/pin_hash.dart';
 import 'actor_resolver.dart';
 import 'outbox_service.dart';
 
@@ -16,10 +15,7 @@ class AuthService {
       : _outbox = OutboxService(_db),
         _actors = ActorResolver(_db);
 
-  String _hashPin(String pin, String salt) {
-    final bytes = utf8.encode('$pin$salt');
-    return sha256.convert(bytes).toString();
-  }
+  String _hashPin(String pin, String salt) => hashPin(pin, salt);
 
   String _generateSalt() {
     return _uuid.v4();

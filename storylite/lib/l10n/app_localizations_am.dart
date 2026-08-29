@@ -1636,6 +1636,11 @@ class AppLocalizationsAm extends AppLocalizations {
   String get deviceIdentity => 'የመሣሪያ ማንነት';
 
   @override
+  String deviceIdentityStore(String store, String count) {
+    return 'ሱቅ፡ $store · $count ተጠቃሚዎች';
+  }
+
+  @override
   String deviceIdentityDescription(String id) {
     return 'የዚህ ሱቅ ሰነዶች በመሣሪያ $id የተቆጠሩ ናቸው። ውሰዱ፣ ወይም ይህን መሣሪያ እንደገና ቁጠሩ።';
   }

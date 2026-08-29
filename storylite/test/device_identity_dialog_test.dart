@@ -25,7 +25,6 @@ void main() {
 
   VaultImportInspection inspection({
     String? deviceId = '7',
-    int? suggested = 8,
     List<int> taken = const [7],
   }) {
     return VaultImportInspection(
@@ -33,12 +32,11 @@ void main() {
       storeName: 'Bonta Shop',
       userCount: 2,
       deviceId: deviceId,
-      suggestedDeviceId: suggested,
       takenDeviceIds: taken,
     );
   }
 
-  testWidgets('shows the incoming identity, suggestion, and renumber note',
+  testWidgets('shows the store, user count, incoming identity, and suggestion',
       (tester) async {
     await tester.pumpWidget(
       buildApp((context) => showDeviceIdentityDialog(context, inspection())),
@@ -48,6 +46,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Device identity'), findsOneWidget);
+    expect(find.text('Store: Bonta Shop · 2 users'), findsOneWidget);
     expect(
       find.textContaining('numbered with device 7'),
       findsOneWidget,
@@ -79,7 +78,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(result, isNotNull);
-    expect(result!.keepIdentity, isTrue);
+    expect(result!.newDeviceId, isNull);
   });
 
   testWidgets('a taken renumber is refused with a clear error', (tester) async {

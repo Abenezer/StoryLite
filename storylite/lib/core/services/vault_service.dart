@@ -70,10 +70,6 @@ class VaultImportInspection {
   final int? userCount;
   final String? deviceId;
 
-  /// The simplest renumber suggestion: one more than every device id the file
-  /// has ever seen (its own identity included).
-  final int? suggestedDeviceId;
-
   /// Every device id present in the incoming data — the ids a renumber must
   /// avoid (per-device sequence rows are the authority on minted references).
   final List<int> takenDeviceIds;
@@ -83,11 +79,17 @@ class VaultImportInspection {
     this.storeName,
     this.userCount,
     this.deviceId,
-    this.suggestedDeviceId,
     this.takenDeviceIds = const [],
   });
 
   bool get ok => check.ok;
+
+  /// The simplest renumber suggestion: one more than every device id the file
+  /// has ever seen (its own identity included).
+  int get suggestedDeviceId {
+    if (takenDeviceIds.isEmpty) return 1;
+    return takenDeviceIds.reduce((a, b) => a > b ? a : b) + 1;
+  }
 }
 
 /// A vault operation failed — the file is missing, not a StoryLite database,
