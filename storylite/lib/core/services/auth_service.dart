@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import '../database/database.dart';
 import '../utils/pin_hash.dart';
@@ -30,6 +31,7 @@ class AuthService {
     required String pin,
     required String role,
     String? actingUserId,
+    String? phone,
   }) async {
     final salt = _generateSalt();
     final pinHash = _hashPin(pin, salt);
@@ -42,6 +44,7 @@ class AuthService {
         pinHash: pinHash,
         salt: salt,
         role: role,
+        phone: Value(phone),
       ));
 
       final actorId = (actingUserId == null || actingUserId.isEmpty) ? id : actingUserId;

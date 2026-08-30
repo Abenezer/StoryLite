@@ -190,6 +190,15 @@ The party a receiving comes from. Identified by name only in V1.
 **Customer**:
 The party a sale is made to. Identified by name only in V1.
 
+### Store
+
+**Store type**:
+The kind of business a store is — a fixed, closed list of codes (`shop`, `boutique`,
+`construction_supply`, `hardware_store`, `stationery`, `grocery`, `pharmacy`,
+`electronics`, `restaurant_cafe`, `other`), informational in V1 and localized for display.
+Captured at onboarding; `null` for imported or restored stores.
+_Avoid_: business type, category (when meaning a store kind)
+
 ### People and devices
 
 **Owner**:
@@ -203,6 +212,19 @@ settings or users.
 An installation of the app on a physical machine. Each device mints its own document
 references from a per-device sequence, so references are unique across devices. A device
 identity travels with its data set and can be renumbered on import.
+
+**Owner phone**:
+The owner's phone number, normalized to E.164 Ethiopian format and verified once at
+onboarding. Only the owner has one; presence implies verification. Shown read-only in
+settings.
+_Avoid_: phone number, contact number
+
+**Phone verification**:
+Proving, once during onboarding, that the owner controls the given phone number — a
+one-time code sent by the catch OTP service over SMS. A gate on the new-store path, not a
+login credential: after onboarding, login is PIN-only and the phone is never contacted
+again.
+_Avoid_: OTP (when meaning the concept), two-factor verification
 
 ### Audit
 

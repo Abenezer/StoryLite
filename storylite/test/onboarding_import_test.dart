@@ -13,6 +13,7 @@ import 'package:sqlite3/sqlite3.dart';
 import 'package:storylite/core/database/database.dart';
 import 'package:storylite/core/services/active_database.dart';
 import 'package:storylite/core/services/auth_service.dart';
+import 'package:storylite/core/services/locale_provider.dart';
 import 'package:storylite/core/services/session_provider.dart';
 import 'package:storylite/core/services/vault_service.dart';
 import 'package:storylite/features/onboarding/presentation/onboarding_screen.dart';
@@ -121,6 +122,7 @@ void main() {
         ChangeNotifierProvider<ActiveDatabase>(
           create: (_) => ActiveDatabase(db),
         ),
+        ChangeNotifierProvider(create: (_) => LocaleProvider(db)),
         ChangeNotifierProvider(create: (_) => SessionProvider()),
       ],
       child: MaterialApp.router(
@@ -178,7 +180,7 @@ void main() {
     expect(find.text('Open backup file'), findsOneWidget);
     // The wizard still stands beside it — the import path is a fork.
     expect(find.text('Welcome to StoryLite'), findsOneWidget);
-    expect(find.text('Start'), findsOneWidget);
+    expect(find.text('Continue'), findsOneWidget);
   });
 
   testWidgets('opening a file without a picker plugin fails gracefully and '
@@ -186,6 +188,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Open backup file'));
     await tester.tap(find.text('Open backup file'));
     await tester.pumpAndSettle();
 
@@ -207,6 +210,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Open backup file'));
     await tester.tap(find.text('Open backup file'));
     await tester.pumpAndSettle();
 
@@ -215,7 +219,7 @@ void main() {
     expect(find.textContaining('Bonta Shop'), findsWidgets);
 
     await tester.enterText(dialogTextField(), '9999');
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
     await tester.pumpAndSettle();
 
     // Wrong PIN: the challenge stays open with an error.
@@ -240,11 +244,12 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Open backup file'));
     await tester.tap(find.text('Open backup file'));
     await tester.pumpAndSettle();
 
     await tester.enterText(dialogTextField(), '1234');
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
     await tester.pumpAndSettle();
 
     // The confirmation names the store, its users, and its device identity.

@@ -68,7 +68,7 @@ void main() {
       expect(snapshot.storeName, 'Abebe Shop');
       expect(snapshot.deviceId, '3');
       expect(snapshot.appVersion, '0.0.1');
-      expect(snapshot.schemaVersion, 10);
+      expect(snapshot.schemaVersion, 11);
       expect(snapshot.kind, vaultManualKind);
       expect(snapshot.capturedAt, at);
       expect(snapshot.note, 'Before Stock Count');

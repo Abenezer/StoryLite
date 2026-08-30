@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/auth_service.dart';
+import '../../../core/services/catch_otp_service.dart';
 import '../../../core/services/session_provider.dart';
 import '../../../l10n/app_localizations.dart';
 
@@ -142,7 +143,11 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
           ListTile(
             leading: const CircleAvatar(child: Icon(Icons.admin_panel_settings)),
             title: Text(_owner!.name),
-            subtitle: Text(l10n.owner),
+            subtitle: Text(
+              _owner!.phone != null
+                  ? '${l10n.owner} · ${formatEthiopianPhone(_owner!.phone!)}'
+                  : l10n.owner,
+            ),
           ),
           const Divider(),
         ],

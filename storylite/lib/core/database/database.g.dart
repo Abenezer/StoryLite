@@ -26,6 +26,17 @@ class $StoreTable extends Store with TableInfo<$StoreTable, StoreData> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _storeTypeMeta = const VerificationMeta(
+    'storeType',
+  );
+  @override
+  late final GeneratedColumn<String> storeType = GeneratedColumn<String>(
+    'store_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -39,7 +50,7 @@ class $StoreTable extends Store with TableInfo<$StoreTable, StoreData> {
     defaultValue: currentDateAndTime,
   );
   @override
-  List<GeneratedColumn> get $columns => [id, name, createdAt];
+  List<GeneratedColumn> get $columns => [id, name, storeType, createdAt];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -65,6 +76,12 @@ class $StoreTable extends Store with TableInfo<$StoreTable, StoreData> {
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
+    if (data.containsKey('store_type')) {
+      context.handle(
+        _storeTypeMeta,
+        storeType.isAcceptableOrUnknown(data['store_type']!, _storeTypeMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -88,6 +105,10 @@ class $StoreTable extends Store with TableInfo<$StoreTable, StoreData> {
         DriftSqlType.string,
         data['${effectivePrefix}name'],
       )!,
+      storeType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}store_type'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -104,10 +125,12 @@ class $StoreTable extends Store with TableInfo<$StoreTable, StoreData> {
 class StoreData extends DataClass implements Insertable<StoreData> {
   final String id;
   final String name;
+  final String? storeType;
   final DateTime createdAt;
   const StoreData({
     required this.id,
     required this.name,
+    this.storeType,
     required this.createdAt,
   });
   @override
@@ -115,6 +138,9 @@ class StoreData extends DataClass implements Insertable<StoreData> {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
+    if (!nullToAbsent || storeType != null) {
+      map['store_type'] = Variable<String>(storeType);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -123,6 +149,9 @@ class StoreData extends DataClass implements Insertable<StoreData> {
     return StoreCompanion(
       id: Value(id),
       name: Value(name),
+      storeType: storeType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(storeType),
       createdAt: Value(createdAt),
     );
   }
@@ -135,6 +164,7 @@ class StoreData extends DataClass implements Insertable<StoreData> {
     return StoreData(
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
+      storeType: serializer.fromJson<String?>(json['storeType']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -144,20 +174,27 @@ class StoreData extends DataClass implements Insertable<StoreData> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
+      'storeType': serializer.toJson<String?>(storeType),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
 
-  StoreData copyWith({String? id, String? name, DateTime? createdAt}) =>
-      StoreData(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        createdAt: createdAt ?? this.createdAt,
-      );
+  StoreData copyWith({
+    String? id,
+    String? name,
+    Value<String?> storeType = const Value.absent(),
+    DateTime? createdAt,
+  }) => StoreData(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    storeType: storeType.present ? storeType.value : this.storeType,
+    createdAt: createdAt ?? this.createdAt,
+  );
   StoreData copyWithCompanion(StoreCompanion data) {
     return StoreData(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
+      storeType: data.storeType.present ? data.storeType.value : this.storeType,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -167,36 +204,41 @@ class StoreData extends DataClass implements Insertable<StoreData> {
     return (StringBuffer('StoreData(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('storeType: $storeType, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, createdAt);
+  int get hashCode => Object.hash(id, name, storeType, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is StoreData &&
           other.id == this.id &&
           other.name == this.name &&
+          other.storeType == this.storeType &&
           other.createdAt == this.createdAt);
 }
 
 class StoreCompanion extends UpdateCompanion<StoreData> {
   final Value<String> id;
   final Value<String> name;
+  final Value<String?> storeType;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const StoreCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
+    this.storeType = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   StoreCompanion.insert({
     required String id,
     required String name,
+    this.storeType = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -204,12 +246,14 @@ class StoreCompanion extends UpdateCompanion<StoreData> {
   static Insertable<StoreData> custom({
     Expression<String>? id,
     Expression<String>? name,
+    Expression<String>? storeType,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
+      if (storeType != null) 'store_type': storeType,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -218,12 +262,14 @@ class StoreCompanion extends UpdateCompanion<StoreData> {
   StoreCompanion copyWith({
     Value<String>? id,
     Value<String>? name,
+    Value<String?>? storeType,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
     return StoreCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
+      storeType: storeType ?? this.storeType,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -237,6 +283,9 @@ class StoreCompanion extends UpdateCompanion<StoreData> {
     }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
+    }
+    if (storeType.present) {
+      map['store_type'] = Variable<String>(storeType.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -252,6 +301,7 @@ class StoreCompanion extends UpdateCompanion<StoreData> {
     return (StringBuffer('StoreCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('storeType: $storeType, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -311,6 +361,15 @@ class $UserTable extends User with TableInfo<$UserTable, UserData> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
+  @override
+  late final GeneratedColumn<String> phone = GeneratedColumn<String>(
+    'phone',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -330,6 +389,7 @@ class $UserTable extends User with TableInfo<$UserTable, UserData> {
     pinHash,
     salt,
     role,
+    phone,
     createdAt,
   ];
   @override
@@ -381,6 +441,12 @@ class $UserTable extends User with TableInfo<$UserTable, UserData> {
     } else if (isInserting) {
       context.missing(_roleMeta);
     }
+    if (data.containsKey('phone')) {
+      context.handle(
+        _phoneMeta,
+        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -416,6 +482,10 @@ class $UserTable extends User with TableInfo<$UserTable, UserData> {
         DriftSqlType.string,
         data['${effectivePrefix}role'],
       )!,
+      phone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phone'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -435,6 +505,7 @@ class UserData extends DataClass implements Insertable<UserData> {
   final String pinHash;
   final String salt;
   final String role;
+  final String? phone;
   final DateTime createdAt;
   const UserData({
     required this.id,
@@ -442,6 +513,7 @@ class UserData extends DataClass implements Insertable<UserData> {
     required this.pinHash,
     required this.salt,
     required this.role,
+    this.phone,
     required this.createdAt,
   });
   @override
@@ -452,6 +524,9 @@ class UserData extends DataClass implements Insertable<UserData> {
     map['pin_hash'] = Variable<String>(pinHash);
     map['salt'] = Variable<String>(salt);
     map['role'] = Variable<String>(role);
+    if (!nullToAbsent || phone != null) {
+      map['phone'] = Variable<String>(phone);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -463,6 +538,9 @@ class UserData extends DataClass implements Insertable<UserData> {
       pinHash: Value(pinHash),
       salt: Value(salt),
       role: Value(role),
+      phone: phone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(phone),
       createdAt: Value(createdAt),
     );
   }
@@ -478,6 +556,7 @@ class UserData extends DataClass implements Insertable<UserData> {
       pinHash: serializer.fromJson<String>(json['pinHash']),
       salt: serializer.fromJson<String>(json['salt']),
       role: serializer.fromJson<String>(json['role']),
+      phone: serializer.fromJson<String?>(json['phone']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -490,6 +569,7 @@ class UserData extends DataClass implements Insertable<UserData> {
       'pinHash': serializer.toJson<String>(pinHash),
       'salt': serializer.toJson<String>(salt),
       'role': serializer.toJson<String>(role),
+      'phone': serializer.toJson<String?>(phone),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -500,6 +580,7 @@ class UserData extends DataClass implements Insertable<UserData> {
     String? pinHash,
     String? salt,
     String? role,
+    Value<String?> phone = const Value.absent(),
     DateTime? createdAt,
   }) => UserData(
     id: id ?? this.id,
@@ -507,6 +588,7 @@ class UserData extends DataClass implements Insertable<UserData> {
     pinHash: pinHash ?? this.pinHash,
     salt: salt ?? this.salt,
     role: role ?? this.role,
+    phone: phone.present ? phone.value : this.phone,
     createdAt: createdAt ?? this.createdAt,
   );
   UserData copyWithCompanion(UserCompanion data) {
@@ -516,6 +598,7 @@ class UserData extends DataClass implements Insertable<UserData> {
       pinHash: data.pinHash.present ? data.pinHash.value : this.pinHash,
       salt: data.salt.present ? data.salt.value : this.salt,
       role: data.role.present ? data.role.value : this.role,
+      phone: data.phone.present ? data.phone.value : this.phone,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -528,13 +611,15 @@ class UserData extends DataClass implements Insertable<UserData> {
           ..write('pinHash: $pinHash, ')
           ..write('salt: $salt, ')
           ..write('role: $role, ')
+          ..write('phone: $phone, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, pinHash, salt, role, createdAt);
+  int get hashCode =>
+      Object.hash(id, name, pinHash, salt, role, phone, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -544,6 +629,7 @@ class UserData extends DataClass implements Insertable<UserData> {
           other.pinHash == this.pinHash &&
           other.salt == this.salt &&
           other.role == this.role &&
+          other.phone == this.phone &&
           other.createdAt == this.createdAt);
 }
 
@@ -553,6 +639,7 @@ class UserCompanion extends UpdateCompanion<UserData> {
   final Value<String> pinHash;
   final Value<String> salt;
   final Value<String> role;
+  final Value<String?> phone;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const UserCompanion({
@@ -561,6 +648,7 @@ class UserCompanion extends UpdateCompanion<UserData> {
     this.pinHash = const Value.absent(),
     this.salt = const Value.absent(),
     this.role = const Value.absent(),
+    this.phone = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -570,6 +658,7 @@ class UserCompanion extends UpdateCompanion<UserData> {
     required String pinHash,
     required String salt,
     required String role,
+    this.phone = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -583,6 +672,7 @@ class UserCompanion extends UpdateCompanion<UserData> {
     Expression<String>? pinHash,
     Expression<String>? salt,
     Expression<String>? role,
+    Expression<String>? phone,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -592,6 +682,7 @@ class UserCompanion extends UpdateCompanion<UserData> {
       if (pinHash != null) 'pin_hash': pinHash,
       if (salt != null) 'salt': salt,
       if (role != null) 'role': role,
+      if (phone != null) 'phone': phone,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -603,6 +694,7 @@ class UserCompanion extends UpdateCompanion<UserData> {
     Value<String>? pinHash,
     Value<String>? salt,
     Value<String>? role,
+    Value<String?>? phone,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -612,6 +704,7 @@ class UserCompanion extends UpdateCompanion<UserData> {
       pinHash: pinHash ?? this.pinHash,
       salt: salt ?? this.salt,
       role: role ?? this.role,
+      phone: phone ?? this.phone,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -635,6 +728,9 @@ class UserCompanion extends UpdateCompanion<UserData> {
     if (role.present) {
       map['role'] = Variable<String>(role.value);
     }
+    if (phone.present) {
+      map['phone'] = Variable<String>(phone.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -652,6 +748,7 @@ class UserCompanion extends UpdateCompanion<UserData> {
           ..write('pinHash: $pinHash, ')
           ..write('salt: $salt, ')
           ..write('role: $role, ')
+          ..write('phone: $phone, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -11050,6 +11147,7 @@ typedef $$StoreTableCreateCompanionBuilder =
     StoreCompanion Function({
       required String id,
       required String name,
+      Value<String?> storeType,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -11057,6 +11155,7 @@ typedef $$StoreTableUpdateCompanionBuilder =
     StoreCompanion Function({
       Value<String> id,
       Value<String> name,
+      Value<String?> storeType,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -11076,6 +11175,11 @@ class $$StoreTableFilterComposer extends Composer<_$AppDatabase, $StoreTable> {
 
   ColumnFilters<String> get name => $composableBuilder(
     column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get storeType => $composableBuilder(
+    column: $table.storeType,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11104,6 +11208,11 @@ class $$StoreTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get storeType => $composableBuilder(
+    column: $table.storeType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -11124,6 +11233,9 @@ class $$StoreTableAnnotationComposer
 
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get storeType =>
+      $composableBuilder(column: $table.storeType, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -11159,11 +11271,13 @@ class $$StoreTableTableManager
               ({
                 Value<String> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
+                Value<String?> storeType = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => StoreCompanion(
                 id: id,
                 name: name,
+                storeType: storeType,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -11171,11 +11285,13 @@ class $$StoreTableTableManager
               ({
                 required String id,
                 required String name,
+                Value<String?> storeType = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => StoreCompanion.insert(
                 id: id,
                 name: name,
+                storeType: storeType,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -11208,6 +11324,7 @@ typedef $$UserTableCreateCompanionBuilder =
       required String pinHash,
       required String salt,
       required String role,
+      Value<String?> phone,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -11218,6 +11335,7 @@ typedef $$UserTableUpdateCompanionBuilder =
       Value<String> pinHash,
       Value<String> salt,
       Value<String> role,
+      Value<String?> phone,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -11252,6 +11370,11 @@ class $$UserTableFilterComposer extends Composer<_$AppDatabase, $UserTable> {
 
   ColumnFilters<String> get role => $composableBuilder(
     column: $table.role,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phone => $composableBuilder(
+    column: $table.phone,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11294,6 +11417,11 @@ class $$UserTableOrderingComposer extends Composer<_$AppDatabase, $UserTable> {
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -11323,6 +11451,9 @@ class $$UserTableAnnotationComposer
 
   GeneratedColumn<String> get role =>
       $composableBuilder(column: $table.role, builder: (column) => column);
+
+  GeneratedColumn<String> get phone =>
+      $composableBuilder(column: $table.phone, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -11361,6 +11492,7 @@ class $$UserTableTableManager
                 Value<String> pinHash = const Value.absent(),
                 Value<String> salt = const Value.absent(),
                 Value<String> role = const Value.absent(),
+                Value<String?> phone = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserCompanion(
@@ -11369,6 +11501,7 @@ class $$UserTableTableManager
                 pinHash: pinHash,
                 salt: salt,
                 role: role,
+                phone: phone,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -11379,6 +11512,7 @@ class $$UserTableTableManager
                 required String pinHash,
                 required String salt,
                 required String role,
+                Value<String?> phone = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserCompanion.insert(
@@ -11387,6 +11521,7 @@ class $$UserTableTableManager
                 pinHash: pinHash,
                 salt: salt,
                 role: role,
+                phone: phone,
                 createdAt: createdAt,
                 rowid: rowid,
               ),

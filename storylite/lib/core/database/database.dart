@@ -45,7 +45,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration {
@@ -69,14 +69,23 @@ class AppDatabase extends _$AppDatabase {
           }
 
           await m.createAll();
-        }
+        } else {
+          // v9+ survive; upgrades are additive only.
+          // v10 added the app_info snapshot stamp for the Data Vault
+          // (ADR-0014). Additive on purpose — createAll only creates missing
+          // tables, so existing data survives (see ADR-0014: a wipe here would
+          // destroy what the vault exists to protect).
+          if (from < 10) {
+            await m.createAll();
+          }
 
-        // v10 added the app_info snapshot stamp for the Data Vault
-        // (ADR-0014). Additive on purpose — createAll only creates missing
-        // tables, so existing data survives (see ADR-0014: a wipe here would
-        // destroy what the vault exists to protect).
-        if (from < 10) {
-          await m.createAll();
+          // v11 added User.phone and Store.storeType (both nullable, ADR-0017).
+          // A phone number only ever enters the database verified; store type
+          // is null for imported/restored stores.
+          if (from < 11) {
+            await m.addColumn(user, user.phone);
+            await m.addColumn(store, store.storeType);
+          }
         }
       },
       beforeOpen: (details) async {

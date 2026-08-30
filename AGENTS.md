@@ -96,7 +96,9 @@ batch layer. For manual app checks, build + serve as above and open `http://loca
 - Mutate `StockBatch.remainingQuantity` (or read historical Item prices) outside
   `StockBatchService` — batches are the cost authority (ADR-0004, ADR-0010).
 - Use npm, yarn, or pip — this is a pure Flutter/Dart project managed by `flutter pub`.
-- Introduce cloud sync, backend, or network calls in V1.
+- Introduce cloud sync, backend, or network calls in V1 — except the two narrow
+  exceptions in ADR-0012 (Shorebird patch check on launch) and ADR-0017 (one-time
+  OTP verification during onboarding).
 
 **Ask first:**
 - Adding new tables or columns — requires build_runner regeneration and migration planning.

@@ -21,6 +21,17 @@
   "currencyValue": "ETB (Ethiopian Birr)",
   "deviceId": "Device ID",
   "store": "Store",
+  "storeType": "Store Type",
+  "storeTypeShop": "Shop",
+  "storeTypeBoutique": "Boutique",
+  "storeTypeConstructionSupply": "Construction Supply",
+  "storeTypeHardwareStore": "Hardware Store",
+  "storeTypeStationery": "Stationery",
+  "storeTypeGrocery": "Grocery",
+  "storeTypePharmacy": "Pharmacy",
+  "storeTypeElectronics": "Electronics",
+  "storeTypeRestaurantCafe": "Restaurant / Café",
+  "storeTypeOther": "Other",
   "unknown": "Unknown",
   "welcomeToStoryLite": "Welcome to StoryLite",
   "setupYourStore": "Set up your store",
@@ -33,6 +44,47 @@
   "deviceIdHint": "First device = 1",
   "deviceIdDescription": "If this is the first device, keep it as 1.",
   "start": "Start",
+  "phoneNumber": "Phone Number",
+  "phoneNumberHint": "e.g. 0911 222 333",
+  "sendOtp": "Send OTP",
+  "verifyAndContinue": "Verify And Continue",
+  "otpCode": "Verification code",
+  "otpHint": "6-digit code from SMS",
+  "invalidPhone": "Enter a valid Ethiopian phone number",
+  "invalidOtp": "Enter the 6-digit code",
+  "codeSentTo": "Code sent to {phone}",
+  "@codeSentTo": {
+    "placeholders": {
+      "phone": {"type": "String"}
+    }
+  },
+  "resendInSeconds": "Resend in {seconds}s",
+  "@resendInSeconds": {
+    "placeholders": {
+      "seconds": {"type": "int"}
+    }
+  },
+  "attemptsRemaining": "Wrong code. {attempts} attempt(s) remaining.",
+  "@attemptsRemaining": {
+    "placeholders": {
+      "attempts": {"type": "int"}
+    }
+  },
+  "tooManyAttempts": "Too many attempts. Send a new code.",
+  "codeExpired": "The code expired. Send a new one.",
+  "otpSendFailed": "Could not send the code: {error}",
+  "@otpSendFailed": {
+    "placeholders": {
+      "error": {"type": "String"}
+    }
+  },
+  "otpVerifyFailed": "Could not verify the code: {error}",
+  "@otpVerifyFailed": {
+    "placeholders": {
+      "error": {"type": "String"}
+    }
+  },
+  "back": "Back",
   "required": "Required",
   "pinMinLength": "PIN must be at least 4 digits",
   "mustBePositiveNumber": "Must be a positive number",
@@ -911,6 +963,7 @@
   },
   "invalidPin": "Incorrect PIN",
   "continueText": "Continue",
+  "or": "or",
   "unknownDate": "Unknown date",
   "versionPrefix": "v{version}",
   "@versionPrefix": {

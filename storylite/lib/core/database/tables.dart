@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 class Store extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();
+  TextColumn get storeType => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
@@ -12,6 +13,7 @@ class User extends Table {
   TextColumn get pinHash => text()();
   TextColumn get salt => text()();
   TextColumn get role => text()(); // owner | operator
+  TextColumn get phone => text().nullable()(); // owner's verified phone (E.164)
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 

@@ -24,10 +24,11 @@ needed, and Shorebird does not support web anyway.
 
 ADR-0001 says the app is a pure local store with no network calls in V1. That doctrine
 stands for **business data** — no sync, no cloud backend, no telemetry, ever, in V1. It is
-amended to permit exactly one exception: the **Shorebird updater's patch check on launch**.
-That check runs on a background thread, is non-blocking, fails silently and retries next
-launch when offline, and never reads or writes business data. It is the single network
-call the app makes. Everything else the offline-first doctrine forbids remains forbidden.
+amended to permit exactly one exception in the running app: the **Shorebird updater's patch
+check on launch**. That check runs on a background thread, is non-blocking, fails silently
+and retries next launch when offline, and never reads or writes business data. Alongside it,
+a second, setup-time exception exists — one-time phone verification during onboarding
+(ADR-0017). Everything else the offline-first doctrine forbids remains forbidden.
 
 This exception is recognized in the platform manifests: the release AndroidManifest gains
 `android.permission.INTERNET` (previously debug/profile-only) so the updater can reach

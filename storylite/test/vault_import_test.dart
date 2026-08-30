@@ -95,7 +95,7 @@ void main() {
       final raw = sqlite3.open(file.path);
       raw.execute('CREATE TABLE app_info (id INTEGER PRIMARY KEY)');
       raw.execute('CREATE TABLE store (id TEXT PRIMARY KEY, name TEXT)');
-      raw.execute('PRAGMA user_version = 11');
+      raw.execute('PRAGMA user_version = 12');
       raw.dispose();
 
       final check = await vault.validateImport(file.path);
@@ -113,7 +113,7 @@ void main() {
           .validateImport('${vaultDir.path}/${snapshot.fileName}');
 
       expect(check.ok, isTrue);
-      expect(check.fileSchemaVersion, 10);
+      expect(check.fileSchemaVersion, 11);
     });
   });
 
@@ -437,7 +437,7 @@ void main() {
       raw.dispose();
 
       final snapshot = await VaultService.snapshotBeforeUpdate(
-        currentSchemaVersion: 10,
+        currentSchemaVersion: 11,
         databasePath: oldFile.path,
         vaultDir: vaultDir.path,
         appVersion: '0.0.1',
@@ -472,7 +472,7 @@ void main() {
       raw.dispose();
 
       final snapshot = await VaultService.snapshotBeforeUpdate(
-        currentSchemaVersion: 10,
+        currentSchemaVersion: 11,
         databasePath: oldFile.path,
         vaultDir: vaultDir.path,
       );
@@ -490,11 +490,11 @@ void main() {
       final current = File('${tempDir.path}/current.sqlite');
       final raw = sqlite3.open(current.path);
       raw.execute('CREATE TABLE store (id TEXT PRIMARY KEY, name TEXT)');
-      raw.execute('PRAGMA user_version = 10');
+      raw.execute('PRAGMA user_version = 11');
       raw.dispose();
 
       final snapshot = await VaultService.snapshotBeforeUpdate(
-        currentSchemaVersion: 10,
+        currentSchemaVersion: 11,
         databasePath: current.path,
         vaultDir: vaultDir.path,
       );
@@ -505,7 +505,7 @@ void main() {
 
     test('a missing database file is not snapshotted', () async {
       final snapshot = await VaultService.snapshotBeforeUpdate(
-        currentSchemaVersion: 10,
+        currentSchemaVersion: 11,
         databasePath: '${tempDir.path}/ghost.sqlite',
         vaultDir: vaultDir.path,
       );

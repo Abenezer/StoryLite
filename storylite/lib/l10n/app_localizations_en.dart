@@ -75,6 +75,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get store => 'Store';
 
   @override
+  String get storeType => 'Store Type';
+
+  @override
+  String get storeTypeShop => 'Shop';
+
+  @override
+  String get storeTypeBoutique => 'Boutique';
+
+  @override
+  String get storeTypeConstructionSupply => 'Construction Supply';
+
+  @override
+  String get storeTypeHardwareStore => 'Hardware Store';
+
+  @override
+  String get storeTypeStationery => 'Stationery';
+
+  @override
+  String get storeTypeGrocery => 'Grocery';
+
+  @override
+  String get storeTypePharmacy => 'Pharmacy';
+
+  @override
+  String get storeTypeElectronics => 'Electronics';
+
+  @override
+  String get storeTypeRestaurantCafe => 'Restaurant / Café';
+
+  @override
+  String get storeTypeOther => 'Other';
+
+  @override
   String get unknown => 'Unknown';
 
   @override
@@ -110,6 +143,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get start => 'Start';
+
+  @override
+  String get phoneNumber => 'Phone Number';
+
+  @override
+  String get phoneNumberHint => 'e.g. 0911 222 333';
+
+  @override
+  String get sendOtp => 'Send OTP';
+
+  @override
+  String get verifyAndContinue => 'Verify And Continue';
+
+  @override
+  String get otpCode => 'Verification code';
+
+  @override
+  String get otpHint => '6-digit code from SMS';
+
+  @override
+  String get invalidPhone => 'Enter a valid Ethiopian phone number';
+
+  @override
+  String get invalidOtp => 'Enter the 6-digit code';
+
+  @override
+  String codeSentTo(String phone) {
+    return 'Code sent to $phone';
+  }
+
+  @override
+  String resendInSeconds(int seconds) {
+    return 'Resend in ${seconds}s';
+  }
+
+  @override
+  String attemptsRemaining(int attempts) {
+    return 'Wrong code. $attempts attempt(s) remaining.';
+  }
+
+  @override
+  String get tooManyAttempts => 'Too many attempts. Send a new code.';
+
+  @override
+  String get codeExpired => 'The code expired. Send a new one.';
+
+  @override
+  String otpSendFailed(String error) {
+    return 'Could not send the code: $error';
+  }
+
+  @override
+  String otpVerifyFailed(String error) {
+    return 'Could not verify the code: $error';
+  }
+
+  @override
+  String get back => 'Back';
 
   @override
   String get required => 'Required';
@@ -1685,6 +1776,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get continueText => 'Continue';
+
+  @override
+  String get or => 'or';
 
   @override
   String get unknownDate => 'Unknown date';

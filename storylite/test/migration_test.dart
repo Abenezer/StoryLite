@@ -75,9 +75,9 @@ Database _openV3Database() {
   return sqlite;
 }
 
-/// The table names the v10 schema defines. Anything not in this list is
+/// The table names the v11 schema defines. Anything not in this list is
 /// legacy and must be dropped by the wipe migration.
-const _v10Tables = {
+const _v11Tables = {
   'store',
   'user',
   'item_category',
@@ -113,7 +113,7 @@ const _v7NewTables = {
 };
 
 void main() {
-  group('schema v5 to v10 migration', () {
+  group('schema v5 to v11 migration', () {
     test('discards all data and recreates the current schema', () async {
       final sqlite = _openV5Database();
 
@@ -137,7 +137,7 @@ void main() {
 
       final db = AppDatabase.forTesting(NativeDatabase.opened(sqlite));
 
-      expect(db.schemaVersion, 10);
+      expect(db.schemaVersion, 11);
 
       // Legacy tables are gone.
       final legacyTables = await db.customSelect(
@@ -152,7 +152,7 @@ void main() {
         "AND name NOT LIKE 'sqlite_%' AND name != 'drift_versions'",
       ).get();
       final names = allTables.map((r) => r.read<String>('name')).toSet();
-      expect(names.difference(_v10Tables), isEmpty);
+      expect(names.difference(_v11Tables), isEmpty);
 
       // The cash/count tables introduced in the v7 bump all survive.
       expect(names.containsAll(_v7NewTables), isTrue);
@@ -175,7 +175,7 @@ void main() {
     });
   });
 
-  group('schema v3 to v10 migration', () {
+  group('schema v3 to v11 migration', () {
     test('old versions are wiped and recreated, not migrated', () async {
       final sqlite = _openV3Database();
 
@@ -187,7 +187,7 @@ void main() {
 
       final db = AppDatabase.forTesting(NativeDatabase.opened(sqlite));
 
-      expect(db.schemaVersion, 10);
+      expect(db.schemaVersion, 11);
 
       // receiving survived with the current (post-rename) columns but no rows.
       final columns = await db.customSelect('PRAGMA table_info(receiving)').get();
@@ -205,11 +205,11 @@ void main() {
     });
   });
 
-  group('schema v9 to v10 migration', () {
-    /// Builds a file-backed v9 database (the current schema minus `app_info`)
-    /// with data rows that must survive the 9→10 bump. The Data Vault requires
-    /// this migration to be additive: a full wipe here would destroy the very
-    /// data the vault exists to protect.
+  group('schema v9 to v11 migration', () {
+    /// Builds a file-backed v9 database (the current schema minus `app_info`
+    /// and the v11 columns) with data rows that must survive the 9→11 bump.
+    /// The Data Vault requires this migration to be additive: a full wipe here
+    /// would destroy the very data the vault exists to protect.
     Future<File> openV9Database(Directory dir) async {
       final file = File('${dir.path}/v9.sqlite');
       final sqlite = sqlite3.open(file.path);
@@ -218,6 +218,16 @@ void main() {
         CREATE TABLE store (
           id TEXT NOT NULL PRIMARY KEY,
           name TEXT NOT NULL,
+          created_at INTEGER NOT NULL
+        )
+      ''');
+      sqlite.execute('''
+        CREATE TABLE user (
+          id TEXT NOT NULL PRIMARY KEY,
+          name TEXT NOT NULL,
+          pin_hash TEXT NOT NULL,
+          salt TEXT NOT NULL,
+          role TEXT NOT NULL,
           created_at INTEGER NOT NULL
         )
       ''');
@@ -257,6 +267,11 @@ void main() {
         ['s1', 'Abebe Shop', 1700000000],
       );
       sqlite.execute(
+        'INSERT INTO user (id, name, pin_hash, salt, role, created_at) '
+        'VALUES (?, ?, ?, ?, ?, ?)',
+        ['u1', 'Owner', 'hash', 'salt', 'owner', 1700000000],
+      );
+      sqlite.execute(
         'INSERT INTO unit (id, name, symbol, created_at) VALUES (?, ?, ?, ?)',
         ['u1', 'Piece', 'pcs', 1700000000],
       );
@@ -280,11 +295,13 @@ void main() {
         sqlite3.open(file.path),
       ));
 
-      expect(db.schemaVersion, 10);
+      expect(db.schemaVersion, 11);
 
       // Existing data survived the bump.
       final store = await (db.select(db.store)).getSingle();
       expect(store.name, 'Abebe Shop');
+      final user = await (db.select(db.user)).getSingle();
+      expect(user.name, 'Owner');
       final item = await (db.select(db.item)).getSingle();
       expect(item.name, 'Milk');
       expect(item.costPrice, 4000);
@@ -293,13 +310,23 @@ void main() {
       final stamps = await db.customSelect('SELECT * FROM app_info').get();
       expect(stamps, isEmpty);
 
+      // The v11 columns were added, null for existing rows.
+      final storeCols = (await db.customSelect('PRAGMA table_info(store)').get())
+          .map((r) => r.read<String>('name'))
+          .toSet();
+      expect(storeCols, contains('store_type'));
+      final userCols = (await db.customSelect('PRAGMA table_info(user)').get())
+          .map((r) => r.read<String>('name'))
+          .toSet();
+      expect(userCols, contains('phone'));
+
       // Every current table exists after the upgrade.
       final allTables = await db.customSelect(
         "SELECT name FROM sqlite_master WHERE type = 'table' "
         "AND name NOT LIKE 'sqlite_%' AND name != 'drift_versions'",
       ).get();
       final names = allTables.map((r) => r.read<String>('name')).toSet();
-      expect(names.containsAll(_v10Tables), isTrue);
+      expect(names.containsAll(_v11Tables), isTrue);
 
       await db.close();
     });
@@ -409,6 +436,72 @@ void main() {
 
       final counts = await (db.select(db.cashCount)).get();
       expect(counts, hasLength(1));
+
+      await db.close();
+    });
+  });
+
+  group('schema v10 to v11 migration', () {
+    test('adds the phone and store type columns without touching data',
+        () async {
+      final sqlite = sqlite3.openInMemory();
+
+      sqlite.execute('''
+        CREATE TABLE store (
+          id TEXT NOT NULL PRIMARY KEY,
+          name TEXT NOT NULL,
+          created_at INTEGER NOT NULL
+        )
+      ''');
+      sqlite.execute('''
+        CREATE TABLE user (
+          id TEXT NOT NULL PRIMARY KEY,
+          name TEXT NOT NULL,
+          pin_hash TEXT NOT NULL,
+          salt TEXT NOT NULL,
+          role TEXT NOT NULL,
+          created_at INTEGER NOT NULL
+        )
+      ''');
+      sqlite.execute('''
+        CREATE TABLE settings (
+          key TEXT NOT NULL PRIMARY KEY,
+          value TEXT NOT NULL
+        )
+      ''');
+      sqlite.execute(
+        'INSERT INTO store (id, name, created_at) VALUES (?, ?, ?)',
+        ['s1', 'Abebe Shop', 1700000000],
+      );
+      sqlite.execute(
+        'INSERT INTO user (id, name, pin_hash, salt, role, created_at) '
+        'VALUES (?, ?, ?, ?, ?, ?)',
+        ['u1', 'Owner', 'hash', 'salt', 'owner', 1700000000],
+      );
+      sqlite.execute('PRAGMA user_version = 10');
+
+      final db = AppDatabase.forTesting(NativeDatabase.opened(sqlite));
+
+      expect(db.schemaVersion, 11);
+
+      // Data survived the bump.
+      final store = await (db.select(db.store)).getSingle();
+      expect(store.name, 'Abebe Shop');
+      final user = await (db.select(db.user)).getSingle();
+      expect(user.name, 'Owner');
+      expect(user.phone, equals(null));
+      expect(store.storeType, equals(null));
+
+      // The new columns are writable through the data classes.
+      await (db.update(db.store)..where((s) => s.id.equals('s1')))
+          .write(const StoreCompanion(storeType: Value('hardware_store')));
+      await (db.update(db.user)..where((u) => u.id.equals('u1')))
+          .write(const UserCompanion(phone: Value('251911222333')));
+
+      final updatedStore = await (db.select(db.store)).getSingle();
+      expect(updatedStore.storeType, 'hardware_store');
+      final updatedUser = await (db.select(db.user)).getSingle();
+      expect(updatedUser.phone, '251911222333');
 
       await db.close();
     });

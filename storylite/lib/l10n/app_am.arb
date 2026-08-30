@@ -22,6 +22,17 @@
   "currencyValue": "ETB (የኢትዮጵያ ብር)",
   "deviceId": "የመሳሪያ መለያ",
   "store": "ሱቅ",
+  "storeType": "የሱቅ አይነት",
+  "storeTypeShop": "ሱቅ",
+  "storeTypeBoutique": "ቡቲክ",
+  "storeTypeConstructionSupply": "የኮንስትራክሽን አቅርቦት",
+  "storeTypeHardwareStore": "የሃርድዌር መደብር",
+  "storeTypeStationery": "የጽህፈት መሳሪያ መደብር",
+  "storeTypeGrocery": "ግሮሰሪ",
+  "storeTypePharmacy": "ፋርማሲ",
+  "storeTypeElectronics": "ኤሌክትሮኒክስ",
+  "storeTypeRestaurantCafe": "ሬስቶራንት / ካፌ",
+  "storeTypeOther": "ሌላ",
   "unknown": "ያልታወቀ",
   "welcomeToStoryLite": "እንኳን ወደ ስቶሪላይት በደህና መጡ",
   "setupYourStore": "ሱቅዎን ያዘጋጁ",
@@ -34,6 +45,47 @@
   "deviceIdHint": "የመጀመሪያ መሳሪያ = 1",
   "deviceIdDescription": "ይህ የመጀመሪያ መሳሪያ ከሆነ 1 ሆኖ ይቀጥል።",
   "start": "ጀምር",
+  "phoneNumber": "ስልክ ቁጥር",
+  "phoneNumberHint": "ለምሳሌ፦ 0911 222 333",
+  "sendOtp": "ኮድ ላክ",
+  "verifyAndContinue": "አረጋግጥ እና ቀጥል",
+  "otpCode": "የማረጋገጫ ኮድ",
+  "otpHint": "ከSMS የተገኘ ባለ 6 አሃዝ ኮድ",
+  "invalidPhone": "ትክክለኛ የኢትዮጵያ ስልክ ቁጥር ያስገቡ",
+  "invalidOtp": "ባለ 6 አሃዝ ኮዱን ያስገቡ",
+  "codeSentTo": "ኮድ ወደ {phone} ተልኳል",
+  "@codeSentTo": {
+    "placeholders": {
+      "phone": {"type": "String"}
+    }
+  },
+  "resendInSeconds": "እንደገና ለመላክ በ {seconds} ሰከንድ",
+  "@resendInSeconds": {
+    "placeholders": {
+      "seconds": {"type": "int"}
+    }
+  },
+  "attemptsRemaining": "የተሳሳተ ኮድ። {attempts} ሙከራ(ዎች) ቀርተዋል።",
+  "@attemptsRemaining": {
+    "placeholders": {
+      "attempts": {"type": "int"}
+    }
+  },
+  "tooManyAttempts": "በጣም ብዙ ሙከራዎች። አዲስ ኮድ ይላኩ።",
+  "codeExpired": "ኮዱ አልፏል። አዲስ ኮድ ይላኩ።",
+  "otpSendFailed": "ኮዱን መላክ አልተቻለም፦ {error}",
+  "@otpSendFailed": {
+    "placeholders": {
+      "error": {"type": "String"}
+    }
+  },
+  "otpVerifyFailed": "ኮዱን ማረጋገጥ አልተቻለም፦ {error}",
+  "@otpVerifyFailed": {
+    "placeholders": {
+      "error": {"type": "String"}
+    }
+  },
+  "back": "ተመለስ",
   "required": "ያስፈልጋል",
   "pinMinLength": "ፒን ቢያንስ 4 አሃዝ መሆን አለበት",
   "mustBePositiveNumber": "አዎንታዊ ቁጥር መሆን አለበት",
@@ -901,6 +953,7 @@
   },
   "invalidPin": "የተሳሳተ PIN",
   "continueText": "ቀጥል",
+  "or": "ወይም",
   "unknownDate": "ያልታወቀ ቀን",
   "versionPrefix": "v{version}",
   "@versionPrefix": {

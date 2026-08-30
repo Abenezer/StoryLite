@@ -226,6 +226,72 @@ abstract class AppLocalizations {
   /// **'Store'**
   String get store;
 
+  /// No description provided for @storeType.
+  ///
+  /// In en, this message translates to:
+  /// **'Store Type'**
+  String get storeType;
+
+  /// No description provided for @storeTypeShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop'**
+  String get storeTypeShop;
+
+  /// No description provided for @storeTypeBoutique.
+  ///
+  /// In en, this message translates to:
+  /// **'Boutique'**
+  String get storeTypeBoutique;
+
+  /// No description provided for @storeTypeConstructionSupply.
+  ///
+  /// In en, this message translates to:
+  /// **'Construction Supply'**
+  String get storeTypeConstructionSupply;
+
+  /// No description provided for @storeTypeHardwareStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Hardware Store'**
+  String get storeTypeHardwareStore;
+
+  /// No description provided for @storeTypeStationery.
+  ///
+  /// In en, this message translates to:
+  /// **'Stationery'**
+  String get storeTypeStationery;
+
+  /// No description provided for @storeTypeGrocery.
+  ///
+  /// In en, this message translates to:
+  /// **'Grocery'**
+  String get storeTypeGrocery;
+
+  /// No description provided for @storeTypePharmacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacy'**
+  String get storeTypePharmacy;
+
+  /// No description provided for @storeTypeElectronics.
+  ///
+  /// In en, this message translates to:
+  /// **'Electronics'**
+  String get storeTypeElectronics;
+
+  /// No description provided for @storeTypeRestaurantCafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Restaurant / Café'**
+  String get storeTypeRestaurantCafe;
+
+  /// No description provided for @storeTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get storeTypeOther;
+
   /// No description provided for @unknown.
   ///
   /// In en, this message translates to:
@@ -297,6 +363,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start'**
   String get start;
+
+  /// No description provided for @phoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number'**
+  String get phoneNumber;
+
+  /// No description provided for @phoneNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 0911 222 333'**
+  String get phoneNumberHint;
+
+  /// No description provided for @sendOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Send OTP'**
+  String get sendOtp;
+
+  /// No description provided for @verifyAndContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify And Continue'**
+  String get verifyAndContinue;
+
+  /// No description provided for @otpCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code'**
+  String get otpCode;
+
+  /// No description provided for @otpHint.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code from SMS'**
+  String get otpHint;
+
+  /// No description provided for @invalidPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid Ethiopian phone number'**
+  String get invalidPhone;
+
+  /// No description provided for @invalidOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code'**
+  String get invalidOtp;
+
+  /// No description provided for @codeSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Code sent to {phone}'**
+  String codeSentTo(String phone);
+
+  /// No description provided for @resendInSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend in {seconds}s'**
+  String resendInSeconds(int seconds);
+
+  /// No description provided for @attemptsRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong code. {attempts} attempt(s) remaining.'**
+  String attemptsRemaining(int attempts);
+
+  /// No description provided for @tooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Send a new code.'**
+  String get tooManyAttempts;
+
+  /// No description provided for @codeExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The code expired. Send a new one.'**
+  String get codeExpired;
+
+  /// No description provided for @otpSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the code: {error}'**
+  String otpSendFailed(String error);
+
+  /// No description provided for @otpVerifyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify the code: {error}'**
+  String otpVerifyFailed(String error);
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
 
   /// No description provided for @required.
   ///
@@ -2913,6 +3075,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue'**
   String get continueText;
+
+  /// No description provided for @or.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get or;
 
   /// No description provided for @unknownDate.
   ///

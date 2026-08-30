@@ -75,6 +75,39 @@ class AppLocalizationsAm extends AppLocalizations {
   String get store => 'ሱቅ';
 
   @override
+  String get storeType => 'የሱቅ አይነት';
+
+  @override
+  String get storeTypeShop => 'ሱቅ';
+
+  @override
+  String get storeTypeBoutique => 'ቡቲክ';
+
+  @override
+  String get storeTypeConstructionSupply => 'የኮንስትራክሽን አቅርቦት';
+
+  @override
+  String get storeTypeHardwareStore => 'የሃርድዌር መደብር';
+
+  @override
+  String get storeTypeStationery => 'የጽህፈት መሳሪያ መደብር';
+
+  @override
+  String get storeTypeGrocery => 'ግሮሰሪ';
+
+  @override
+  String get storeTypePharmacy => 'ፋርማሲ';
+
+  @override
+  String get storeTypeElectronics => 'ኤሌክትሮኒክስ';
+
+  @override
+  String get storeTypeRestaurantCafe => 'ሬስቶራንት / ካፌ';
+
+  @override
+  String get storeTypeOther => 'ሌላ';
+
+  @override
   String get unknown => 'ያልታወቀ';
 
   @override
@@ -109,6 +142,64 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get start => 'ጀምር';
+
+  @override
+  String get phoneNumber => 'ስልክ ቁጥር';
+
+  @override
+  String get phoneNumberHint => 'ለምሳሌ፦ 0911 222 333';
+
+  @override
+  String get sendOtp => 'ኮድ ላክ';
+
+  @override
+  String get verifyAndContinue => 'አረጋግጥ እና ቀጥል';
+
+  @override
+  String get otpCode => 'የማረጋገጫ ኮድ';
+
+  @override
+  String get otpHint => 'ከSMS የተገኘ ባለ 6 አሃዝ ኮድ';
+
+  @override
+  String get invalidPhone => 'ትክክለኛ የኢትዮጵያ ስልክ ቁጥር ያስገቡ';
+
+  @override
+  String get invalidOtp => 'ባለ 6 አሃዝ ኮዱን ያስገቡ';
+
+  @override
+  String codeSentTo(String phone) {
+    return 'ኮድ ወደ $phone ተልኳል';
+  }
+
+  @override
+  String resendInSeconds(int seconds) {
+    return 'እንደገና ለመላክ በ $seconds ሰከንድ';
+  }
+
+  @override
+  String attemptsRemaining(int attempts) {
+    return 'የተሳሳተ ኮድ። $attempts ሙከራ(ዎች) ቀርተዋል።';
+  }
+
+  @override
+  String get tooManyAttempts => 'በጣም ብዙ ሙከራዎች። አዲስ ኮድ ይላኩ።';
+
+  @override
+  String get codeExpired => 'ኮዱ አልፏል። አዲስ ኮድ ይላኩ።';
+
+  @override
+  String otpSendFailed(String error) {
+    return 'ኮዱን መላክ አልተቻለም፦ $error';
+  }
+
+  @override
+  String otpVerifyFailed(String error) {
+    return 'ኮዱን ማረጋገጥ አልተቻለም፦ $error';
+  }
+
+  @override
+  String get back => 'ተመለስ';
 
   @override
   String get required => 'ያስፈልጋል';
@@ -1674,6 +1765,9 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get continueText => 'ቀጥል';
+
+  @override
+  String get or => 'ወይም';
 
   @override
   String get unknownDate => 'ያልታወቀ ቀን';

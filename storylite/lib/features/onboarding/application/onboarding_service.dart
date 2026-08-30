@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/database/database.dart';
 import '../../../core/services/actor_resolver.dart';
@@ -16,11 +17,14 @@ class OnboardingService {
     required String ownerName,
     required String pin,
     required int deviceId,
+    String? storeType,
+    String? ownerPhone,
   }) async {
     await _db.transaction(() async {
       await _db.into(_db.store).insert(StoreCompanion.insert(
         id: _uuid.v7(),
         name: storeName,
+        storeType: Value(storeType),
       ));
 
       await _db.into(_db.settings).insert(SettingsCompanion.insert(
@@ -32,6 +36,7 @@ class OnboardingService {
         name: ownerName,
         pin: pin,
         role: 'owner',
+        phone: ownerPhone,
       );
 
       await _db.into(_db.settings).insert(SettingsCompanion.insert(
