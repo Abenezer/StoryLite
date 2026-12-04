@@ -20,6 +20,8 @@
   # Pinned in tool/netlify_build.sh unless overridden here. Match the local SDK
   # version from AGENTS.md (Flutter 3.47.1, Dart 3.13.1).
   FLUTTER_VERSION = "3.47.1"
+  # Set CATCH_API_KEY in the Netlify UI (Site configuration → Environment
+  # variables). It is intentionally not committed; see ADR-0017.
 
 # Cross-origin isolation: required for the Wasm target and for sqlite3.wasm
 # (drift's wasm driver) to be treated as immutable.

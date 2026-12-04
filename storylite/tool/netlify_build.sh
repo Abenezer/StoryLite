@@ -23,4 +23,5 @@ fi
 export PATH="$FLUTTER_ROOT/bin:$PATH"
 
 flutter config --no-analytics
-flutter build web --release --wasm
+flutter build web --release --wasm \
+    --dart-define=CATCH_API_KEY="${CATCH_API_KEY:-}"

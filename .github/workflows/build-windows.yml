@@ -22,7 +22,7 @@ jobs:
         run: flutter pub get
 
       - name: Build Windows release
-        run: flutter build windows --release
+        run: flutter build windows --release --dart-define=CATCH_API_KEY=${{ secrets.CATCH_API_KEY }}
 
       - name: Bundle release
         run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath StoryLite-windows-x64.zip
